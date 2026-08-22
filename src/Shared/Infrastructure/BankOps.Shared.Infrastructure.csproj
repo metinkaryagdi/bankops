@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>BankOps.Shared.Infrastructure</RootNamespace>
+    <AssemblyName>BankOps.Shared.Infrastructure</AssemblyName>
+    <BankOpsAspNetModule>true</BankOpsAspNetModule>
+  </PropertyGroup>
+
+  <!--
+    Moduller arasi PAYLASILAN ALTYAPI (is mantigi degil):
+    EF Core interceptor'lari, JSON ayarlari, ortak persistence yardimcilari.
+    Domain katmanlari bu projeye referans VEREMEZ (mimari testle dogrulanir).
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="Asp.Versioning.Mvc" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="EFCore.NamingConventions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kernel\BankOps.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\Contracts\BankOps.Shared.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,29 @@
+# Derleme baglami kucuk kalsin: buyuk bir baglam her `docker build`i yavaslatir
+# ve yanlislikla yerel sirlarin imaja girmesine yol acar.
+
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+
+.git/
+.github/
+.vs/
+.vscode/
+.idea/
+
+.docker-data/
+**/logs/
+**/*.log
+
+tests/
+scripts/
+
+# Yerel yapilandirma ve sirlar imaja ASLA girmez.
+**/appsettings.Local.json
+.env
+.env.*
+!.env.example
+
+README.md
+*.md

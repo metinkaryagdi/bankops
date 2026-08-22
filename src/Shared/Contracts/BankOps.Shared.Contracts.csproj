@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>BankOps.Shared.Contracts</RootNamespace>
+    <AssemblyName>BankOps.Shared.Contracts</AssemblyName>
+  </PropertyGroup>
+
+  <!--
+    MODULLER ARASI TEK YASAL YUZEY.
+    Buraya sadece SOZLESME girer: public interface, DTO (record), integration event, sabit.
+    Domain entity, EF Core entity, aggregate ya da is mantigi BURAYA GIREMEZ.
+    Bu proje hicbir modul projesine referans veremez (mimari testle dogrulanir).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\Kernel\BankOps.Shared.Kernel.csproj" />
+  </ItemGroup>
+
+</Project>

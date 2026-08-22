@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # Mimari kurallar AYRI bir job: kirildiginda sebebi CI ekraninda aninda bellidir.
+  # "Bir modul baska bir modulun icine sizdi" ile "bir birim testi patladi" ayni kutuda gorunmemeli.
+  architecture:
+    name: Mimari sinirlar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore
+        run: dotnet restore BankOps.sln
+
+      - name: Build
+        run: dotnet build BankOps.sln --no-restore --configuration Release
+
+      - name: Modul sinirlari + katmanlama
+        run: >
+          dotnet test tests/BankOps.ArchitectureTests/BankOps.ArchitectureTests.csproj
+          --no-build --configuration Release --logger "console;verbosity=normal"
+
+  # Veritabanina dokunmayan hizli testler (~200 ms). Kirmizi olursa is kurali bozulmustur.
+  domain-tests:
+    name: Domain testleri
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore
+        run: dotnet restore BankOps.sln
+
+      - name: Build (0 uyari beklenir)
+        run: dotnet build BankOps.sln --no-restore --configuration Release --warnaserror
+
+      - name: Modul domain testleri
+        run: |
+          dotnet test tests/BankOps.Modules.Ledger.Tests --no-build --configuration Release
+          dotnet test tests/BankOps.Modules.Approval.Tests --no-build --configuration Release
+          dotnet test tests/BankOps.Modules.Loan.Tests --no-build --configuration Release
+          dotnet test tests/BankOps.Modules.Identity.Tests --no-build --configuration Release
+          dotnet test tests/BankOps.Modules.Compliance.Tests --no-build --configuration Release
+          dotnet test tests/BankOps.Modules.BatchOps.Tests --no-build --configuration Release
+
+  # Entegrasyon testleri Testcontainers ile KENDI PostgreSQL 16'sini kaldirir;
+  # ayri bir service container'a gerek yoktur (surum ve yasam dongusu testin elinde kalir).
+  integration-tests:
+    name: Entegrasyon testleri (Testcontainers)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Docker hazir mi
+        run: docker version
+
+      - name: Restore
+        run: dotnet restore BankOps.sln
+
+      - name: Build
+        run: dotnet build BankOps.sln --no-restore --configuration Release
+
+      - name: PostgreSQL imajini onceden indir
+        run: docker pull postgres:16-alpine
+
+      - name: Uctan uca akislar
+        run: >
+          dotnet test tests/BankOps.IntegrationTests/BankOps.IntegrationTests.csproj
+          --no-build --configuration Release --logger "console;verbosity=normal"
+
+  frontend:
+    name: Frontend derleme + testler
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Bagimliliklar
+        run: npm ci --prefix frontend
+
+      - name: TypeScript + Vite derlemesi
+        run: npm run build --prefix frontend
+
+      # Vitest + Testing Library: hata kodu sozlesmesi, 401'de token temizligi ve
+      # rol yeteneklerine gore buton gorunurlugu.
+      - name: Vitest
+        run: npm test --prefix frontend
+
+  # Dagitim imajlari CI'da DERLENIR ama itilmez. Sebep somut: API imaji SDK 9 kullanir,
+  # gelistirme makinesi SDK 10; C# 14'te derlenen ama C# 13'te derlenmeyen bir kod
+  # yalnizca burada yakalanir. "Yerelde calisiyordu" imaj icin gecerli bir savunma degildir.
+  docker:
+    name: Dagitim imajlari
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: API imaji
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Frontend imaji
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

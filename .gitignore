@@ -1,0 +1,33 @@
+## .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+*.user
+*.suo
+.vs/
+.vscode/
+*.received.*
+
+## Rider
+.idea/
+
+## Node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+## Secrets & local config
+appsettings.Local.json
+.env
+.env.*
+!.env.example
+
+## Logs
+logs/
+*.log
+
+## Postgres volume (docker compose)
+.docker-data/

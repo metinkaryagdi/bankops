@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>BankOps.ArchitectureTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+
+  <!--
+    Mimari testler TUM modulleri referans alir — ama bu bir sinir ihlali degildir:
+    testin isi zaten sinirlarin korunup korunmadigini disaridan dogrulamaktir.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Shared\Kernel\BankOps.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\..\src\Shared\Contracts\BankOps.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Shared\Infrastructure\BankOps.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\BankOps.Modules.Identity.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ledger\BankOps.Modules.Ledger.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Approval\BankOps.Modules.Approval.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Loan\BankOps.Modules.Loan.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Compliance\BankOps.Modules.Compliance.csproj" />
+    <ProjectReference Include="..\..\src\Modules\BatchOps\BankOps.Modules.BatchOps.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Audit\BankOps.Modules.Audit.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Notification\BankOps.Modules.Notification.csproj" />
+  </ItemGroup>
+
+</Project>

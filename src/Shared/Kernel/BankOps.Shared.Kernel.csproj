@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>BankOps.Shared.Kernel</RootNamespace>
+    <AssemblyName>BankOps.Shared.Kernel</AssemblyName>
+  </PropertyGroup>
+
+  <!--
+    KURAL: Kernel saf kalir. EF Core / Marten / ASP.NET Core buraya GIRMEZ.
+    Sadece MediatR (domain event sozlesmesi), FluentValidation (pipeline behavior)
+    ve Microsoft.Extensions.* abstraction'lari.
+  -->
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,14 @@
+<Project>
+
+  <!--
+    ASP.NET Core barindiran modul projeleri csproj icinde
+    <BankOpsAspNetModule>true</BankOpsAspNetModule> tanimlar; boylece controller'larda
+    StatusCodes gibi tipler icin her dosyada tekrar using yazmak gerekmez.
+    .props degil .targets, cunku csproj govdesindeki property'ler ancak burada gorunur olur.
+  -->
+  <ItemGroup Condition="'$(BankOpsAspNetModule)' == 'true'">
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Mvc" />
+  </ItemGroup>
+
+</Project>

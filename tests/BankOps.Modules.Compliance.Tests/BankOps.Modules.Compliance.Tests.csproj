@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>BankOps.Modules.Compliance.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="coverlet.collector" />
+    <!--
+      Kural motoru saf fonksiyondur, veritabani istemez. Ancak "ayni hesap + ayni kural icin
+      ikinci acik kayit acilmaz" kurali tarama handler'inda yasar ve bir DbContext ister.
+      Bu tek kural icin Testcontainers kaldirmak (saniyeler) yerine dosyasiz SQLite kullaniliyor:
+      testin dogruladigi sey SQL lehcesi degil, handler'in KARARI.
+    -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Modules\Compliance\BankOps.Modules.Compliance.csproj" />
+  </ItemGroup>
+
+</Project>

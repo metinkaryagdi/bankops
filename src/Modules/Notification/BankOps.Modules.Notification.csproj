@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>BankOps.Modules.Notification</RootNamespace>
+    <AssemblyName>BankOps.Modules.Notification</AssemblyName>
+    <BankOpsAspNetModule>true</BankOpsAspNetModule>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!--
+    Modul kendi `notification` schema'sini tutar: yayin anlik, GELEN KUTUSU kalicidir.
+    Tutulan sey isin kendisi degil, "kim ne zaman haberdar edildi" bilgisidir; bekleyen
+    isler hala Approval/Compliance uclarindan sorgulanir.
+    Bkz. README > "Bildirim kaliciligi: neden bir gelen kutusu var".
+  -->
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="Asp.Versioning.Mvc" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="EFCore.NamingConventions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Kernel\BankOps.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\..\Shared\Contracts\BankOps.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\..\Shared\Infrastructure\BankOps.Shared.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

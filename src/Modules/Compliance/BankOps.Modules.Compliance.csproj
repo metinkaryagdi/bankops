@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>BankOps.Modules.Compliance</RootNamespace>
+    <AssemblyName>BankOps.Modules.Compliance</AssemblyName>
+    <BankOpsAspNetModule>true</BankOpsAspNetModule>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- Tarama handler'i internal kalmali (modul disina yuzey acmaz) ama domain testi onu cagirir. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="BankOps.Modules.Compliance.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="EFCore.NamingConventions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Kernel\BankOps.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\..\Shared\Contracts\BankOps.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\..\Shared\Infrastructure\BankOps.Shared.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>BankOps.Modules.Audit</RootNamespace>
+    <AssemblyName>BankOps.Modules.Audit</AssemblyName>
+    <BankOpsAspNetModule>true</BankOpsAspNetModule>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="EFCore.NamingConventions" />
+  </ItemGroup>
+
+  <!--
+    Serilog'a DOGRUDAN bagimlilik yok: audit satirlari ozel bir log kategorisine
+    (BankOps.Audit) yazilir, host tarafinda Serilog bu kategoriyi ayri bir sink'e yonlendirir.
+    Boylece modul, log altyapisinin hangi kutuphane oldugunu bilmez.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Kernel\BankOps.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\..\Shared\Contracts\BankOps.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\..\Shared\Infrastructure\BankOps.Shared.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

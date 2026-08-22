@@ -1,0 +1,127 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bankops-postgres
+    environment:
+      POSTGRES_USER: bankops
+      POSTGRES_PASSWORD: bankops
+      POSTGRES_DB: bankops
+      # Türkçe kültür + para birimi demoları için:
+      LANG: en_US.utf8
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./.docker-data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bankops -d bankops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # OPSIYONEL: dagitik hiz sinirlayici (BankOps:RateLimiting:Backend=Redis) icin.
+  # Varsayilan backend InMemory'dir ve bu servise HIC ihtiyac duymaz — `full`
+  # profiline dahil DEGILDIR, `postgres` tek basina akisini bozmaz. Denemek icin:
+  #
+  #   docker compose --profile redis-ratelimit up -d
+  #   (sonra API'yi BankOps__RateLimiting__Backend=Redis ile calistir)
+  #
+  # Bkz. README "10c" karar notu + src/Api/BankOps.Api/Infrastructure/RedisRateLimiter.cs
+  # ---------------------------------------------------------------------------
+  redis:
+    profiles: ["redis-ratelimit"]
+    image: redis:7-alpine
+    container_name: bankops-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Opsiyonel: event store / projection incelemek icin hafif bir UI
+  adminer:
+    image: adminer:latest
+    container_name: bankops-adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # `full` profili: API + frontend'i de kaldirir.
+  #
+  # KARAR NOTU — neden profil? Gunluk gelistirme akisi "veritabani container'da,
+  # kod yerelde"dir; `docker compose up -d postgres` bu yuzden BOZULMADAN kalmali.
+  # Profile atanan servisler adiyla cagrilmadikca ya da profil acikca secilmedikce
+  # baslamaz, yani mevcut komutlarin hicbiri degismez:
+  #
+  #   docker compose up -d postgres          -> yalnizca veritabani (eskisi gibi)
+  #   docker compose --profile full up -d    -> veritabani + API + frontend
+  #
+  # Konsol: http://localhost:8080   ·   Swagger: http://localhost:5183/swagger
+  # ---------------------------------------------------------------------------
+  api:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: bankops-api:local
+    container_name: bankops-api
+    environment:
+      # Konteyner icinde port 5432; 5433 yalnizca HOST tarafindaki eslemedir.
+      ConnectionStrings__BankOps: "Host=postgres;Port=5432;Database=bankops;Username=bankops;Password=bankops"
+
+      ASPNETCORE_ENVIRONMENT: "Production"
+
+      # Demo yigini: sema ve ornek veri kendiliginden kurulur.
+      BankOps__ApplyMigrationsOnStartup: "true"
+      BankOps__SeedDemoData: "true"
+
+      # Uretim profilinde Swagger kapalidir; bu yigin bir VITRIN oldugu icin acikca aciliyor.
+      BankOps__EnableSwagger: "true"
+
+      # Gun sonu zamanlayicisi kapali: demo yigininda 23:00'te kendiliginden bir batch
+      # calismasi surpriz olurdu. Elle tetikleme (Gun Sonu ekrani) ayni yolu kullanir.
+      BankOps__Batch__EnableScheduler: "false"
+
+      # nginx ayni origin'den servis ettigi icin CORS'a gerek YOK; liste yalnizca
+      # API'ye 5183'ten dogrudan konusmak isteyen bir gelistirici icin duruyor.
+      BankOps__Cors__AllowedOrigins__0: "http://localhost:8080"
+      BankOps__Cors__AllowedOrigins__1: "http://localhost:5173"
+
+      # UYARI: gelistirme anahtaridir. Gercek bir kurulumda secret store'dan gelmelidir.
+      Jwt__SigningKey: "GELISTIRME-ORTAMI-ICIN-URETILMIS-32-KARAKTERDEN-UZUN-ANAHTAR"
+    ports:
+      - "5183:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+      # start_period kritik: ilk acilista migration + Marten semasi + seed calisir.
+      # Onsuz container "unhealthy" damgasi yer ve frontend hic baslamazdi.
+      start_period: 90s
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  frontend:
+    profiles: ["full"]
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: bankops-frontend:local
+    container_name: bankops-frontend
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5

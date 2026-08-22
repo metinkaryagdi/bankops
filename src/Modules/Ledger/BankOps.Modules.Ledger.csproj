@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>BankOps.Modules.Ledger</RootNamespace>
+    <AssemblyName>BankOps.Modules.Ledger</AssemblyName>
+    <BankOpsAspNetModule>true</BankOpsAspNetModule>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!--
+    Ledger TEK event-sourced modul. EF Core kullanmaz — dogruluk kaynagi Marten event store'udur.
+    Okuma modelleri (AccountSummary, LedgerTransaction) event'lerden inline projeksiyonla uretilir.
+  -->
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Marten" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Kernel\BankOps.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\..\Shared\Contracts\BankOps.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\..\Shared\Infrastructure\BankOps.Shared.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
