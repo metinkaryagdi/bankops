@@ -69,17 +69,13 @@ tarayıcıyı açtığınızda sistem hazırdır.
 Kapatmak için: `docker compose --profile full down`
 
 > **`postgres` servisi bozulmadı.** `api` ve `frontend` bir **profile** atandığı için
-> profil açıkça seçilmedikçe başlamazlar; `docker compose up -d postgres` eskisi gibi
-> yalnızca veritabanını kaldırır. Günlük geliştirme akışı ("veritabanı container'da,
-> kod yerelde") aynen çalışmaya devam eder.
+> açıkça seçilmedikçe başlamaz; `docker compose up -d postgres` eskisi gibi yalnızca
+> veritabanını kaldırır — günlük geliştirme akışı aynen çalışır.
 
-> **Neden nginx, `vite preview` değil?** İki sebep: (1) `vite preview` Vite'in kendi
-> belgelerinde üretim sunucusu olarak tasarlanmadığı belirtilen bir geliştirme aracıdır;
-> (2) asıl sebep mimari — nginx aynı zamanda `/api` ve `/hubs` isteklerini API'ye
-> **yönlendirir**, böylece tarayıcı tek bir origin görür: CORS devreden çıkar ve SignalR'ın
-> WebSocket yükseltmesi ek yapılandırma istemez. Geliştirmede aynı işi Vite dev sunucusunun
-> proxy'si yapıyor; üretimde o proxy olmadığı için yerine bir şey konması gerekiyordu.
-> SPA geri düşmesi ve varlık önbelleği de statik bir sunucunun doğal işidir.
+> **Neden nginx, `vite preview` değil?** `vite preview` bir geliştirme aracı; asıl sebep
+> mimari — nginx `/api` ve `/hubs` isteklerini API'ye **yönlendirir**, tarayıcı tek origin
+> görür (CORS yok, SignalR'ın WebSocket yükseltmesi sorunsuz). Geliştirmede aynı işi Vite
+> dev sunucusunun proxy'si yapıyor; üretimde yerine bir şey konması gerekiyordu.
 
 ---
 
@@ -211,31 +207,21 @@ fark etmez — bildirim gelen kutusunda durur. Tıklayınca okundu işaretlenir 
 
 ### Neden modular monolith?
 
-Bu projede mikroservis **bilinçli olarak seçilmedi**. Gerekçe:
+Mikroservis **bilinçli olarak seçilmedi**:
 
-**1. Bankacılık çekirdeği güçlü tutarlılık ister.**
-Bir transferin iki bacağı (kaynakta borç, hedefte alacak) ya birlikte yazılır ya hiç yazılmaz.
-Mikroservislerde bu, saga + telafi işlemleri demektir: para bir süre "yolda" kalır ve
-sistem geçici olarak dengesiz görünür. Modüler monolitte bu iki kayıt **tek PostgreSQL
-transaction'ında** yazılır. Çift taraflı kaydın en temel invariant'ı, mimarinin kendisi
-tarafından bedavaya garanti edilir.
+1. **Güçlü tutarlılık** — bir transferin iki bacağı (kaynakta borç, hedefte alacak) tek
+   PostgreSQL transaction'ında yazılır. Mikroservislerde bu saga + telafi demektir: para
+   bir süre "yolda" kalır, sistem geçici dengesiz görünür.
+2. **Domain sınırları henüz kanıtlanmadı** — modüler monolit sınırları derleme zamanında
+   zorlar ama ucuza değiştirilebilir; erken mikroservise bölmek yanlış çizilmiş sınırları
+   ağ üzerinden sabitler.
+3. **Ölçek problemi burada yok** — bir şube ağının iç sistemi yüzlerce eşzamanlı kullanıcı
+   görür; mikroservisin çözdüğü sorun (bağımsız ölçekleme/deploy) yok, getirdiği maliyet
+   (dağıtık trace, eventual consistency) var.
+4. **Tekrar olmasın diye** — portföydeki Flowgent projesi zaten .NET mikroservis/CQRS/outbox
+   gösteriyor; burada vurgu "doğru aracı doğru yerde seçme"de.
 
-**2. Domain sınırları henüz kanıtlanmadı.**
-Mikroservise erken bölmenin klasik bedeli, yanlış yerden çizilmiş sınırların ağ üzerinden
-sabitlenmesidir. Modüler monolit, sınırları *derleme zamanında* zorlar ama değiştirmeyi
-ucuz tutar: bir sınır yanlışsa refactor edilir, dağıtık bir sözleşme müzakeresi gerekmez.
-
-**3. Ölçek problemi burada değil.**
-Bir şube ağının iç operasyon sisteminde eşzamanlı kullanıcı sayısı yüzlerle ifade edilir.
-Mikroservisin çözdüğü problem (bağımsız ölçekleme, bağımsız deploy kadansı) bu projede yok;
-getirdiği maliyet (dağıtık trace, eventual consistency, deployment topolojisi) ise var.
-
-**4. Bu bir tekrar olmasın diye.**
-Portföydeki **Flowgent** projesinde .NET 9 mikroservis mimarisi, CQRS ve outbox pattern
-zaten gösteriliyor. Aynı aracı ikinci kez göstermek yerine, **doğru aracı doğru yerde
-seçme** yeteneğini göstermek daha anlamlı.
-
-**Peki mikroservise geçiş kapalı mı?** Hayır — mimari tam da bunun için hazırlandı:
+**Geçiş kapalı değil** — mimari tam da bunun için hazırlandı:
 
 | Hazırlık | Nasıl |
 |---|---|
@@ -251,40 +237,26 @@ seviyesinde yakalanır (bkz. [Testler](#testler)).
 
 ### Neden event sourcing sadece Ledger'da?
 
-Event sourcing pahalı bir tercihtir: sorgular zorlaşır, event versiyonlama bir bakım
-yükü getirir, ekibin öğrenme eğrisi vardır. Bu maliyeti **yalnızca karşılığını aldığı yerde**
-ödemek gerekir.
+Event sourcing pahalı bir tercih (zor sorgular, event versiyonlama yükü, öğrenme eğrisi) —
+maliyeti yalnızca karşılığını aldığı yerde ödenmeli.
 
-**Ledger'da karşılığını alıyor:**
+**Ledger'da karşılığını alıyor:** bakiye türetilmiş bir bilgidir, asıl gerçek hesabın açılışından
+beri olan hareketlerdir; "bu bakiye nasıl oluştu?" sorusuna klasik CRUD'da ancak yarım yamalak
+bir history tablosuyla cevap verilir; mutabakat zaten projeksiyonu sıfırdan yeniden kurup
+karşılaştırmayı gerektirir (`GET /ledger/accounts/{id}/replay`); geçmiş **değişmez** — hata
+düzeltmesi silme değil ters kayıttır.
 
-- Defterde "şu anki bakiye" **türetilmiş** bir bilgidir. Asıl gerçek, hesabın açılışından
-  beri olan hareketlerdir. `Balance = 50.000` bir olgu değil, bir özetdir.
-- Denetim sorusu şudur: *"Bu bakiye nasıl oluştu?"* Klasik CRUD'da bu soruya ancak yanına
-  eklediğin bir history tablosuyla cevap verirsin — yani event sourcing'i **yarım yamalak**
-  yeniden icat edersin.
-- Mutabakat, projeksiyonu sıfırdan yeniden inşa edip karşılaştırmayı gerektirir.
-  Event store bunu doğal olarak sağlar (`GET /ledger/accounts/{id}/replay`).
-- Geçmiş **değişmez**. Bir hata düzeltilirken kayıt silinmez, ters kayıt atılır —
-  event sourcing'in append-only doğası bunu zorlar.
+**Ters kayıt** (`POST /ledger/transactions/{id}/reverse`) orijinal kaydın her bacağını ters
+yönde üretir (`DoubleEntryBookkeeper.ForReversal`) ve yine `JournalEntry.Create`'ten geçer —
+"nasılsa dengelidir" varsayılmaz. Yön ve tutar çağırandan değil, `Account.ReverseMovement`
+içinde aggregate'in kendi geçmişinden okunur — böylece bir invariant olur, sözleşme değil.
+Kapalı hesapta ve aynı işlem için iki kez ters kayıt oluşmaz. Tutar ne olursa olsun **her
+zaman** onaya düşer (`REVERSAL_ALWAYS`, eşik 0) — bir hatanın düzeltilmesi tek başına
+alınabilecek bir karar değildir.
 
-**Ters kayıt (reversal) nasıl çalışır?**
-`POST /ledger/transactions/{id}/reverse` → orijinal yevmiye kaydının **her bacağı ters yönde**
-üretilir (`DoubleEntryBookkeeper.ForReversal`) ve yine `JournalEntry.Create`'ten geçer:
-*"ters çevirdim, nasılsa dengelidir"* varsayımı yapılmaz.
-
-Kararın kendisi `Account.ReverseMovement` içindedir ve üç şeyi garanti eder:
-kapalı hesapta ters kayıt olmaz, aynı işlem iki kez ters kaydedilemez, ve **işlem gerçekten
-bu hesaba ait olmalıdır**. Kritik ayrıntı: ters kaydın yönü ve tutarı *çağırandan alınmaz*,
-aggregate'in kendi geçmişinden okunur — böylece "ters kayıt orijinalin tam tersidir" bir
-sözleşme değil, bir **invariant** olur.
-
-Ters kayıt **tutar ne olursa olsun her zaman onaya düşer** (`REVERSAL_ALWAYS`, eşik 0):
-bir hatanın düzeltilmesi, hatayı yapan kişinin tek başına alabileceği bir karar değildir.
-
-> **Karar notu — neden bloke yok?** Eşik üstü transferde fon bloke edilir, ters kayıtta
-> edilmez. Bloke "bu para birazdan çıkacak" demektir; ters kayıt ise bir düzeltmedir ve
-> tutarın o hesapta durması garanti edilemez. Bakiye onay anında yeniden kontrol edilir;
-> yetersizse ters kayıt `ledger.insufficient_funds` ile reddedilir.
+> **Karar notu — neden bloke yok?** Bloke "bu para birazdan çıkacak" demektir; ters kayıt bir
+> düzeltmedir ve tutarın hesapta durması garanti edilemez. Bakiye onay anında yeniden
+> kontrol edilir; yetersizse `ledger.insufficient_funds` ile reddedilir.
 
 **Diğer modüllerde karşılığını almıyor:**
 
@@ -299,18 +271,17 @@ bir hatanın düzeltilmesi, hatayı yapan kişinin tek başına alabileceği bir
 Sonuç: **tek modül Marten, yedi modül EF Core.** Aynı uygulamada iki farklı persistence
 yaklaşımının bir arada yaşayabilmesi, modüler monolitin en somut faydalarından biri.
 
-**Event versiyonlama notu:** `Domain/Events/AccountEvents.cs` içindeki tipler üretime
-çıktıktan sonra alanı silinemez / tipi değiştirilemez. Yeni bilgi gerekirse nullable alan
-eklenir ya da yeni bir event tipi tanımlanır. Marten'in upcasting desteği bu projede
-kullanılmadı (v1'de gerek yok) ama gerektiğinde devreye alınacak yer bellidir.
+**Event versiyonlama:** `Domain/Events/AccountEvents.cs` içindeki tipler üretime çıktıktan
+sonra alan silemez / tip değiştiremez — yeni bilgi nullable alan ya da yeni event tipiyle
+eklenir. Marten'in upcasting desteği v1'de kullanılmadı ama gerektiğinde devreye alınacak
+yer belli.
 
 ---
 
 ### Çift taraflı kayıt nasıl garanti altına alınıyor?
 
-Kural şu: **her para hareketinde Σ borç = Σ alacak.**
-
-Bu invariant tek bir yerde yaşar: `JournalEntry` (Ledger domain).
+Kural: **her para hareketinde Σ borç = Σ alacak.** Bu invariant tek bir yerde yaşar:
+`JournalEntry` (Ledger domain).
 
 ```csharp
 public static Result<JournalEntry> Create(..., IReadOnlyList<Posting> postings)
@@ -320,11 +291,11 @@ public static Result<JournalEntry> Create(..., IReadOnlyList<Posting> postings)
 }
 ```
 
-Tip dışarıdan `new`'lenemez; tek giriş noktası `Create`. **Dengesiz bir kayıt üretmek
-yapısal olarak mümkün değildir.** `DoubleEntryBookkeeper` her işlem tipini
-(yatırma / çekme / transfer / faiz / dış kaynaklı alacak) bu fabrikadan geçirir.
+Tip dışarıdan `new`'lenemez; tek giriş noktası `Create`, **dengesiz bir kayıt üretmek yapısal
+olarak mümkün değildir**. `DoubleEntryBookkeeper` her işlem tipini (yatırma / çekme / transfer /
+faiz / dış kaynaklı alacak) bu fabrikadan geçirir.
 
-Muhasebe doğruluğu için hesaplar **nitelikli**dir:
+Hesaplar muhasebe doğruluğu için **nitelikli**dir:
 
 | Hesap | Nitelik | Borç kaydı | Alacak kaydı |
 |---|---|---|---|
@@ -332,28 +303,23 @@ Muhasebe doğruluğu için hesaplar **nitelikli**dir:
 | Şube kasası | Aktif | **artırır** | azaltır |
 | Faiz gideri | Gider | **artırır** | azaltır |
 
-Müşteri mevduatı banka açısından bir *borçtur* — bu yüzden para yatırma işlemi
-**kasayı borçlandırır, müşteri hesabını alacaklandırır.** `AccountKindExtensions` bu
-semantiği taşır, `Account.ApplyPosting` bakiyeye uygular.
+Müşteri mevduatı banka açısından bir *borçtur* — para yatırma **kasayı borçlandırır, müşteri
+hesabını alacaklandırır** (`AccountKindExtensions`, `Account.ApplyPosting`).
 
-Son savunma hattı `JournalEntry.EnsureBalanced()`: kalıcılaştırmadan hemen önce çalışır ve
-ihlalde `DomainRuleViolationException` fırlatır. Buraya düşmek bir **kod hatasıdır**,
-kullanıcı hatası değil — bu yüzden `Result` değil exception döner ve 500 ile loglanır.
+Son savunma hattı `JournalEntry.EnsureBalanced()`: ihlalde `DomainRuleViolationException`
+fırlatır — buraya düşmek bir **kod hatasıdır**, `Result` değil exception döner, 500 ile
+loglanır.
 
-`DoubleEntryInvariantTests` bu kuralı 30+ senaryoda doğrular; içlerinde 100 rastgele
-işlemin işaretli toplamının sıfır kaldığını gösteren bir özellik testi de var.
+`DoubleEntryInvariantTests` bu kuralı 30+ senaryoda doğrular; 100 rastgele işlemin işaretli
+toplamının sıfır kaldığını gösteren bir özellik testi de var.
 
 ---
 
 ### Maker-checker motoru neden domain-agnostik?
 
-`Approval` modülü Ledger'ı, Loan'u ya da Compliance'ı **tanımaz**. Bildiği tek şey:
-
-- kim istedi (`MakerUserId`),
-- kim karar verebilir (`RequiredRole`),
-- işin ne olduğu → `PayloadJson` içinde **opak** bir metin.
-
-Karar verildiğinde bu payload aynen consumer'a geri verilir:
+`Approval` modülü Ledger'ı, Loan'u ya da Compliance'ı **tanımaz**. Bildiği tek şey: kim istedi
+(`MakerUserId`), kim karar verebilir (`RequiredRole`), işin ne olduğu (`PayloadJson` içinde
+**opak** bir metin). Karar verildiğinde payload aynen consumer'a geri verilir:
 
 ```
 Ledger              Approval                    Ledger
@@ -368,20 +334,19 @@ Ledger              Approval                    Ledger
   │                    │      (+ PayloadJson)     ├─ blokeyi transfere çevir
 ```
 
-**Kazanç:** yeni bir onay tüketicisi eklemek Approval modülünde **hiçbir değişiklik
-gerektirmez**. `Ledger.TransactionReversal` tipi tam olarak böyle eklendi: bir seeder kuralı
-(eşik 0) + Ledger tarafında bir `ApprovalGranted` tüketicisi — motor hiç açılmadı.
+**Kazanç:** yeni bir onay tüketicisi eklemek Approval modülünde hiçbir değişiklik gerektirmez —
+`Ledger.TransactionReversal` tam böyle eklendi: bir seeder kuralı (eşik 0) + Ledger tarafında
+bir `ApprovalGranted` tüketicisi, motor hiç açılmadı.
 
-**Görevler ayrılığı** kuralı controller'da ya da UI'da değil, `ApprovalRequest.Approve()`
-içindedir:
+**Görevler ayrılığı** kuralı controller'da değil `ApprovalRequest.Approve()` içindedir:
 
 ```csharp
 if (checkerUserId == MakerUserId)
     return Result.Failure(Error.Forbidden("approval.segregation_of_duties", ...));
 ```
 
-Hangi yoldan gelinirse gelinsin atlanamaz. Ayrıca eşzamanlı iki karar denemesine karşı
-PostgreSQL'in `xmin` sistem sütunu optimistic concurrency token'ı olarak kullanılır.
+Hangi yoldan gelinirse gelinsin atlanamaz; eşzamanlı iki karar denemesine karşı PostgreSQL'in
+`xmin` sütunu optimistic concurrency token'ı olarak kullanılır.
 
 **Eşikler koda gömülü değil**, `approval.approval_rules` tablosunda durur:
 
@@ -394,9 +359,8 @@ PostgreSQL'in `xmin` sistem sütunu optimistic concurrency token'ı olarak kulla
 | `LOAN_GT_100K` | Loan.Application | 100.000 TL | BranchManager | 10 |
 | `COMPLIANCE_RELEASE` | Compliance.CaseRelease | 0 (her zaman) | ComplianceOfficer | 10 |
 
-Birden fazla kural eşleşirse yüksek öncelikli kazanır: 600.000 TL'lik transfer şube
-müdürüne değil uyum birimine düşer. Eşik değiştirmek için **deploy gerekmez**
-(*Yönetim* ekranından değiştirilebilir).
+Birden fazla kural eşleşirse yüksek öncelikli kazanır (600.000 TL'lik transfer müdüre değil
+uyum birimine düşer); eşik değiştirmek **deploy gerektirmez** (*Yönetim* ekranından değişir).
 
 ---
 
@@ -421,15 +385,13 @@ expectedVersion, events)`. İki gişenin aynı hesabı aynı anda değiştirmesi
 ### Approval ↔ Ledger sırası: öksüz kayıt neden oluşamaz
 
 Eşik üstü bir transferde iki ayrı persistence stack'i devrededir: onay motoru EF Core/PostgreSQL,
-defter ise Marten. Bunlar **aynı transaction'ı paylaşamaz**.
+defter Marten — **aynı transaction'ı paylaşamazlar**.
 
-**Eskiden** sıra şuydu: (1) onay talebi yaz → (2) blokeyi yaz. İkincisi patlarsa telafi edici
-`CancelAsync` çalışıyordu — ama telafi de patlayabilirdi. O zaman geriye şu kalırdı:
+**Eskiden** sıra (1) onay talebi yaz → (2) blokeyi yaz şeklindeydi; ikincisi patlarsa telafi
+edici `CancelAsync` çalışırdı, ama o da patlayabilirdi — sonuçta onaylanabilir bir talep
+kuyrukta kalır, müdür onaylarsa para **hiç bloke edilmemiş** bir hesaptan çıkabilirdi.
 
-> Gişe görevlisi transferin **başarısız** olduğunu görür, ama onay kuyruğunda hâlâ
-> onaylanabilir bir talep durur. Müdür onaylarsa para, **hiç bloke edilmemiş** bir hesaptan çıkar.
-
-**Bugün** sıra tersine çevrildi ve ikinci adım bir integration event'e dönüştü:
+**Bugün** sıra tersine çevrildi, ikinci adım bir integration event'e dönüştü:
 
 ```
 1) approvalService.SubmitAsync(...)   → hiçbir şey YAZMAZ; eşiği çözer,
@@ -449,30 +411,27 @@ Artık her çökme noktası güvenli:
 | 3. adım sırasında | Transaction geri alınır: ne bloke ne talep |
 | 3. adımdan sonra | Bloke var; talep outbox garantisiyle **mutlaka** oluşur |
 
-> **Kritik ayrıntı:** başarısız bir istekte (`Result.Failure` ya da exception) kuyrukta bekleyen
-> outbox mesajları **yazılmadan atılır**. Aksi halde emniyet subabı, iptal edilmiş bir işlemin
-> olayını diriltir ve tam da önlemeye çalıştığımız öksüz kaydı üretirdi.
+> **Kritik ayrıntı:** başarısız bir istekte kuyrukta bekleyen outbox mesajları **yazılmadan
+> atılır** — aksi halde emniyet subabı iptal edilmiş bir işlemin olayını diriltip tam da
+> önlemeye çalıştığımız öksüz kaydı üretirdi.
 
-**Aynı düzeltme Loan ve Compliance için de geçerlidir:** onlar da `SubmitAsync` çağırıp
-ardından kendi `SaveChanges`'lerini yapıyordu — aynı iki-transaction problemi. `SubmitAsync`
-artık hiçbir şey yazmadığı için, onay talebi her modülde o modülün kendi transaction'ına girer.
+**Aynı düzeltme Loan ve Compliance için de geçerli** — onlar da `SubmitAsync` çağırıp ardından
+kendi `SaveChanges`'lerini yapıyordu (aynı iki-transaction problemi); `SubmitAsync` artık hiçbir
+şey yazmadığı için onay talebi her modülde kendi transaction'ına girer.
 
-**`CancelAsync` yerine ne var?** Telafi mekanizması kalktığı için sözleşmeden çıkarıldı.
-Yerine gerçek bir kullanıcı akışı geldi: `POST /approvals/{id}/withdraw` — talebi **açan kişi**
-onu geri çeker, Ledger bloke edilen fonu serbest bırakır. "Yalnızca maker geri çekebilir"
-kuralı `ApprovalRequest.Withdraw` içindedir: başkasının talebini düşürmek, görevler
-ayrılığını dolanmanın sessiz bir yolu olurdu (rakip talebi düşürüp yenisini kendi açmak gibi).
+**`CancelAsync` yerine** gerçek bir kullanıcı akışı var: `POST /approvals/{id}/withdraw` —
+talebi **açan kişi** geri çeker, Ledger bloke edilen fonu serbest bırakır. "Yalnızca maker
+geri çekebilir" kuralı `ApprovalRequest.Withdraw` içinde — başkasının talebini düşürmek,
+görevler ayrılığını dolanmanın sessiz bir yolu olurdu.
 
 ---
 
 ### Integration event teslimi: transactional outbox
 
 Modüller birbirini tanımaz; konuştukları tek yol `BankOps.Shared.Contracts` içindeki
-integration event'lerdir. Bu olaylar **kaybolursa** modüller arası tutarlılık sessizce
-bozulur: Compliance bir para hareketini hiç görmez, Ledger bir onay kararını hiç işlemez.
-
-Önceki tasarımda olaylar `SaveChanges` *sonrası* in-process yayınlanıyordu — yani
-"en fazla bir kez" teslim. Handler patlarsa ya da süreç düşerse olay yok olurdu.
+integration event'lerdir. Önceki tasarımda olaylar `SaveChanges` *sonrası* in-process
+yayınlanıyordu ("en fazla bir kez" teslim) — handler patlarsa ya da süreç düşerse olay
+kaybolurdu.
 
 Bugün her integration event, onu üreten iş işlemiyle **aynı PostgreSQL transaction'ında**
 `outbox.outbox_messages` tablosuna yazılır:
@@ -497,100 +456,77 @@ POST /ledger/transactions/deposit
 
 | Karar | Gerekçe |
 |---|---|
-| Tek paylaşılan `outbox` schema'sı (modül başına değil) | Dispatcher tek tabloyu okur; sıra numarası global kalır. Outbox bir modül değil, altyapıdır |
-| EF tarafında `SaveChanges` interceptor'u | Modüller outbox'ı görmez. `AddModuleDbContext` merkezi olduğu için bir modülün "katılmayı unutması" yapısal olarak imkânsız |
-| Tablo modül migration'larında değil | Aksi halde sekiz modül aynı tabloyu sahiplenmeye çalışırdı. `ExcludeFromMigrations` + idempotent DDL |
+| Tek paylaşılan `outbox` schema'sı (modül başına değil) | Dispatcher tek tabloyu okur, sıra numarası global kalır — outbox bir modül değil altyapıdır |
+| EF `SaveChanges` interceptor'u | Modüller outbox'ı görmez; bir modülün "katılmayı unutması" yapısal olarak imkânsız |
+| Tablo modül migration'larında değil | Sekiz modül aynı tabloyu sahiplenmeye çalışmasın diye — `ExcludeFromMigrations` + idempotent DDL |
 | Ledger açıkça katılır | EF Core kullanmayan tek modül; Marten oturumuna `QueueSqlCommand` ile aynı transaction'da yazar |
-| `IEventBus` arayüzü **değişmedi** | Değişen tek şey çağrı sırası: yayınlama artık commit'ten **önce**dir — outbox pattern'in tanımı bu |
-| Kesin global sıralama yok | Başarısız bir mesaj sonrakileri bloke etmez. Tek bir zehirli mesajın tüm modül iletişimini durdurması daha kötü olurdu |
-| `MaxAttempts` sonrası dead letter | Sonsuz yeniden deneme, gerçek arızayı gürültüye gömer |
+| `IEventBus` değişmedi | Değişen tek şey çağrı sırası: yayınlama artık commit'ten **önce** — outbox pattern'in tanımı bu |
+| Kesin global sıralama yok | Başarısız bir mesaj sonrakileri bloke etmez; tek zehirli mesaj tüm iletişimi durdurmasın |
+| `MaxAttempts` sonrası dead letter | Sonsuz yeniden deneme gerçek arızayı gürültüye gömer |
 
-**Bedeli:** teslim artık senkron değil. `POST /approvals/{id}/approve` döndüğünde karar
-kalıcıdır ama transfer henüz deftere işlenmemiş olabilir. Frontend ve smoke test bu yüzden
-sabit bekleme yerine **koşul yoklar**. Karşılığı, olayın hiçbir koşulda kaybolmamasıdır.
+**Bedeli:** teslim senkron değil — onay verildiğinde karar kalıcıdır ama transfer henüz
+deftere işlenmemiş olabilir (frontend ve smoke test sabit bekleme yerine **koşul yoklar**).
+**"En az bir kez"in şartı:** tüketiciler idempotent olmalı — Ledger idempotency anahtarları,
+Compliance `(transactionId, accountId, direction)` benzersizlik kontrolü, Loan durum makinesi
+kontrolü kullanır; aynı mesajın ikinci kez teslimi `BankOps.IntegrationTests`'te doğrulanır.
 
-**"En az bir kez"in şartı:** tüketiciler idempotent olmalıdır. Bugünkü durum —
-Ledger `:approved` / `:released` idempotency anahtarlarını, Compliance
-`(transactionId, accountId, direction)` benzersizlik kontrolünü, Loan durum makinesi
-kontrolünü kullanır. Bu, `BankOps.IntegrationTests` içinde aynı mesajı bilerek ikinci kez
-teslim ederek doğrulanır.
-
-**Dead letter'a düşen ne olur?** Deneme hakkı tükenen mesaj `Abandoned` olur ve orada
-**bekler** — saklama politikası onu asla silmez. Eskiden bunun tek izi bir log satırıydı:
-operasyon ekibi arızayı ancak birisi log'a bakarsa görüyordu ve kurtarma yolu veritabanına
-elle `UPDATE` atmaktı. Bugün `GET /operations/outbox/dead-letters` mesajı payload'ı,
-`lastError`'ı, deneme sayısı, kaynak modülü ve **olayı doğuran korelasyon kimliği** ile
-listeler; `POST .../{id}/requeue` onu yeniden teslime açar.
+**Dead letter'a düşen ne olur?** Deneme hakkı tükenen mesaj `Abandoned` olur ve **asla
+silinmez**. Eskiden tek izi bir log satırıydı, kurtarma yolu elle `UPDATE`'ti. Bugün
+`GET /operations/outbox/dead-letters` payload'ı, `lastError`'ı, deneme sayısı, kaynak modül
+ve **olayı doğuran korelasyon kimliği** ile listeler; `POST .../{id}/requeue` yeniden
+teslime açar.
 
 | Karar | Gerekçe |
 |---|---|
-| Yetki **BackOffice** (policy Admin'i de kapsar) | Bu bir kullanıcı/rol/eşik yönetimi değil, **operasyonel kurtarma** aksiyonudur — gün sonu ve saklama politikalarıyla aynı ailede ve aynı ekranın kullanıcısına ait. Yalnızca Admin'e vermek, arızayı ilk gören ekibi her seferinde beklemeye zorlardı; dead letter zaten "olay teslim edilemedi" demektir ve bekleyen her dakika modül tutarsızlığını uzatır |
-| Uç **BatchOps** modülünde | Outbox bir modül değil altyapıdır (paylaşılan `outbox` schema'sı); kendine ait bir domaini olmadığı için dokuzuncu bir modül açmak içi tek sorgudan ibaret boş bir sınır üretirdi. BatchOps zaten "işi yapmaz, sırasını yönetir ve raporlar" yüzeyidir |
-| Yeniden teslim **güvenli** | Teslim garantisi zaten "en az bir kez"; tüketiciler bu yüzden idempotent olmak *zorunda*. Requeue, dispatcher'ın kendiliğinden yaptığı şeyin elle tetiklenmiş halidir — yeni bir risk sınıfı açmaz |
-| Deneme sayacı **sıfırlanır** | Aksi halde satır `Pending` olur olmaz dispatcher `AttemptCount >= MaxAttempts` görür ve ilk hatada anında tekrar dead letter yapar: düğme tek bir deneme hakkı bile vermezdi |
-| `lastError` **silinmez** | Operatör mesajı kuyruğa geri koyduktan sonra da "neden düşmüştü" bilgisine ihtiyaç duyar. Alan, teslim **başarılı** olunca dispatcher tarafından temizlenir |
-| **Kim requeue etti** ayrı bir audit satırı | Generic `AuditActionFilter` yalnızca HTTP yolunu ve route argümanını görür; mesajın tipi, kaynak modülü ve *olayı doğuran korelasyon kimliği* onun elinde yoktur — zinciri izlemek için gereken değer tam olarak budur. Kayıt `Outbox.DeadLetterRequeued` olarak düşer |
-| UI "teslim edildi" **demez** | Requeue senkron değildir: mesaj yalnızca kuyruğa geri konur. Ekranın söyleyebileceği tek doğru şey "teslim birkaç saniye içinde denenir"dir (frontend testiyle sabitlendi) |
+| Yetki **BackOffice** (Admin'i kapsar) | Kullanıcı/rol/eşik yönetimi değil **operasyonel kurtarma** — gün sonu ve saklama ile aynı aile. Yalnızca Admin'e vermek, arızayı ilk gören ekibi beklemeye zorlardı |
+| Uç **BatchOps** modülünde | Outbox bir modül değil altyapı; kendine ait domaini yok, dokuzuncu modül açmak boş bir sınır üretirdi |
+| Yeniden teslim güvenli | Teslim garantisi zaten "en az bir kez", tüketiciler idempotent olmak zorunda — requeue dispatcher'ın kendiliğinden yaptığının elle tetiklenmiş hali |
+| Deneme sayacı sıfırlanır | Aksi halde dispatcher ilk hatada anında tekrar dead letter yapar — düğme tek deneme hakkı bile vermezdi |
+| `lastError` silinmez | Operatör kuyruğa koyduktan sonra da "neden düştü" bilgisine ihtiyaç duyar; alan yalnızca teslim **başarılı** olunca temizlenir |
+| Kim requeue etti ayrı audit satırı | Generic `AuditActionFilter` mesaj tipini/korelasyon kimliğini görmez; kayıt `Outbox.DeadLetterRequeued` olarak düşer |
+| UI "teslim edildi" **demez** | Requeue asenkron — ekran yalnızca "birkaç saniye içinde denenir" der (frontend testiyle sabit) |
 
-**Kimse bakmazsa arıza görünmez kalıyordu.** Yukarıdaki uç, ekranı **açan** kişiye arızayı
-gösterir — ama kimse açmazsa bir mesaj sessizce `Abandoned` olarak beklerdi. Bugün
-`OutboxDispatcher` bir mesajı terk ederken BackOffice rolüne **doğrudan** bir kritik
-bildirim düşürür (`batch.outbox-dead-letter`, deep link `/outbox`).
-
-| Karar | Gerekçe |
-|---|---|
-| Alarm **outbox üzerinden değil, `INotificationDispatcher` ile doğrudan** gönderilir | Alarmın kendisi dispatcher'ın İÇİNDEN doğar; teslim edilemeyen bir mesaj için outbox'a yeni bir mesaj yazmak **döngü riski** taşır — o anın kendisi outbox'ın zorlandığını gösteriyor olabilir, alarmın da aynı kaderi paylaşması tam da ihtiyaç duyulan anda sessiz kalmak demektir. `INotificationDispatcher` kendi `DbContext`'ine senkron yazan, outbox'ı hiç görmeyen ayrı bir yoldur |
-| Alarmın korelasyonu **mesajın değil, 5 dakikalık bir zaman penceresinin kimliğidir** | Aynı arıza dalgasında düşen onlarca mesaj aynı pencereye denk gelir; gelen kutusunun var olan tekrar-anahtarı koruması (`korelasyon:kind:referans`, benzersiz indeks) bu sayede hepsini **tek bir alarm satırına** toplar. Yeni bir eşikleme mekanizması icat etmek yerine var olan altyapı yeniden kullanıldı |
-| Alarm **best-effort**'tür | Bildirim gönderimi kendi `try/catch`'i içindedir: alarmın kendisi patlasa bile dispatcher durmamalı — mesaj zaten dead letter olarak işaretlendi, bu ikincil bir adımdır |
+**Kimse bakmazsa arıza görünmezdi.** Bugün `OutboxDispatcher` bir mesajı terk ederken
+BackOffice rolüne **doğrudan** kritik bildirim düşürür (`batch.outbox-dead-letter`).
+Alarm outbox üzerinden değil `INotificationDispatcher` ile **doğrudan** gönderilir (döngü
+riski: teslim edilemeyen mesaj için outbox'a yeni mesaj yazmak, tam ihtiyaç duyulan anda
+sessiz kalmak olurdu); korelasyonu tek mesajın değil **5 dakikalık bir zaman penceresinin**
+kimliğidir (aynı arıza dalgasındaki mesajlar var olan tekrar-anahtarı korumasıyla tek alarma
+toplanır); alarm **best-effort**'tür (kendi try/catch'i içinde — patlarsa dispatcher durmaz).
 
 ---
 
 ### Audit log neden değiştirilemez?
 
-Uygulama kodundaki kontrol yeterli değildir — veritabanına bağlantısı olan biri `psql` açıp
-`UPDATE audit.audit_log ...` yazabilir. Bu yüzden koruma **üç katmanlıdır**:
+Uygulama kodundaki kontrol yeterli değil — veritabanına erişimi olan biri `psql` açıp
+`UPDATE audit.audit_log ...` yazabilir. Koruma **üç katmanlıdır**: `AuditLogEntry` tipinin
+mutasyon API'si yok, `SaveChangesAsync` Modified/Deleted kayıtları reddeder, ve **asıl koruma**
+`audit.audit_log` üzerindeki PostgreSQL trigger'ı UPDATE/DELETE/TRUNCATE'i `RAISE EXCEPTION`
+ile reddeder (`AuditImmutability` migration'ı — smoke test'te canlı doğrulanır).
 
-1. `AuditLogEntry` tipinin hiçbir davranışı (metodu) yoktur — mutasyon için API sunulmaz.
-2. `AuditDbContext.SaveChangesAsync` Modified/Deleted durumundaki kayıtları reddeder.
-3. **Asıl koruma**: `audit.audit_log` üzerindeki trigger, `UPDATE` / `DELETE` / `TRUNCATE`
-   işlemlerini `RAISE EXCEPTION` ile reddeder (`AuditImmutability` migration'ı).
+**Ne kaydedilir?** İki kaynak: (1) domain/integration event'ler — generic bir MediatR handler
+tüm event'leri otomatik yakalar, yeni bir modül yeni bir event yayınladığında audit kaydı
+kendiliğinden oluşur; (2) kullanıcı aksiyonları — `AuditActionFilter` her mutasyon isteğini
+kaydeder, başarısız yetki denemeleri `SecurityEvent` kategorisiyle ayrıca işaretlenir (şifre/
+token alanları maskelenir). Audit yazımı iş akışını durdurmaz — denetim altyapısındaki bir
+sorun banka operasyonunu kilitlemez, kayıp kayıt ayrı bir alarm konusudur.
 
-Smoke test bunu canlı doğrular: manuel bir `UPDATE` denemesi veritabanı tarafından reddedilir.
+**HTTP dışında kim yazıyor?** Gün sonu job'ının ve outbox dispatcher'ının `HttpContext`'i
+yok; `HttpCurrentUser` bu durumda `SystemUser`'a düşer, satır `userName = "system"` taşır.
 
-**Ne kaydedilir?** İki kaynak birleşir:
-
-- **Domain / integration event'ler**: açık generic bir MediatR handler tüm event'leri
-  otomatik yakalar. .NET'in DI konteyneri generic kısıtları değerlendirdiği için handler
-  yalnızca `IIntegrationEvent` / `IDomainEvent` türeyen bildirimlerde devreye girer.
-  Yeni bir modül yeni bir event yayınladığında audit kaydı **kendiliğinden** oluşur.
-- **Kullanıcı aksiyonları**: `AuditActionFilter` her mutasyon isteğini (GET hariç) kaydeder.
-  Başarısız bir yetki denemesi hiçbir domain event üretmez ama denetim açısından en değerli
-  kayıtlardan biridir — bu yüzden `SecurityEvent` kategorisiyle ayrıca işaretlenir.
-  Şifre/token alanları maskelenir.
-
-Audit yazımı **iş akışını durdurmaz**: denetim altyapısındaki bir sorun banka operasyonunu
-kilitlememelidir. Kayıp kayıt ayrı bir alarm konusudur.
-
-**HTTP dışında kim yazıyor?** Gün sonu Quartz job'ının ve outbox dispatcher'ının `HttpContext`'i
-yoktur. `HttpCurrentUser` bu durumda sessizce `SystemUser` davranışına düşer: audit satırı
-`userName = "system"` taşır. Önceden bu yol açık değildi ve batch'ten doğan satırlarda
-kullanıcı bilgisi boş, kimlik `Guid.Empty` kalıyordu.
-
-**Korelasyon kimliği bir iş birimi boyunca sabittir.** `CorrelationContext` scope başına
-tutulur ve ilk erişimde çözülür; önceki implementasyon `HttpContext` yokken **her property
-erişiminde yeni bir `Guid`** üretiyordu — yani tek bir gün sonu çalışmasının izi birbiriyle
-ilişkisiz onlarca kimliğe dağılıyordu. Outbox dispatcher ayrıca olayı doğuran isteğin
-korelasyon kimliğini teslim scope'una taşır: *gişe transferi → onay → defter kaydı* zinciri
-audit'te **tek bir iple** izlenir.
+**Korelasyon kimliği bir iş birimi boyunca sabittir** — `CorrelationContext` scope başına
+tutulur, ilk erişimde çözülür (öncesinde `HttpContext` yokken her erişimde yeni bir `Guid`
+üretiliyordu, tek bir gün sonu çalışması onlarca ilişkisiz kimliğe dağılıyordu). Outbox
+dispatcher olayı doğuran isteğin korelasyon kimliğini teslim scope'una taşır — *gişe transferi
+→ onay → defter kaydı* zinciri audit'te tek bir iple izlenir.
 
 ---
 
 ### Saklama politikası: temizlik gürültüyü siler, kanıtı değil
 
-Üç tablo sınırsız büyüyordu: `outbox.outbox_messages`, `notification.notification_inbox`
-ve `compliance.transaction_observations`. Bunları temizleyen tek bir "cleanup job" yazmak
-kolaydı — ve mimarinin en pahalı hatası olurdu: o job **her modülün tablosunu ve o tablonun
-ne zaman silinebilir olduğunu bilmek** zorunda kalırdı.
+Üç tablo sınırsız büyüyordu: `outbox.outbox_messages`, `notification.notification_inbox`,
+`compliance.transaction_observations`. Tek bir "cleanup job" yazmak kolaydı ama en pahalı
+hata olurdu — o job her modülün tablosunu ve ne zaman silinebileceğini bilmek zorunda kalırdı.
 
 Sınır bu yüzden ters çevrildi. `BankOps.Shared.Contracts` içindeki `IRetentionPolicy`,
 **her modülün kendi verisinin ömrünü kendisinin söylediği** yüzeydir; BatchOps yalnızca
@@ -605,8 +541,8 @@ POST /operations/retention/run ─┴─► RetentionOrchestrator
                                       └─► ComplianceRetentionPolicy    (Compliance modülü)
 ```
 
-Yeni bir tablo eklendiğinde bu job'a **dokunulmaz**; modül kendi politikasını kaydeder.
-Gün sonu orkestratörüyle aynı ilke geçerli: bir politika patlarsa sonrakiler yine de çalışır.
+Yeni bir tablo eklendiğinde bu job'a dokunulmaz; modül kendi politikasını kaydeder. Gün sonu
+orkestratörüyle aynı ilke: bir politika patlarsa sonrakiler yine çalışır.
 
 **Neyin silinmediği, neyin silindiğinden daha önemli:**
 
@@ -617,23 +553,20 @@ Gün sonu orkestratörüyle aynı ilke geçerli: bir politika patlarsa sonrakile
 | `compliance.transaction_observations` | 365 günden eski gözlemler | **Açık dosyaların dayandığı işlemler** + kural penceresi | İncelemesi süren bir dosyanın delili, üzerinde çalışılırken ortadan kalkmamalı |
 | `audit.audit_log` | **hiçbir şey** | tamamı | Aşağıya bakın |
 
-**Neden AML gözlemlerinde bir alt sınır var?** Gözlemler yalnızca arşiv değil, kural
-motorunun **girdisidir**: "günlük toplam", "son 10 dakikadaki işlem sayısı" ve "eşik altı
-bölme" kuralları geriye bakan bir pencere kullanır (`BankOps:Aml:HistoryWindowDays`,
-varsayılan 30). Bu pencerenin içinden satır silmek tabloyu küçültmez — kuralları **sessizce
-körleştirir**: dün tetiklenecek bir bulgu bugün tetiklenmez ve kimse fark etmez. Bu yüzden
-saklama süresi pencereden kısa ayarlanırsa politika **çalışmaz ve raporunda `ATLANDI` der**.
-Sessizce yanlış iş yapmaktansa açıkça atlamak doğrudur.
+**AML gözlemlerinde neden bir alt sınır var?** Gözlemler kural motorunun **girdisidir** —
+"günlük toplam", "son 10 dakikadaki işlem sayısı" gibi kurallar geriye bakan bir pencere
+kullanır (`BankOps:Aml:HistoryWindowDays`, varsayılan 30). Bu pencereden satır silmek
+kuralları **sessizce körleştirir** (dün tetiklenecek bir bulgu bugün tetiklenmez, kimse fark
+etmez) — bu yüzden saklama süresi pencereden kısa ayarlanırsa politika **çalışmaz ve
+raporunda `ATLANDI` der**. Sessizce yanlış iş yapmaktansa açıkça atlamak doğrudur.
 
-> **Karar notu — `audit.audit_log` neden hiç temizlenmiyor?** Temizleyemez. Tablodaki trigger
-> `UPDATE`/`DELETE`/`TRUNCATE` işlemlerini reddeder ve bu, bir eksiklik değil **tasarımın
-> kendisidir** (bkz. [Audit log neden değiştirilemez?](#audit-log-neden-değiştirilemez)).
-> Uygulamaya denetim izini silme yeteneği vermek, o korumayı anlamsız kılardı. Denetim izinin
-> büyümesi bir *veritabanı yönetimi* sorunudur ve doğru çözümü uygulama kodu değil, tarih
-> bazlı partition'ların DBA tarafından ayrılıp arşive taşınmasıdır. Bu proje o sınırı
-> **bilinçli olarak geçmiyor**. Bu kararın somutlaştırılmış hâli — tasarım + adım adım
-> SQL runbook'u — [`docs/operations/audit-log-partitioning.md`](docs/operations/audit-log-partitioning.md)
-> içindedir; uygulama kodunda hiçbir şey değiştirmez.
+> **Karar notu — `audit.audit_log` neden hiç temizlenmiyor?** Temizleyemez: tablodaki trigger
+> UPDATE/DELETE/TRUNCATE'i reddeder, bu bir eksiklik değil **tasarımın kendisi** (bkz.
+> [Audit log neden değiştirilemez?](#audit-log-neden-değiştirilemez)). Büyümesi bir
+> *veritabanı yönetimi* sorunu — doğru çözüm uygulama kodu değil, tarih bazlı partition'ların
+> DBA tarafından arşive taşınmasıdır; bu proje o sınırı bilinçli olarak geçmiyor. Tasarım +
+> adım adım SQL runbook'u:
+> [`docs/operations/audit-log-partitioning.md`](docs/operations/audit-log-partitioning.md).
 
 ---
 
@@ -641,8 +574,8 @@ Sessizce yanlış iş yapmaktansa açıkça atlamak doğrudur.
 
 #### Hız sınırı — neden tek bir global limit yetmez?
 
-Giriş ucu ile para hareketi ucu **farklı tehdit modellerine** sahiptir ve aynı sayıyla
-korunamazlar. .NET 9'un yerleşik `AddRateLimiter`'ı üç ayrı kova ile yapılandırıldı:
+Giriş ucu ile para hareketi ucu **farklı tehdit modellerine** sahip, aynı sayıyla korunamaz.
+.NET 9'un `AddRateLimiter`'ı üç ayrı kova ile yapılandırıldı:
 
 | Politika | Sınır | Bölümleme | Tehdit ve gerekçe |
 |---|---|---|---|
@@ -650,36 +583,26 @@ korunamazlar. .NET 9'un yerleşik `AddRateLimiter`'ı üç ayrı kova ile yapıl
 | `POST /auth/login` | 10 / dk | **IP** | Kaba kuvvet *ve* şifre hash'i üzerinden CPU tüketimi. PBKDF2 210.000 iterasyon saldırgan için ucuz, sunucu için pahalıdır. Hesap kilitleme (5 başarısız deneme) **tek bir hesabı** korur; farklı kullanıcı adlarıyla yapılan bir dağıtım hiçbir kilidi tetiklemeden CPU'yu tüketebilir — bu yüzden sınır hesaba değil **kaynağa** bağlıdır |
 | `POST /ledger/transactions/*` | 60 / dk | **Kullanıcı** | Tehdit kaba kuvvet değil, hatalı bir istemci döngüsü ya da kötü niyetli bir operatördür. IP başına olsaydı aynı ağ çıkışını paylaşan bir şube ofisi birbirini kilitlerdi; anlamlı sınır **operatörün temposu**dur. Idempotency ile birlikte çalışır: tekrar gönderim zaten yeni kayıt üretmez, sınır yalnızca gürültüyü keser |
 
-Diğer kararlar:
+Diğer kararlar: **kuyruklama yok** (`QueueLimit = 0`) — sınıra takılan istek beklemez, anında
+429 alır (bekletmek istemciyi tekrar göndermeye ve yükü artırmaya iterdi); **sıra**
+`UseAuthentication()`'dan sonra, `UseAuthorization()`'dan önce (403 alacak istek bile kotayı
+harcasın — yoksa yetkisiz bir döngü sınırsız çalışırdı); **`X-Forwarded-For` okunmaz** (ters
+proxy arkasında uydurulabilir, doğru çözüm dağıtım topolojisine ait); **429 aynı hata
+sözleşmesini taşır** (`ProblemDetails` + `api.rate_limit.exceeded` + `Retry-After`);
+frontend'de **429 oturum düşürmez** (401'den farklı olarak oturum geçerli — frontend
+testiyle sabit).
 
-- **Kuyruklama yok** (`QueueLimit = 0`): sınıra takılan istek beklemez, anında 429 alır.
-  Bekletmek istemciye "işlem sürüyor" izlenimi verip zaman aşımıyla tekrar göndermesine
-  ve yükü **artırmasına** yol açardı.
-- **Sıra**: `UseRateLimiter()`, `UseAuthentication()`'dan **sonra** (sayaç kullanıcı başına
-  tutulabilsin), `UseAuthorization()`'dan **önce** (403 alacak bir istek bile kotayı harcasın —
-  aksi halde yetkisiz bir döngü sınırsızca çalışırdı).
-- **`X-Forwarded-For` okunmaz**: ters proxy arkasında istemci tarafından uydurulabilir.
-  Doğru çözüm güvenilir proxy listesiyle `ForwardedHeaders` middleware'idir ve bu karar
-  *dağıtım topolojisine* aittir, uygulama koduna değil.
-- **429 da aynı hata sözleşmesini taşır**: `ProblemDetails` + `errorCode:
-  api.rate_limit.exceeded` + `errorType: TooManyRequests` + `Retry-After` başlığı.
-  `Retry-After` olmadan istemci ne kadar bekleyeceğini bilemez ve sıkı bir döngüye girer.
-- Frontend'de **429 oturum düşürmez**: 401'den farklı olarak oturum geçerlidir, yalnızca
-  bu istek reddedilmiştir. Token'ı temizlemek kullanıcıyı bir hız sınırı yüzünden giriş
-  ekranına atardı (frontend testiyle sabitlendi).
-
-> **Test edilebilirlik notu.** Paylaşılan entegrasyon host'unda sınır **kapalıdır**: 70 test
-> aynı kullanıcılarla yüzlerce istek atar ve açık bırakmak testleri birbirine bağımlı kılardı.
-> Sınırın kendisi `RateLimitingTests` içinde, **aynı veritabanına bakan ikinci bir host**
-> bilerek düşük limitlerle kaldırılarak doğrulanır. Sınır denemeleri **var olmayan** bir
-> kullanıcı adıyla yapılır: gerçek bir demo kullanıcısıyla yapılsaydı 5. denemede hesap
-> kilitlenir ve aynı veritabanını paylaşan diğer testler giriş yapamazdı.
+> **Test edilebilirlik notu.** Paylaşılan entegrasyon host'unda sınır **kapalıdır** (yüzlerce
+> test aynı kullanıcılarla istek atar, açık bırakmak testleri birbirine bağımlı kılardı).
+> Sınırın kendisi `RateLimitingTests`'te **aynı veritabanına bakan ikinci bir host**la,
+> bilerek düşük limitlerle doğrulanır — **var olmayan** bir kullanıcı adıyla, ki gerçek bir
+> demo kullanıcısı 5. denemede kilitlenip diğer testleri etkilemesin.
 
 #### Keyset (cursor) sayfalama — neden `skip` değil?
 
-`/audit/log`, `/ledger/accounts/{id}/statement` ve `/notifications` uçları artık opak bir
-imleçle sayfalanır. Yanıt `nextCursor` taşır; istemci onu **olduğu gibi** `?cursor=` olarak
-geri gönderir. `nextCursor` null ise sayfa sonudur.
+`/audit/log`, `/ledger/accounts/{id}/statement`, `/notifications` opak bir imleçle sayfalanır
+— yanıt `nextCursor` taşır, istemci olduğu gibi `?cursor=` geri gönderir; null ise sayfa
+sonudur.
 
 | Karar | Gerekçe |
 |---|---|
@@ -689,36 +612,29 @@ geri gönderir. `nextCursor` null ise sayfa sonudur.
 | "Bir fazla çek" | `take + 1` satır okunur; fazlası varsa `nextCursor` üretilir. "Daha var mı" sorusu ayrı bir sorgu gerektirmez |
 | Sıralama anahtarları | Denetim izi: `Id` (identity sütunu tekil ve monoton, ek eşitlik bozucu gerekmez). Ekstre: `StreamVersion` (hesap başına monoton). Gelen kutusu: **`(CreatedAtUtc, Id)`** — tek başına zaman yetmez, çünkü bir outbox teslimi tek bir saat okumasıyla aynı kullanıcıya birden fazla satır yazabilir; eşitlik bozucu olmadan bu satırlar sayfa sınırında sessizce atlanırdı |
 
-**Ekstredeki yürüyen bakiye ayrı bir problemdi.** Yürüyen bakiye tanımı gereği "baştan buraya
-kadarki toplam"dır — önceki sürüm bu yüzden hesabın **tüm hareket geçmişini belleğe
-yüklüyordu** (sonra ilk 100 satırı dönmek için). Keyset'te sayfayı sıfırdan başlamadan
-üretebilmek için bir **çıpa** gerekir; çıpa olarak kapanış bakiyesi kullanılır:
+**Ekstredeki yürüyen bakiye ayrı bir problemdi.** Önceki sürüm "baştan buraya toplam"ı
+üretmek için hesabın **tüm hareket geçmişini belleğe yüklüyordu**. Keyset'te sayfayı sıfırdan
+başlamadan üretebilmek için bir **çıpa** gerekir; çıpa olarak kapanış bakiyesi kullanılır:
 
 ```
 sayfanın en yeni satırındaki bakiye = kapanış bakiyesi - (o satırdan SONRAKI etkilerin toplamı)
 ```
 
-Sonraki etkilerin toplamı tek bir `SUM` sorgusudur, satırlar okunmaz. Yan faydası:
-ekstrenin üst satırı artık ekranın başındaki kapanış bakiyesiyle **her zaman aynı** —
-eskiden sıfırdan toplandığı için projeksiyonla hareketler arasında bir sapma olsaydı iki
-sayı sessizce farklı çıkardı. Sapmanın kendisi zaten gün sonu mutabakatının işidir.
-
-Bu zincirin sayfa sınırında kopmadığı hem entegrasyon testiyle hem smoke test'le doğrulanır:
-*her satırın bakiyesi, bir üstündekinin etkisi geri alınmış halidir.*
+Sonraki etkilerin toplamı tek bir `SUM` sorgusu, satırlar okunmaz. Yan faydası: ekstrenin üst
+satırı artık ekranın kapanış bakiyesiyle **her zaman aynı** (eskiden sapma olsaydı sessizce
+görünürdü — sapmanın kendisi gün sonu mutabakatının işi). Zincirin sayfa sınırında kopmadığı
+entegrasyon ve smoke testle doğrulanır: *her satırın bakiyesi, bir üstündekinin etkisi geri
+alınmış halidir.*
 
 ---
 
 ### Oturum: kısa access token + döndürülen refresh token
 
-Access token ömrü **8 saatten 15 dakikaya** çekildi ve yanına iptal edilebilir bir
-refresh token kondu.
-
-**Neden?** Access token **iptal edilemez** — imzası geçerli olduğu sürece sunucu onu kabul
-eder, çünkü doğrulama bilinçli olarak durumsuzdur (her istekte veritabanına bakmaz).
-Bunun bedeli şuydu: bir kullanıcının rolü değiştiğinde, hesabı pasife alındığında ya da
-token'ı çalındığında **8 saatlik bir bilet o kararı 8 saat boyunca yok sayıyordu.**
-Kısa ömür bu pencereyi daraltır; kullanıcının her 15 dakikada bir şifre girmemesini ise
-iptal **edilebilir** bir ikinci bilet sağlar.
+Access token ömrü **8 saatten 15 dakikaya** çekildi, yanına iptal edilebilir bir refresh
+token eklendi. **Neden?** Access token **iptal edilemez** — doğrulama durumsuzdur, imzası
+geçerli olduğu sürece kabul edilir. Bunun bedeli: rol değişince, hesap pasife alınınca ya da
+token çalınınca **8 saatlik bir bilet o kararı 8 saat boyunca yok sayıyordu**. Kısa ömür bu
+pencereyi daraltır; sık şifre girmemeyi ise iptal **edilebilir** bir ikinci bilet sağlar.
 
 | Karar | Gerekçe |
 |---|---|
@@ -732,20 +648,19 @@ iptal **edilebilir** bir ikinci bilet sağlar.
 | Kullanılamaz biletler **30 gün** saklanır | Yeniden kullanım tespiti *onlara bakar*: "bu daha önce iptal edilmişti" diyebilmek için satırın orada olması gerekir. Erken silmek, saldırıyı "hiç görülmemiş bir bilet" gibi göstererek tespiti **körleştirir** — AML gözlem penceresiyle aynı yanlış. Politika modülün kendisinde (`RefreshTokenRetentionPolicy`), orkestratör hangi tablo olduğunu bilmez |
 
 > **Karar notu — "anında çıkış" yok.** `POST /auth/logout` refresh token'ı iptal eder ama
-> access token'ı **geçersiz kılmaz**: çıkıştan sonra da süresi dolana kadar (en fazla 15 dk)
-> geçerlidir. Gerçek anlamda anında çıkış, her istekte veritabanına bakan bir kara liste
-> demektir ve JWT'nin bütün kazancını (durumsuz doğrulama) geri verirdi. 15 dakikalık
-> pencere bilinçli takastır ve entegrasyon testiyle **açıkça sabitlenmiştir**.
+> access token'ı geçersiz kılmaz — çıkıştan sonra da süresi dolana kadar (en fazla 15 dk)
+> geçerlidir. Gerçek anında çıkış her istekte veritabanına bakan bir kara liste demektir ve
+> JWT'nin durumsuz doğrulama kazancını geri verirdi; pencere bilinçli takastır (entegrasyon
+> testiyle sabit).
 
-**Frontend'de sessiz yenileme.** 401 alan bir istek önce yenilemeyi dener, başarılı olursa
-**orijinal isteği tekrarlar**; `UNAUTHORIZED_EVENT` yalnızca *yenileme de başarısız olduğunda*
-yayınlanır — yani sözleşme değişmedi, olay hâlâ "oturum gerçekten düştü" demektir.
+**Frontend'de sessiz yenileme.** 401 alan istek önce yenilemeyi dener, başarılı olursa
+orijinal isteği tekrarlar; `UNAUTHORIZED_EVENT` yalnızca yenileme de başarısız olduğunda
+yayınlanır.
 
 > **Karar notu — eşzamanlı yenileme tek seferdir.** Bir ekran açılırken 3-4 uç paralel
-> çağrılır. Her biri kendi yenilemesini başlatsaydı rotasyon yüzünden yarısı kaybeder ve —
-> daha kötüsü — sunucu bunu **yeniden kullanım saldırısı** sayıp kullanıcının tüm biletlerini
-> düşürürdü. Yani eşzamanlılık burada bir performans detayı değil, **doğruluk meselesidir**;
-> istemci tek bir "uçuştaki" yenileme sözü paylaşır (frontend testiyle sabitlendi).
+> çağrılır; her biri kendi yenilemesini başlatsaydı rotasyon yüzünden yarısı kaybeder ve
+> sunucu bunu **yeniden kullanım saldırısı** sayıp tüm biletleri düşürürdü — istemci tek bir
+> "uçuştaki" yenileme sözü paylaşır (frontend testiyle sabit).
 
 ---
 
@@ -781,12 +696,12 @@ POST /ledger/transactions/convert  (TRY -> yabanci, TERS YON)
 
 | Karar | Gerekçe |
 |---|---|
-| İki ayrı kayıt, tek yevmiye değil | `JournalEntry.Create`'in tek para birimi kuralı bu projenin en temel invariant'ı — bir FX özelliği uğruna gevşetilmez. İki kaydın toplamı ekonomik olarak tek bir cevrimdir ama defterde **iki bağımsız, her biri kendi başına doğrulanabilir** gerçektir. Bu, ters yönde de aynen korunur |
-| Kur tablosu Marten belgesi, event akışı değil | Kur bir *olgu* değil, bankanın o an **uyguladığı** bir referans değeridir — geçmişi izlenecek bir karar değil. `AccountSummary` gibi düz bir belge (`ExchangeRate`), event sourcing'in maliyetini haklı çıkarmaz |
-| Komisyon geliri (`GL.FX_SPREAD_INCOME`) **her zaman TRY**, yön ne olursa olsun | Bankanın gelir tablosu TRY cinsindendir; komisyon hesabının her yabancı para biriminde ayrı bir örneği olsaydı ikinci bir GL hesap TİPİ daha açmak gerekirdi — **yön açılırken bu karar korundu, gevşetilmedi.** Bunun yerine komisyonu taşıyan *bacak* yöne göre yer değiştirir: yabancı → TRY'de TRY HEDEF'tir ve komisyon müşteri alacaklandırılırken kesilir; TRY → yabancıda TRY artık KAYNAK'tır ve komisyon müşteri borçlandırılırken kesilir. Yabancı para bacağı iki yönde de SAF'tır (komisyonsuz) |
-| Ters yönde kuruşuna kadar denge: **zincirleme yuvarlama YOK** | İlk taslak `convertedAmount`'ı (yabancı) hesaplayıp sonra TRY karşılığını round ederek komisyonu buluyordu — bu, round→round zincirinde **negatif komisyon** üretebiliyordu (örn. 100 TRY / %0 spread bile -0,05 TRY komisyon çıkarabiliyordu). Düzeltme: TRY bacağının NET tutarı `amount`dan **doğrudan** yuvarlanır (`FxQuote.ForTryToForeign`), komisyon bu iki BAĞIMSIZ yuvarlanmış tutarın farkıdır — tıpkı ileri yöndeki gibi. Yabancı bacak (`ForDeposit`) iki posting'i de aynı tutarı taşıdığı için kendi dengesi buna hiç bağlı değildir. Regresyon `FxQuoteTests.Ters_yon_komisyon_asla_negatif_olmaz_makul_spread_araliginda` ile sabitlendi |
-| Sube kasası (`GL.BRANCH_CASH`) yabancı para biriminde de açılabilir | Yeni bir "kur farkı hesabı" DIŞINDA yeni bir GL hesap TİPİ açmaktan kaçınmak için — mevcut kasa kodu, sadece **yeni bir para biriminde yeni bir örnek** olarak Kadıköy şubesinde seed edilir (v1 kapsamı; `LoadBranchCashAsync` artık para birimi parametresi alır) |
-| Geçersiz yön: ikisi de TRY ya da ikisi de yabancı | `ledger.fx.unsupported_direction` — kur tablosu yalnızca `"{yabanci}/TRY"` çifti için tanımlıdır (örn. USD → EUR desteklenmez, iki ayrı çevrim gerekir) |
+| İki ayrı kayıt, tek yevmiye değil | `JournalEntry.Create`'in tek para birimi kuralı bir FX özelliği uğruna gevşetilmez — iki kaydın toplamı ekonomik olarak tek cevrimdir ama defterde **iki bağımsız, kendi başına doğrulanabilir** gerçektir. Ters yönde de aynen korunur |
+| Kur tablosu Marten belgesi, event akışı değil | Kur bir *olgu* değil, bankanın o an **uyguladığı** referans değer — düz bir belge (`ExchangeRate`), event sourcing'in maliyetini haklı çıkarmaz |
+| Komisyon geliri (`GL.FX_SPREAD_INCOME`) **her zaman TRY**, yön ne olursa olsun | İkinci bir GL hesap TİPİ açmak yerine komisyonu taşıyan *bacak* yöne göre yer değiştirir: yabancı→TRY'de TRY HEDEF'tir ve komisyon müşteri alacaklandırılırken kesilir, TRY→yabancıda TRY KAYNAK'tır ve müşteri borçlandırılırken kesilir. Yabancı para bacağı iki yönde de SAF'tır (komisyonsuz) |
+| Ters yönde kuruşuna kadar denge: **zincirleme yuvarlama YOK** | İlk taslak round→round zincirinde **negatif komisyon** üretebiliyordu. Düzeltme: TRY bacağının NET tutarı `amount`dan **doğrudan** yuvarlanır (`FxQuote.ForTryToForeign`), komisyon iki BAĞIMSIZ yuvarlanmış tutarın farkıdır. Regresyon `FxQuoteTests.Ters_yon_komisyon_asla_negatif_olmaz_makul_spread_araliginda` ile sabit |
+| Şube kasası (`GL.BRANCH_CASH`) yabancı para biriminde de açılabilir | Yeni bir GL hesap TİPİ yerine mevcut kasa kodunun **yeni bir para biriminde yeni bir örneği** — Kadıköy'de seed edilir (v1 kapsamı) |
+| Geçersiz yön: ikisi de TRY ya da ikisi de yabancı | `ledger.fx.unsupported_direction` — kur tablosu yalnızca `"{yabanci}/TRY"` çifti için tanımlı (USD → EUR desteklenmez) |
 
 **Mutabakat üzerindeki etki:** her iki kayıt da bağımsız olarak `JournalEntry.EnsureBalanced`
 çağrısından geçtiği için gün sonu mutabakatı (`Σborç = Σalacak`, kayıt bazında) **hiç
@@ -832,16 +747,14 @@ Modül schema'larının yanında bir de modüle ait olmayan `outbox` schema'sı 
 integration event'lerin iş verisiyle aynı transaction'da yazıldığı paylaşılan kuyruk
 (bkz. [Integration event teslimi](#integration-event-teslimi-transactional-outbox)).
 
-**Bildirim kalıcılığı: neden bir gelen kutusu var?** Bildirim önce durumsuzdu — yalnızca
-anlık yayın. Bunun bedeli sessizdi ve gerçekti: **bağlantısı kopan kullanıcı kaçırdığı
-bildirimi bir daha göremiyordu.** Tarayıcı sekmesi kapalıyken düşen bir onay talebi ya da
-kritik bir AML alarmı, o kullanıcı için hiç olmamış sayılıyordu.
+**Bildirim kalıcılığı: neden bir gelen kutusu var?** Bildirim önce durumsuzdu (yalnızca anlık
+yayın) — bağlantısı kopan kullanıcı kaçırdığı bildirimi bir daha göremiyordu; tarayıcı sekmesi
+kapalıyken düşen bir onay talebi ya da AML alarmı, o kullanıcı için hiç olmamış sayılıyordu.
 
-Bugün her bildirim `notification.notification_inbox` içinde **alıcı başına bir satır** olarak
+Bugün her bildirim `notification.notification_inbox`'ta **alıcı başına bir satır** olarak
 durur. Kritik ayrım: tutulan şey işin *kendisi* değil, **"kim ne zaman haberdar edildi"**
-bilgisidir. Bekleyen işler hâlâ Approval/Compliance uçlarından sorgulanır; bildirim satırı
-yalnızca başlık, gövde, şiddet, `deepLink` ve okundu zamanını taşır — yani senkronizasyon
-borcu doğuran bir veri kopyası değildir.
+bilgisi — bekleyen işler hâlâ Approval/Compliance uçlarından sorgulanır, bildirim satırı
+yalnızca başlık, gövde, şiddet, `deepLink` ve okundu zamanını taşır.
 
 | Karar | Gerekçe |
 |---|---|
@@ -877,13 +790,13 @@ BankOps/
 │
 ├── tests/
 │   ├── BankOps.ArchitectureTests/         # modül sınırı + katmanlama kuralları (87 test)
-│   ├── BankOps.Modules.Ledger.Tests/      # çift taraflı kayıt invariant'ı, aggregate, FX (86 test)
+│   ├── BankOps.Modules.Ledger.Tests/      # çift taraflı kayıt invariant'ı, aggregate, FX (93 test)
 │   ├── BankOps.Modules.Compliance.Tests/  # AML kural sınırları, kayıt tekrarı, saklama (47 test)
-│   ├── BankOps.Modules.Loan.Tests/        # durum makinesi, risk skorlama (36 test)
-│   ├── BankOps.Modules.Identity.Tests/    # kilitleme, rol/şube kuralları (30 test)
+│   ├── BankOps.Modules.Loan.Tests/        # durum makinesi, risk skorlama (42 test)
+│   ├── BankOps.Modules.Identity.Tests/    # kilitleme, rol/şube kuralları (34 test)
 │   ├── BankOps.Modules.Approval.Tests/    # maker-checker, eşik kuralları (27 test)
 │   ├── BankOps.Modules.BatchOps.Tests/    # gün sonu çalışma kaydı (9 test)
-│   └── BankOps.IntegrationTests/          # Testcontainers + WebApplicationFactory (70 test)
+│   └── BankOps.IntegrationTests/          # Testcontainers + WebApplicationFactory (93 test)
 │
 ├── frontend/                  # React 19 + TypeScript (Vite)
 │   ├── Dockerfile             #   node build -> nginx (SPA + /api ve /hubs proxy)
@@ -902,11 +815,10 @@ zorlanır. Böylece iş kuralları altyapıdan bağımsız kalır ve saf birim t
 (veritabanı olmadan, milisaniyeler içinde) doğrulanabilir.
 
 > **Karar notu — Application → Infrastructure:** Handler'lar kendi modülünün DbContext'ine
-> *doğrudan* erişir; `IRepository` soyutlaması eklenmedi. Gerekçe: DbContext zaten Unit of
-> Work + Repository'dir, üzerine ikinci bir soyutlama koymak sekiz modülde yüzlerce satır
-> tekrar üretir ve hiçbir şeyi test edilebilir kılmaz (domain testleri zaten veritabanına
-> hiç dokunmuyor). Mimari test bu erişimi **modül içinde** serbest bırakır, ama Domain'in
-> altyapıya bağımlılığını ve modüller arası sızıntıyı reddeder.
+> *doğrudan* erişir; `IRepository` soyutlaması eklenmedi — DbContext zaten Unit of Work +
+> Repository'dir, üzerine ikinci bir soyutlama koymak sekiz modülde tekrar üretir ve hiçbir
+> şeyi test edilebilir kılmaz. Mimari test bu erişimi **modül içinde** serbest bırakır, ama
+> Domain'in altyapıya bağımlılığını ve modüller arası sızıntıyı reddeder.
 
 ---
 
@@ -949,12 +861,11 @@ BankOps.IntegrationTests           93 test    gerçek PostgreSQL 16 + gerçek HT
                                    432 test
 ```
 
-Domain testleri veritabanına **hiç dokunmaz** — çalışma süresi toplam ~300 ms.
-Tek istisna `BankOps.Modules.Compliance.Tests` içindeki beş testtir: "aynı hesap + aynı kural
-için ikinci açık kayıt açılmaz" kararı tarama handler'ında yaşar ve bir `DbContext` ister.
-Bunun için Testcontainers kaldırmak testi saniyelere taşırdı; doğrulanan şey SQL lehçesi değil
-handler'ın **kararı** olduğu için dosyasız SQLite kullanıldı (gerçek boru hattı zaten
-`BankOps.IntegrationTests`'te gerçek PostgreSQL ile koşuyor).
+Domain testleri veritabanına **hiç dokunmaz** — çalışma süresi toplam ~300 ms. Tek istisna
+`BankOps.Modules.Compliance.Tests` içindeki beş testtir: "aynı hesap + aynı kural için ikinci
+açık kayıt açılmaz" kararı bir `DbContext` ister. Doğrulanan şey SQL lehçesi değil handler'ın
+**kararı** olduğu için Testcontainers yerine dosyasız SQLite kullanıldı (gerçek boru hattı
+zaten `BankOps.IntegrationTests`'te gerçek PostgreSQL ile koşuyor).
 
 Entegrasyon testleri Testcontainers ile gerçek bir PostgreSQL 16 kaldırır, bu yüzden
 **Docker gerektirir**; uygulamanın tamamını (migration + Marten şeması + seed + Quartz +
@@ -993,11 +904,11 @@ outbox dispatcher) ayağa kaldırıp modüller arası akışı uçtan uca doğru
 
 | Modül | Ne doğrulanıyor |
 |---|---|
-| **Compliance (saklama)** | Kural penceresinden kısa bir saklama süresinin temizliği **çalıştırmaması** (`ATLANDI`), açık dosyanın dayandığı işlemin korunması, kapanmış dosyanınkinin silinebilmesi |
-| **Compliance** | 4 AML kuralının her biri için **eşiğin bir altı susar, bir üstü konuşur**: günlük limitte tam eşik ihlal değil (`>` aranır), hız kontrolünde pencerenin tam başlangıcı sayılır, yuvarlak tutarda asgari tutar ile adım ayrı ayrı uygulanır, eşik altı bölmede `[9.000, 10.000)` aralığı yarı açıktır. Ayrıca şiddet yükselmesi (limit × 3), para girişinin hiç değerlendirilmemesi, aynı hesap+kural için ikinci açık kayıt açılmaması ve kayıt kapandıktan sonra yenisinin açılabilmesi |
-| **Identity** | 5. başarısız denemede kilitleme (4'te değil), kilit süresi dolunca çözülme (ve tam dolum anının hâlâ kilitli sayılmaması), kilitliyken girişin reddi, başarılı girişin sayacı sıfırlaması, Admin dışı her rolde şube zorunluluğu, `System` rolünün ne oluşturmada ne rol değişiminde atanabilmesi, admin sıfırlamasının `MustChangePassword`'u işaretlemesi + `Identity.PasswordReset` olayı üretmesi, kullanıcının kendi seçtiği şifrenin bu işareti düşürmesi |
-| **BatchOps** | Bir adım patlasa bile sonraki adımların kaydedilmesi ve çalışmanın `CompletedWithWarnings` bitmesi, hepsi patlarsa `Failed`, takılı kalan `Running` çalışmanın kapatılıp bir daha tamamlanamaması, süre ölçümü (çalışma ve adım bazında) |
-| **Loan (ML.NET skorlama)** | Geçerli bir `RiskAssessment` üretmesi, sabit tohumla **deterministik** olması (aynı girdi → aynı puan), riskli bir profilin sağlıklı bir profilden **yönlü** olarak daha düşük puan alması (tam sayı değil, eğilim doğrulanır — model çıktısı elle hesaplanamaz), her çağrının şampiyonu (`rule-based-v1`) da çağırıp karşılaştırmasını loglaması |
+| **Compliance (saklama)** | Kısa bir saklama süresinin (kural penceresinden kısaysa) temizliği **çalıştırmaması** (`ATLANDI`), açık dosyanın dayandığı işlemin korunması, kapanmış dosyanınkinin silinebilmesi |
+| **Compliance** | 4 AML kuralında **eşiğin bir altı susar, bir üstü konuşur** (tam eşik ihlal değil, pencere sınırları, yarı açık aralıklar); şiddet yükselmesi, para girişinin değerlendirilmemesi, aynı hesap+kural için ikinci açık kayıt açılmaması |
+| **Identity** | 5. denemede kilitleme (4'te değil), kilit süresi dolunca çözülme, kilitliyken giriş reddi, Admin dışı her rolde şube zorunluluğu, `System` rolünün atanamaması, admin sıfırlamasının `MustChangePassword` + `Identity.PasswordReset` olayı üretmesi |
+| **BatchOps** | Bir adım patlasa bile sonrakilerin kaydedilip çalışmanın `CompletedWithWarnings` bitmesi, hepsi patlarsa `Failed`, takılı `Running` çalışmanın kapatılıp tekrar tamamlanamaması |
+| **Loan (ML.NET skorlama)** | Geçerli ve **deterministik** bir `RiskAssessment` (sabit tohum → aynı puan), riskli bir profilin sağlıklıdan **yönlü** olarak düşük puan alması, her çağrının şampiyonu da çağırıp loglaması |
 
 ### Frontend testleri (Vitest + Testing Library)
 
@@ -1005,26 +916,25 @@ outbox dispatcher) ayağa kaldırıp modüller arası akışı uçtan uca doğru
 npm test --prefix frontend
 ```
 
-52 test, jsdom altında; `fetch` seviyesinde taklit edilir, gerçek backend gerekmez.
-Kapsam **bilinçli olarak dar**: doğrulanan şey React render ayrıntısı değil, frontend'in
-backend'le olan **sözleşmesi**.
+55 test, jsdom altında; `fetch` seviyesinde taklit edilir, gerçek backend gerekmez. Kapsam
+**bilinçli olarak dar**: doğrulanan şey React render ayrıntısı değil, frontend'in backend'le
+olan **sözleşmesi**.
 
 | Dosya | Ne doğrulanıyor |
 |---|---|
-| `src/api/client.test.ts` | `ProblemDetails` içindeki `errorCode`'un doğru okunması (yoksa `title`'a düşmesi), gövdesiz hata yanıtının da `ApiError` üretmesi, `Authorization`/`Content-Type` başlıkları, 204'te gövde ayrıştırılmaması, **401'de token'ın temizlenip oturum düşme olayının yayınlanması**, **429'da oturumun düşürülmemesi** (hız sınırı bir yetki sorunu değildir); **sessiz yenileme**: 401 alan isteğin yenilenip *tekrarlanması* ve oturumun düşmemesi, yenileme de başarısızsa eski davranışa dönülmesi, bilet yokken yenileme denenmemesi ve **eşzamanlı 401'lerin TEK bir yenileme yapması** |
-| `src/api/useApi.test.tsx` | `useApiQuery` yükleniyor→veri/hata geçişleri, `path === null` iken istek yapılmaması, `reload`; `useCommand` busy/error/success durumları ve hata mesajına `errorCode`'un eklenmesi; **`useCursorQuery`**: sunucudan gelen `nextCursor`'ın olduğu gibi geri gönderilmesi, satırların **biriktirilmesi**, devamı yokken istek atılmaması ve sonraki sayfa patladığında eldeki satırların **kaybolmaması** |
-| `src/pages/ApprovalsPage.test.tsx` | `canCurrentUserDecide=false` iken Onayla/Reddet'in **görünmemesi**, `canCurrentUserWithdraw=true` iken "Talebi geri cek"in görünmesi, gerekçesiz red/geri çekmenin sunucuya hiç gitmemesi, 403 `approval.segregation_of_duties` yanıtının kullanıcıya kodla birlikte gösterilmesi |
-| `src/pages/ProfilePage.test.tsx` | Yeni şifre ile tekrarı uyuşmuyorsa / şifre kısaysa isteğin sunucuya **hiç gitmemesi**, başarılı değişimde düşürülen oturum sayısının gösterilmesi, değişimden sonra istemcinin **çalışmayan biletleri bırakması**, 403 `identity.password.current_mismatch` yanıtının kodla gösterilmesi |
-| `src/pages/OutboxPage.test.tsx` | Dead letter'ın kaynak modül / deneme sayısı / son hata ile listelenmesi, detayda korelasyon kimliği ve payload'ın açılması, "yeniden teslime aç"ın doğru uca POST atması ve **"teslim edildi" dememesi** (teslim asenkrondur), 409 `batch.outbox.not_dead_lettered` yanıtının kodla gösterilmesi |
-| `src/auth/ForcePasswordChangePage.test.tsx` | Yeni şifre ile tekrarı uyuşmuyorsa / şifre kısaysa isteğin sunucuya **hiç gitmemesi**, başarılı değişimde giriş ekranına dönüşün sunulması ve istemcinin **çalışmayan biletleri bırakması**, 403 `identity.password.current_mismatch` yanıtının kodla gösterilmesi — `ProfilePage` ile **aynı uca** konuşur ama zorunlu bağlamda |
+| `src/api/client.test.ts` | `errorCode` doğru okunuyor mu (yoksa `title`'a düşer mi), **401'de token temizlenip oturum düşme olayı yayınlanıyor mu**, **429'da oturum düşmüyor mu**; sessiz yenileme: 401 alan istek yenilenip *tekrarlanıyor mu*, eşzamanlı 401'lerin **tek** bir yenileme yapması |
+| `src/api/useApi.test.tsx` | `useApiQuery` yükleniyor→veri/hata geçişleri; `useCommand` busy/error/success + `errorCode`; `useCursorQuery`: `nextCursor` aynen geri gönderiliyor mu, satırlar **biriktiriliyor** mu, sonraki sayfa patlarsa eldekiler **kaybolmuyor** mu |
+| `src/pages/ApprovalsPage.test.tsx` | `canCurrentUserDecide=false` iken Onayla/Reddet'in **görünmemesi**, gerekçesiz red/geri çekmenin sunucuya hiç gitmemesi, 403 `approval.segregation_of_duties`'in kodla gösterilmesi |
+| `src/pages/ProfilePage.test.tsx` | Geçersiz şifrede isteğin sunucuya **hiç gitmemesi**, başarılı değişimde düşürülen oturum sayısının gösterilmesi, istemcinin çalışmayan biletleri bırakması |
+| `src/pages/OutboxPage.test.tsx` | Dead letter'ın kaynak modül/deneme sayısı/son hata ile listelenmesi, "yeniden teslime aç"ın **"teslim edildi" dememesi** (asenkron) |
+| `src/pages/TellerPage.test.tsx` | Doviz cevriminde geçersiz tutarla istek gitmemesi, uygulanan kur/tutar/komisyonun gösterilmesi, `ledger.fx.unsupported_direction`'ın kodla gösterilmesi |
+| `src/auth/ForcePasswordChangePage.test.tsx` | `ProfilePage` ile **aynı uca** konuşur ama zorunlu bağlamda — aynı doğrulama + oturum davranışı |
 
-> **Karar notu — 401 nerede ele alınır?** Token'ı temizlemek `src/api/client.ts` içindedir,
-> çünkü **her istek oradan geçer**. Önceden yalnızca açılıştaki `/auth/me` ile giriş akışı
-> temizliyordu; oturum *sırasında* süresi dolan bir token `localStorage`'da kalıyor ve
-> kullanıcı her ekranda 401 alan bozuk bir sayfada asılı kalıyordu. `localStorage`'ı
-> temizlemek React durumunu tazelemediği için istemci bir `bankops:unauthorized` olayı
-> yayınlar; `AuthContext` bunu dinleyip kullanıcıyı giriş ekranına düşürür. Başarısız bir
-> **giriş denemesi** (henüz token yokken gelen 401) oturum düşmesi sayılmaz, olay yayınlanmaz.
+> **Karar notu — 401 nerede ele alınır?** Token'ı temizlemek `src/api/client.ts` içinde, çünkü
+> **her istek oradan geçer**. Önceden yalnızca giriş akışı temizliyordu; oturum *sırasında*
+> süresi dolan bir token `localStorage`'da kalıp kullanıcıyı bozuk bir sayfada asılı
+> bırakıyordu. İstemci bir `bankops:unauthorized` olayı yayınlar, `AuthContext` kullanıcıyı
+> giriş ekranına düşürür — başarısız bir **giriş denemesi** bu sayılmaz.
 
 ---
 
@@ -1164,30 +1074,26 @@ docker-compose.yml      # `full` profili: postgres + api + frontend
 | Multi-stage build | SDK imajı (~800 MB) çalışma zamanına girmez; yayınlanan imaj yalnızca `aspnet` çalışma zamanı + uygulama çıktısıdır |
 | Önce `*.csproj`, sonra kaynak | NuGet restore ayrı bir katmanda kalır: tek satırlık bir kod değişikliği tüm paketleri yeniden indirtmez |
 | Çözüm değil **API projesi** restore edilir | Test projeleri imaja hiç girmez; modül projeleri zaten `ProjectReference` zinciriyle gelir |
-| **Alpine değil Debian** tabanlı .NET imajı | Uygulama Türkçe kültür ve para birimi biçimlendirmesi kullanır (`40000,00 TRY`). Alpine .NET imajları ICU içermez ve invariant globalization ile çalışır — bu, biçimlendirmeyi *sessizce* değiştirir. `Directory.Build.props` zaten `InvariantGlobalization=false` diyor; imaj bunu desteklemeli. Birkaç yüz MB, "sayılar üretimde farklı görünüyor" hatasından ucuzdur |
+| **Alpine değil Debian** tabanlı .NET imajı | Uygulama Türkçe kültür/para birimi biçimlendirmesi kullanır (`40000,00 TRY`); Alpine .NET imajları ICU içermez, invariant globalization biçimlendirmeyi *sessizce* değiştirirdi |
 | Root olmayan kullanıcı (`app`) | Resmi imajın hazır getirdiği kullanıcı; `logs/` dizininin sahipliği ona verilir |
-| API'ye `curl` **kurulur** | Yalnızca sağlık kontrolü için. Onsuz compose'un `depends_on: service_healthy` kuralı çalışmaz ve konsol, API'nin migration + seed'i bitmeden ayağa kalkıp kullanıcıya 502 gösterirdi. `start_period: 90s` ilk açılışın uzunluğunu tanır |
-| Frontend imajında **nginx** | Gerekçe [Hızlı başlangıç](#tek-komutla-ayağa-kaldır-docker) bölümünde: `vite preview` bir geliştirme aracıdır ve asıl ihtiyaç `/api` + `/hubs` proxy'sidir (tek origin → CORS yok, WebSocket sorunsuz) |
-| `full` **profili** | `docker compose up -d postgres` akışı bozulmasın diye. Profile atanan servisler profil açıkça seçilmedikçe başlamaz |
-| Zamanlayıcı demo yığınında **kapalı** | Vitrin yığınında 23:00'te kendiliğinden bir gün sonu koşması sürpriz olurdu. Elle tetikleme aynı orkestratörü kullanır |
-| Swagger `BankOps:EnableSwagger` ile | Üretim profilinde varsayılan **kapalı**; compose yığını bir vitrin olduğu için açıkça açılır |
+| API'ye `curl` **kurulur** | Yalnızca sağlık kontrolü için — onsuz `depends_on: service_healthy` çalışmaz, konsol API hazır olmadan 502 gösterirdi |
+| Frontend imajında **nginx** | `vite preview` bir geliştirme aracı; asıl ihtiyaç `/api` + `/hubs` proxy'si (tek origin → CORS yok, WebSocket sorunsuz) |
+| `full` **profili** | `docker compose up -d postgres` akışı bozulmasın diye — profile atanan servisler açıkça seçilmedikçe başlamaz |
+| Zamanlayıcı demo yığınında **kapalı** | Vitrin yığınında 23:00'te kendiliğinden gün sonu koşması sürpriz olurdu; elle tetikleme aynı orkestratörü kullanır |
+| Swagger `BankOps:EnableSwagger` ile | Üretim profilinde varsayılan **kapalı**; compose bir vitrin olduğu için açıkça açılır |
 
 > **Karar notu — imaj yapılandırılabilirliği.** Bağlantı dizesi, JWT anahtarı ve tüm
-> `BankOps:*` ayarları ortam değişkeniyle geçilir (`ConnectionStrings__BankOps`,
-> `BankOps__Batch__EnableScheduler`, …). İmajın içinde ortama özgü hiçbir şey gömülü
-> değildir; aynı imaj dev/stage/prod'da çalışır. Compose dosyasındaki JWT anahtarı
-> **geliştirme anahtarıdır** ve orada olduğu açıkça yazılıdır — gerçek bir kurulumda
-> secret store'dan gelmelidir.
+> `BankOps:*` ayarları ortam değişkeniyle geçilir; imajın içinde ortama özgü hiçbir şey
+> gömülü değildir, aynı imaj dev/stage/prod'da çalışır. Compose'daki JWT anahtarı
+> **geliştirme anahtarıdır** — gerçek bir kurulumda secret store'dan gelmelidir.
 
-> **CI imajları derler ama itmez.** `.github/workflows/ci.yml` içindeki `docker` job'ı
-> her iki imajı da build eder. Sebep aşağıdaki karar notunda somut olarak görülüyor:
-> "yerelde çalışıyordu" bir imaj için geçerli bir savunma değildir.
+> **CI imajları derler ama itmez.** `.github/workflows/ci.yml`'deki `docker` job'ı her iki
+> imajı da build eder — "yerelde çalışıyordu" bir imaj için geçerli bir savunma değildir.
 
-> **Karar notu — SDK 9 uyumluluğu.** Bir sorgu, ifade ağacı (expression tree) içinde
-> opsiyonel bir argümanı atlıyordu. SDK 10 / C# 14 bunu kabul ediyor, SDK 9 / C# 13
-> `CS0854` ile reddediyor — yani kod geliştirme makinesinde derleniyor ama CI'da ve üretim
-> imajında derlenmiyordu. Argüman artık varsayılanına eşit olsa bile **açıkça** yazılıyor;
-> hedef çatı `net9.0` ise SDK 9 ile derlenebilmek bir tercih değil zorunluluktur.
+> **Karar notu — SDK 9 uyumluluğu.** Bir sorgu, ifade ağacında opsiyonel bir argümanı
+> atlıyordu; SDK 10/C# 14 kabul ediyor, SDK 9/C# 13 `CS0854` ile reddediyor — kod
+> geliştirme makinesinde derleniyor ama CI'da derlenmiyordu. Argüman artık varsayılanına
+> eşit olsa bile açıkça yazılıyor; hedef `net9.0` ise SDK 9 uyumu bir zorunluluk.
 
 ---
 
@@ -1205,64 +1111,49 @@ Bunlar eksik değil, **bilinçli kapsam kararları** — her biri kodda da not d
 ### Karar notları
 
 **1. Integration event'lerin teslimi "en az bir kez"dir (outbox).**
-Modüller arası olaylar artık iş verisiyle **aynı transaction'da** `outbox.outbox_messages`
-tablosuna yazılır; arka plandaki dispatcher onları sırayla tüketicilere teslim eder.
-Bunun iki sonucu var ve ikisi de bilinçlidir:
-(a) modüller arası tepkiler artık **eventual consistent**'tır — onay verildiği an karar
-kalıcıdır ama transferin defterde işlenmesi milisaniyeler sonra olur;
-(b) aynı olay iki kez teslim edilebilir, bu yüzden **tüketiciler idempotent olmak zorundadır**.
-Ayrıntı: [Integration event teslimi](#integration-event-teslimi-transactional-outbox).
-*Modül içi* domain event'ler hâlâ `SaveChanges` sonrası in-process dağıtılır; onlar
-denetim ve bildirim içindir, modül sınırını geçmezler.
+Modüller arası olaylar iş verisiyle **aynı transaction'da** yazılır, arka plandaki dispatcher
+sırayla teslim eder. Sonuç: (a) modüller arası tepkiler **eventual consistent** — onay
+verildiği an karar kalıcıdır ama deftere işlenmesi milisaniyeler sonra olur; (b) aynı olay
+iki kez teslim edilebilir, **tüketiciler idempotent olmak zorunda**. Ayrıntı:
+[Integration event teslimi](#integration-event-teslimi-transactional-outbox). *Modül içi*
+domain event'ler hâlâ `SaveChanges` sonrası in-process dağıtılır, modül sınırını geçmez.
 
 **2. Onay talebi, onu doğuran kaydın transaction'ında yazılır.**
-Eşik üstü transferde sıra **tersine çevrildi**: önce Marten blokesi, sonra outbox üzerinden
-onay talebi — ikisi tek transaction'da. Telafi edici aksiyon (`CancelAsync`) kaldırıldı;
-gerekmiyor. Ayrıntı: [Approval ↔ Ledger sırası](#approval--ledger-sırası-öksüz-kayıt-neden-oluşamaz).
-Kalan sınır: onay talebi, HTTP yanıtı döndükten **milisaniyeler sonra** kuyrukta görünür.
+Sıra tersine çevrildi: önce Marten blokesi, sonra outbox üzerinden onay talebi — ikisi tek
+transaction'da. Telafi edici `CancelAsync` gereksiz kalıp kaldırıldı. Ayrıntı:
+[Approval ↔ Ledger sırası](#approval--ledger-sırası-öksüz-kayıt-neden-oluşamaz). Kalan sınır:
+onay talebi HTTP yanıtından **milisaniyeler sonra** kuyrukta görünür.
 
 **3. Kredili mevduat (overdraft) yok.**
 Müşteri hesabı eksiye düşemez. GL hesapları bu kontrolden muaftır — şube kasası gün içinde
 teknik olarak eksiye düşebilir, mutabakat bunu yakalar.
 
 **3b. Uyum kısıtı senkron, AML taraması değil.**
-Ledger, **çıkış yönlü** para hareketlerinden önce `IComplianceGateway`'e sorar; hesapta
-açık ve **`Critical`** seviyeli bir şüphe kaydı varsa işlem `ledger.compliance_restricted`
-ile reddedilir. Bu, "AML taraması işlemi bloke etmez" kararıyla **çelişmez**: kural motoru
-hâlâ tamamen asenkrondur ve hiçbir işlemi bekletmez; burada sorgulanan şey tarama değil,
-*zaten oluşmuş ve insan tarafından sınıflandırılmış* bir kaydın durumudur (indeksli tek
-sorgu). Para **girişi** engellenmez — müşterinin parasını alamamak bir uyum tedbiri değil,
-yeni bir problemdir. Uyum sorgusu erişilemezse işlem durdurulmaz (*fail-open*): bu ikincil
-bir savunma hattıdır, birincil tedbir hesap blokesidir.
+Ledger çıkış yönlü hareketlerden önce `IComplianceGateway`'e sorar; açık ve **`Critical`**
+seviyeli bir şüphe kaydı varsa `ledger.compliance_restricted` ile reddedilir. Bu "AML taraması
+işlemi bloke etmez" kararıyla **çelişmez** — kural motoru hâlâ tamamen asenkron, burada
+sorgulanan tarama değil *zaten oluşmuş ve sınıflandırılmış* bir kaydın durumu (indeksli tek
+sorgu). Para **girişi** engellenmez; sorgu erişilemezse işlem durdurulmaz (*fail-open*,
+ikincil savunma — birincil tedbir hesap blokesi).
 
 **4. FX çevrimi artık HER İKİ yönde de çalışır (yabancı → TRY ve TRY → yabancı).**
-`Money` farklı para birimlerinin toplanmasını hâlâ reddeder ve `JournalEntry` tek yevmiyede
-tek para birimi kuralını hâlâ korur — cevrim iki ayrı dengeli kayıtla yapılır (bkz.
-[Çok para birimli + FX çevrimi](#çok-para-birimli--fx-çevrimi)). Komisyon geliri
-(`GL.FX_SPREAD_INCOME`) yön ne olursa olsun tek bir GL hesap TİPİNDE (TRY) kalmaya devam
-eder — ikinci bir GL hesap tipi açılmadı; bunun yerine komisyonu taşıyan *bacak* yöne göre
-kaynak/hedef arasında yer değiştirir (`ConvertCurrencyCommandHandler.HandleForeignToTryAsync`
-/ `HandleTryToForeignAsync`). Kalan sınır bilinçlidir: `ledger.fx.unsupported_direction`,
-kaynak ve hedefin İKİSİ de TRY ya da İKİSİ de yabancı olduğunda reddeder (örn. USD → EUR
-desteklenmez — kur tablosu yalnızca `"{yabancı}/TRY"` çifti için tanımlıdır). v1 kapsamında
-yalnızca USD ve EUR kurları tanımlıdır ve yabancı para birimindeki şube kasası yalnızca
-Kadıköy'de açılmıştır.
+`Money`/`JournalEntry`'nin tek para birimi kuralı hâlâ korunur — cevrim iki ayrı dengeli
+kayıtla yapılır (bkz. [Çok para birimli + FX çevrimi](#çok-para-birimli--fx-çevrimi)).
+Komisyon geliri (`GL.FX_SPREAD_INCOME`) yön ne olursa olsun tek bir GL hesap TİPİNDE (TRY)
+kalır — komisyonu taşıyan *bacak* yöne göre kaynak/hedef arasında yer değiştirir. Kalan
+sınır: `ledger.fx.unsupported_direction`, kaynak ve hedefin İKİSİ de TRY ya da İKİSİ de
+yabancı olduğunda reddeder (USD → EUR desteklenmez); v1'de yalnızca USD/EUR kurları tanımlı,
+yabancı kasa yalnızca Kadıköy'de açık.
 
-**Frontend ekranı:** *Gişe İşlemleri* sayfasında mevcut yatırma/çekme/transfer formunun
-yanına dördüncü işlem tipi olarak eklendi (`TellerPage.tsx`). Ayrı bir sayfa yerine aynı
-formun içine bir işlem tipi olarak eklenmesinin gerekçesi: cevrim de tıpkı transfer gibi
-"iki hesap seç, tutar gir, gerçekleştir" akışıdır — `useCommand`, idempotency `requestId`'si
-ve hata gösterimi zaten aynı formda var, ayrı bir sayfa yalnızca aynı deseni tekrar ederdi.
-**Yön formda hiç sorulmaz** — kullanıcı yalnızca kaynak ve hedef hesabı seçer, hangisinin
-TRY olduğuna (dolayısıyla hangi yönün çalışacağına) sunucu karar verir; hedef hesap listesi
-istemci tarafında yalnızca *farklı* para biriminde filtrelenir, "yön" kavramı UI'a hiç
-sızmaz. `GET /ledger/fx-rates`'ten çekilen referans + müşteri kuruyla istemci tarafında bir
-**tahmini** önizleme hesaplanır (`FxQuote` ile aynı formül, yalnızca gösterim amaçlı — kesin
-tutar ve kuruşuna kadar denge her zaman sunucuda belirlenir). Hata kodları (`ledger.fx.
-same_account`, `ledger.fx.unsupported_direction`, `ledger.fx.rate_not_found`,
-`ledger.compliance_restricted`, `ledger.insufficient_funds` — sonuncusu ayrı bir kontrol
-değil, `Account.Withdraw`'ın kendi overdraft kuralından gelir) diğer tüm ekranlarla aynı
-ilkeyle `errorCode` üzerinden gösterilir, mesaj eşleştirmesi yapılmaz. Test:
+**Frontend ekranı:** *Gişe İşlemleri*'nde dördüncü işlem tipi olarak eklendi
+(`TellerPage.tsx`) — ayrı sayfa yerine aynı forma, çünkü cevrim de tıpkı transfer gibi "iki
+hesap seç, tutar gir" akışı. **Yön formda hiç sorulmaz** — kullanıcı yalnızca kaynak/hedef
+hesabı seçer, hedef listesi istemci tarafında yalnızca *farklı* para biriminde filtrelenir.
+`GET /ledger/fx-rates`'ten bir **tahmini** önizleme hesaplanır (`FxQuote` ile aynı formül,
+gösterim amaçlı — kesin tutar her zaman sunucuda belirlenir). Hata kodları (`ledger.fx.
+same_account/unsupported_direction/rate_not_found`, `ledger.compliance_restricted`,
+`ledger.insufficient_funds` — sonuncusu `Account.Withdraw`'ın kendi overdraft kuralından
+gelir) diğer tüm ekranlarla aynı ilkeyle `errorCode` üzerinden gösterilir. Test:
 `TellerPage.test.tsx`.
 
 **5. Faiz konvansiyonu ACT/365.**
@@ -1281,45 +1172,33 @@ Eski sayım tabanlı üretim ve rastgele fallback kaldırıldı.
 getirmemek için .NET'in yerleşik PBKDF2'si kullanıldı.
 
 **7b. Oturum: 15 dakikalık access token + döndürülen refresh token.**
-Access token iptal edilemez; kısa ömür bu pencereyi sınırlar, kullanıcı deneyimini ise
-iptal edilebilir refresh token korur. Kalan sınır bilinçlidir: **çıkış anında değildir** —
-access token süresi dolana kadar (en fazla 15 dk) geçerli kalır. Anında iptal, her istekte
-veritabanına bakan bir kara liste demektir ve JWT'nin durumsuz doğrulama kazancını geri
-verirdi. Ayrıntı: [Oturum](#oturum-kısa-access-token--döndürülen-refresh-token).
+Access token iptal edilemez; kısa ömür bu pencereyi sınırlar, refresh token kullanıcı
+deneyimini korur. Kalan sınır: **çıkış anında değildir** — access token süresi dolana kadar
+(en fazla 15 dk) geçerli kalır; anında iptal her istekte veritabanına bakan bir kara liste
+demektir ve JWT'nin durumsuz doğrulama kazancını geri verirdi. Ayrıntı:
+[Oturum](#oturum-kısa-access-token--döndürülen-refresh-token).
 
 **7c. Admin tarafından şifre sıfırlama.**
-`POST /identity/users/{id}/reset-password` [Admin]: kriptografik rastgele bir geçici şifre
-üretilir (`ITemporaryPasswordGenerator` — 0/O, 1/l/I gibi karışan karakterler kasıtlı
-dışlanır, kanal dışı iletimde okuma hatası olmasın diye), yanıtta **düz metin olarak
-yalnızca bir kez** döner ve sunucu onu hiçbir yerde saklamaz. `User.MustChangePassword`
-işaretlenir; frontend bu bayrak `true` olduğu sürece kullanıcıyı `ForcePasswordChangePage`
-dışında hiçbir ekrana bırakmaz (`App.tsx`, normal `Routes`'un **yerine** geçer). Kullanıcı
-kendi seçtiği şifreyi `POST /auth/change-password` ile koyduğunda (mevcut şifre alanına
-geçici şifre girilir) `User.SetPasswordHash` bayrağı kendiliğinden düşürür — ayrı bir
-"zorunlu değişimi tamamla" ucu **yoktur**, mevcut sözleşme yeniden kullanılır.
-Sıfırlama, şifre değişimiyle **aynı gerekçeyle** kullanıcının tüm açık oturum biletlerini
-düşürür (burada daha da güçlü bir gerekçeyle: şifreyi değiştiren hesap sahibinin kendisi
-değildir). Görevler ayrılığı izi otomatiktir: `PasswordResetDomainEvent` genel
-`DomainEventAuditHandler` üzerinden `Identity.PasswordReset` olarak denetim izine düşer —
-adı kasıtlı seçildi, event tipinden otomatik türeyen adlandırma kuralı (`{Modül}.{Tip adı
-- "DomainEvent"}`) tam olarak bunu üretir. Ayrı bir manuel audit çağrısına gerek kalmadı.
-Pasif kullanıcının şifresi sıfırlanamaz (`identity.user.inactive`) — pasif hesap zaten
-giriş yapamaz, sıfırlama kafa karıştırıcı bir "yarı aktif" izlenimi verirdi.
+`POST /identity/users/{id}/reset-password` [Admin] kriptografik rastgele bir geçici şifre
+üretir (karışan karakterler — 0/O, 1/l/I — kasıtlı dışlanır), yanıtta **düz metin olarak
+yalnızca bir kez** döner ve saklanmaz. `User.MustChangePassword` işaretlenir; frontend bu
+bayrak düşene kadar kullanıcıyı `ForcePasswordChangePage` dışına bırakmaz. Kullanıcı kendi
+şifresini `POST /auth/change-password` ile koyunca bayrak kendiliğinden düşer — ayrı bir
+"tamamla" ucu yok, mevcut sözleşme yeniden kullanılır. Sıfırlama tüm açık oturum biletlerini
+düşürür (şifre değişimiyle aynı gerekçe, burada daha güçlü — hesap sahibi kendisi değil).
+Görevler ayrılığı izi otomatik: `PasswordResetDomainEvent`, `Identity.PasswordReset` olarak
+denetim izine düşer. Pasif kullanıcının şifresi sıfırlanamaz (`identity.user.inactive`).
 
 **8. Risk skorlama: kural tabanlı şampiyon + ML.NET meydan okuyucu.**
-`IRiskScoringStrategy`'nin iki implementasyonu var: `RuleBasedRiskScoringStrategy` (şampiyon,
-**varsayılan aktif**) ve `MlNetRiskScoringStrategy` (Loan modülünün Infrastructure katmanında —
-Domain/Application ML.NET tanımaz). Aktif strateji `BankOps:Loan:UseMlNetScoring` ile seçilir;
-kapalıyken (varsayılan) davranış hiç değişmez. Açıldığında model, sabit tohumlu (deterministik)
-sentetik eğitim verisinden **ilk kullanımda** eğitilir ve bellekte tutulur — **model dosyası
-repoya girmez**: küçük veri kümesi (4.000 satır) için eğitim maliyeti ihmal edilebilir, buna
-karşılık ikili bir `.zip` dosyası ne code review'da diff'lenebilir ne de özellik kodlaması
-değiştiğinde uyumsuzluğu kendiliğinden haber verir — kaynaktan yeniden türetmek bu hata
-sınıfını tamamen ortadan kaldırır. ML.NET aktif edildiğinde her skorlama çağrısı şampiyonu da
-ayrıca çağırıp (sonucu **atmadan**, yalnızca gözlem için) iki puanı karşılaştırarak loglar.
-ML.NET modeli örnek-bazlı gerekçe ayrıştırması (SHAP benzeri) üretmez; döndürdüğü
-`Reasons` bir "puan neden düştü" açıklaması değil, modelin gördüğü girdileri şeffaflık için
-özetleyen bir listedir. Ayrıntı: `MlNetRiskScoringStrategy` içindeki karar notları.
+`IRiskScoringStrategy`'nin iki implementasyonu var: `RuleBasedRiskScoringStrategy` (varsayılan
+aktif) ve `MlNetRiskScoringStrategy` (Loan'ın Infrastructure katmanında — Domain/Application
+ML.NET tanımaz). Aktif strateji `BankOps:Loan:UseMlNetScoring` ile seçilir; kapalıyken
+davranış hiç değişmez. Model sabit tohumlu sentetik veriden **ilk kullanımda** eğitilir,
+bellekte tutulur — **model dosyası repoya girmez** (diff'lenemeyen bir `.zip` yerine
+kaynaktan yeniden türetilir, uyumsuzluk hata sınıfı tamamen kalkar). Açıkken her çağrı
+şampiyonu da çağırıp (atmadan) karşılaştırmasını loglar. Model SHAP benzeri bir gerekçe
+üretmez — `Reasons` girdileri özetler, "puan neden düştü" demez. Ayrıntı:
+`MlNetRiskScoringStrategy` içindeki karar notları.
 
 **9. Demo seed kimlikleri paylaşılan sözleşmede.**
 `DemoSeedIds` — modüller birbirini tanımadığı için seed verisi arasında referans kurmanın
@@ -1327,62 +1206,50 @@ ML.NET modeli örnek-bazlı gerekçe ayrıştırması (SHAP benzeri) üretmez; d
 Gerçek bir sistemde seed verisi zaten olmazdı.
 
 **10. `Notification` artık durumsuz değil — ama gelen kutusu da bir arşiv değil.**
-Bağlantısı kopan kullanıcının bildirimi kaybetmesi kabul edilemezdi; her bildirim artık
-alıcı başına kalıcı bir satır olarak yazılır ve `GET /notifications` ile okunur
-(bkz. [Bildirim kalıcılığı](#modül-haritası)). Kalan sınır bilinçlidir: `BroadcastAsync`
-gelen kutusuna yazmaz — herkese duyuru kimseye ait bir iş birimi değildir.
+Her bildirim alıcı başına kalıcı bir satır olarak yazılır, `GET /notifications` ile okunur
+(bkz. [Bildirim kalıcılığı](#modül-haritası)). Kalan sınır: `BroadcastAsync` gelen kutusuna
+yazmaz — herkese duyuru kimseye ait bir iş birimi değildir.
 
 **10b. Dead letter artık görünür, kurtarılabilir ve haber verilir — ama otomatik değil.**
-Teslim edilemeyen olaylar `GET /operations/outbox/dead-letters` ile listelenir ve
-`POST .../{id}/requeue` ile yeniden teslime açılır (*Olay Kuyruğu* ekranı, BackOffice);
-düşme anında BackOffice rolüne ayrıca kritik bir bildirim gider (dispatcher'ın kendisinden,
-outbox'ı kullanmadan — döngü riski). Kalan sınır bilinçlidir: **otomatik requeue yoktur.**
-Deneme hakkının tükenmesi zaten "üstel geri çekilme bu arızayı çözemedi" demektir; aynı
-mesajı kimse bakmadan tekrar kuyruğa koymak, gerçek nedeni (bozuk payload, kalıcı bir kural
-ihlali, eksik kayıt) gizleyerek sonsuz bir döngüye dönerdi. Kararı bir insan verir ve
-**kim verdiği** audit'e `Outbox.DeadLetterRequeued` olarak düşer. Ayrıntı:
+Teslim edilemeyen olaylar `GET /operations/outbox/dead-letters` ile listelenir,
+`POST .../{id}/requeue` ile yeniden teslime açılır (BackOffice); düşme anında BackOffice'e
+ayrıca kritik bir bildirim gider (döngü riski nedeniyle outbox'ı kullanmadan, doğrudan).
+Kalan sınır: **otomatik requeue yoktur** — deneme hakkının tükenmesi zaten "üstel geri
+çekilme çözemedi" demektir, kararı bir insan verir ve kim verdiği audit'e
+(`Outbox.DeadLetterRequeued`) düşer. Ayrıntı:
 [Integration event teslimi](#integration-event-teslimi-transactional-outbox).
 
 **10c. Hız sınırı varsayılan olarak tek düğümlüdür (in-memory); dağıtık bir Redis backend'i artık opsiyonel olarak var.**
-Sayaçlar varsayılan (`BankOps:RateLimiting:Backend=InMemory`) kurulumda süreç belleğinde
-tutulur. Tek deploy edilebilir bir monolit için doğru takas budur ve **varsayılan olarak
-kalması bekleniyor** — bu proje hâlâ tek örnek çalışıyor. Uygulama birden çok örneğe
-ölçeklenirse efektif sınır örnek sayısıyla çarpılır; o noktada doğru çözüm ya yapışkan
-(sticky) yönlendirme ya da paylaşılan bir sayaçtır. `BankOps:RateLimiting:Backend=Redis`
-seçilirse `RedisFixedWindowRateLimiter` (Lua `INCR`+`PEXPIRE`, atomik tek round-trip) devreye
-girer — **davranışsal sözleşme birebir aynıdır** (429 + `ProblemDetails` + `Retry-After`),
-çağıran kod hangi backend'in aktif olduğunu bilmez.
+Sayaçlar varsayılan (`InMemory`) kurulumda süreç belleğinde tutulur — tek deploy edilebilir
+monolit için doğru takas, ve **varsayılan olarak kalması bekleniyor**. Birden çok örneğe
+ölçeklenirse efektif sınır örnek sayısıyla çarpılır; `Backend=Redis` seçilirse
+`RedisFixedWindowRateLimiter` (Lua `INCR`+`PEXPIRE`, atomik) **aynı davranışsal sözleşmeyle**
+(429 + `ProblemDetails` + `Retry-After`) devreye girer.
 
-> **Karar notu — fail-open, `IComplianceGateway` ile aynı aile.** Redis'e erişilemezse
-> (bağlantı hatası, timeout) istek **reddedilmez**, sınırsız geçirilir ve bir uyarı loglanır
-> (`AbortOnConnectFail=false` ile bağlantı nesnesi başlangıçta erişilemez olsa bile HER ZAMAN
-> kurulur — aksi halde ilk çözümlenme bir isteğin İÇİNDE patlar ve o istek 500 döner, tam da
-> önlemeye çalıştığımız "yardımcı bileşen çökerse trafik kesilir" senaryosunu yeniden
-> üretirdi). Gerekçe: hız sınırı bankacılık işlemlerinin **doğruluğunu** değil, kaba kuvvet ve
-> hatalı istemci döngüleri gibi **ikincil** bir tehdidi azaltır; Redis'in kendisi çökerse
-> bütün trafiği (para hareketi dahil) kesmek, sağladığı savunmadan daha büyük bir hasardır.
+> **Karar notu — fail-open, `IComplianceGateway` ile aynı aile.** Redis'e erişilemezse istek
+> **reddedilmez**, sınırsız geçirilir ve bir uyarı loglanır (`AbortOnConnectFail=false` ile
+> bağlantı nesnesi her zaman kurulur — aksi halde ilk çözümlenme bir isteğin içinde patlar,
+> 500 döner). Hız sınırı bankacılık işlemlerinin doğruluğunu değil kaba kuvvet gibi ikincil
+> bir tehdidi azaltır; Redis çökerse tüm trafiği kesmek sağladığı savunmadan daha büyük
+> hasardır.
 
-Bu kalem **bilinçli olarak minimal** tutuldu: `docker-compose.yml`'e Redis yalnızca ayrı bir
-profille (`redis-ratelimit`) eklendi, `postgres`/`full` akışları değişmedi.
-`RedisRateLimitingTests` gerçek bir Redis container'ına (Testcontainers) karşı hem "sınır
-gerçekten çalışıyor mu" hem "erişilemezse fail-open mu" sorularını doğrular.
+Bu kalem **bilinçli olarak minimal** tutuldu: Redis yalnızca ayrı bir profille
+(`redis-ratelimit`) eklendi, `postgres`/`full` akışları değişmedi. `RedisRateLimitingTests`
+gerçek bir Redis container'ına karşı "sınır çalışıyor mu" ve "erişilemezse fail-open mu"
+sorularını doğrular.
 
 **Çok-örnekli paylaşım artık doğrudan kanıtlanmıştır.** `RedisMultiInstanceRateLimitingTests`
-AYNI Redis container'ına bağlı İKİ AYRI `WebApplicationFactory<Program>` host'u kurar (iki
-bağımsız "süreç" simülasyonu) ve host A'nın harcadığı payın host B tarafından GÖRÜLDÜĞÜNÜ
-doğrudan gözlemler: host A limitin (3) bir kısmını tüketir, host B'nin **kendi başına**
-serbest kalacak bir isteği toplam sayaç 4'e taştığı için 429 alır — bu, iki host'un GERÇEKTEN
-aynı sayacı paylaştığının tek doğrudan kanıtıdır (bağımsız sayaçlarda bu istek serbest
-kalırdı). Sınır kaynağı olarak `Global` limiter (kullanıcı bazlı `user:{id}` bölümü) seçildi,
-IP bazlı `Authentication` politikası değil: `TestServer`'ın simüle ettiği istemci adresi
-iki bağımsız `WebApplicationFactory` örneği arasında aynı kalacağına dair dokümante edilmiş
-bir garanti taşımaz, oysa aynı demo kullanıcısıyla iki host'tan ayrı ayrı giriş yapmak aynı
-`userId`'yi (dolayısıyla aynı bölüm anahtarını) **garantili** üretir — bkz. testteki KARAR
-NOTU.
+AYNI Redis'e bağlı **iki bağımsız** `WebApplicationFactory<Program>` host'u kurar ve host A'nın
+harcadığı payın host B tarafından GÖRÜLDÜĞÜNÜ doğrudan gözlemler — host A limitin (3) bir
+kısmını tüketir, host B'nin **kendi başına** serbest kalacak bir isteği toplam sayaç 4'e
+taştığı için 429 alır (bağımsız sayaçlarda serbest kalırdı). Sınır kaynağı IP değil kullanıcı
+bazlı `Global` limiter seçildi: `TestServer`'ın simüle ettiği istemci adresi iki bağımsız
+host arasında aynı kalacağına dair garanti taşımaz, aynı demo kullanıcısıyla giriş ise aynı
+`userId`'yi (dolayısıyla aynı bölüm anahtarını) **garantili** üretir.
 
-Bu iki test sınıfı BİRLİKTE dağıtıklık iddiasının tamamını kapatır: `RedisRateLimitingTests`
-tek host'un Redis'e doğru komutlar ürettiğini, `RedisMultiInstanceRateLimitingTests` birden
-fazla host'un aynı sayacı gerçekten paylaştığını kanıtlar.
+Bu iki test sınıfı BİRLİKTE dağıtıklık iddiasının tamamını kapatır: biri tek host'un Redis'e
+doğru komutlar ürettiğini, diğeri birden fazla host'un aynı sayacı gerçekten paylaştığını
+kanıtlar.
 
 **10d. Sayfalama keyset'tir; "sayfa 3'e git" yoktur.**
 İmleç "son gördüğün satırdan devam et" der; rastgele bir sayfaya atlamayı desteklemez.
@@ -1392,33 +1259,29 @@ gerçekten gerekirse doğru çözüm sayfa numarası değil, tarih/tutar filtres
 Ayrıntı: [API sertleştirme](#api-sertleştirme-hız-sınırı-ve-keyset-sayfalama).
 
 **11. Saklama politikası uygulama seviyesindedir; partitioning yoktur.**
-`outbox`, `notification` ve `compliance` tabloları modül başına politikalarla temizlenir
-(bkz. [Saklama politikası](#saklama-politikası-temizlik-gürültüyü-siler-kanıtı-değil)).
-`audit.audit_log` **kasıtlı olarak kapsam dışıdır**: trigger silmeyi reddeder ve bu bir
-eksiklik değil, değiştirilemezlik garantisinin kendisidir. Gerçek bir kurulumda denetim izi
-tarih bazlı partition'larla yönetilir ve eski partition'lar DBA tarafından arşive taşınır —
-bu, uygulamanın değil veritabanı yönetiminin işidir. Bu tasarım (RANGE partitioning'e geçiş
-runbook'u, TRUNCATE trigger'ının partition'lar arasındaki nüansı, arşivleme stratejisi)
-[`docs/operations/audit-log-partitioning.md`](docs/operations/audit-log-partitioning.md)
-içinde somutlaştırılmıştır.
+`outbox`, `notification`, `compliance` tabloları modül başına politikalarla temizlenir (bkz.
+[Saklama politikası](#saklama-politikası-temizlik-gürültüyü-siler-kanıtı-değil)).
+`audit.audit_log` **kasıtlı olarak kapsam dışıdır** — trigger silmeyi reddeder, bu bir
+eksiklik değil değiştirilemezlik garantisinin kendisi. Gerçek bir kurulumda tarih bazlı
+partition'lar DBA tarafından arşive taşınır; tasarım + adım adım runbook:
+[`docs/operations/audit-log-partitioning.md`](docs/operations/audit-log-partitioning.md).
 
 **12. Marten async projeksiyon DENENDİ ve GERİ ALINDI — `LedgerTransaction` Inline kalıyor.**
-`AccountSummary` zaten inline kalmalıydı (gişe tutarlılığı, tartışmasız). Ama `LedgerTransaction`
-(ekstre satırları) için async projeksiyona gerçekten geçildi, uçtan uca test edildi ve
-**geri alındı** — kararın gerekçesi kayda değer:
+`LedgerTransaction` (ekstre satırları) için async projeksiyona gerçekten geçildi, uçtan uca
+test edildi ve **geri alındı** — kararın gerekçesi kayda değer:
 
 | Adım | Bulgu |
 |---|---|
-| Geçiş | `options.Projections.Add<LedgerTransactionProjection>(ProjectionLifecycle.Async)` + `AddAsyncDaemon(DaemonMode.Solo)`. Derlendi, çalıştı |
-| Mutabakat ve replay | **Etkilenmediği doğrulandı.** `ILedgerService.RunReconciliationAsync` ve `GET /ledger/accounts/{id}/replay` `LedgerTransaction`'a hiç bakmaz — doğrudan Marten event stream'i + `AccountSummary` (inline) kullanırlar. Görev tanımındaki "mutabakat `LedgerTransaction` okur" varsayımı **bu kod tabanı için artık doğru değildi** — kontrol edilip düzeltildi |
-| Ekstrenin yürüyen bakiye çıpası | Async'e geçince `AccountSummary.Balance` (her zaman güncel) ile sayfa satırları (geride kalmış olabilir) **farklı kaynaklardan** gelip aritmetik olarak bozulabiliyordu. Çıpa `LedgerTransaction`'ın kendi toplamına taşınarak düzeltildi ve entegrasyon testiyle (5 saniyelik yoklama penceresinde her anda üst satır = kapanış bakiyesi) kanıtlandı |
-| **Asıl bulgu** | Entegrasyon testleri tam yükte (idempotency çakışması üreten testler dahil) tekrar tekrar çalıştırılınca, Marten'in async daemon'u **`LedgerTransactionProjection` shard'ını kalıcı olarak bozulmuş durumda bıraktı** (`JasperFx.Events.Daemon.ProgressionProgressOutOfOrderException`, tekrarlanabilir şekilde gözlemlendi). Kök neden: bu uygulamanın idempotency deseni (`session.Insert` ile bilinçli transaction rollback'i, bkz. [Idempotency stratejisi](#idempotency-stratejisi)) Marten'in global event sequence'inde boşluklar üretir; daemon'un "stale gap" tespiti bu boşluğu atlıyor ama hemen ardından shard'ın ilerleme takibi **kalıcı olarak** senkronizasyonunu kaybediyor. 90 saniyelik bekleme bile yetmedi — bu bir gecikme değil, **kilitlenme** |
-| Neden production riski, yalnızca test artefaktı değil | Rollback'e dayanan idempotency deseni test-only bir davranış değil, **her para hareketi ucunun çekirdek mekanizmasıdır**. Üretimde eşzamanlı çift gönderim (ağ tekrar denemesi, çift tıklama) aynı boşluk desenini daha düşük sıklıkla ama gerçekten üretir |
-| Karar | `LedgerTransaction` **Inline'da kalır**. Kazanç (okuma/yazma yollarının ayrılması) bu riske değmiyor: ekstre zaten hafif bir keyset sorgusudur, gişe hacminde ölçek sorunu **yok** — bu proje tam olarak çözecek bir problemi olmayan bir karmaşıklığı satın almış olurdu |
+| Geçiş | `ProjectionLifecycle.Async` + `AddAsyncDaemon(DaemonMode.Solo)` — derlendi, çalıştı |
+| Mutabakat ve replay | **Etkilenmediği doğrulandı** — ikisi de `LedgerTransaction`'a bakmaz, doğrudan Marten event stream'i + `AccountSummary` (inline) kullanır |
+| Ekstrenin çıpası | Async'te `AccountSummary.Balance` (güncel) ile sayfa satırları (geride kalmış) **farklı kaynaklardan** gelip bozulabiliyordu. Çıpa `LedgerTransaction`'ın kendi toplamına taşındı, entegrasyon testiyle kanıtlandı |
+| **Asıl bulgu** | Tam yükte tekrar tekrar çalıştırılınca Marten'in async daemon'u shard'ı **kalıcı olarak** bozulmuş bıraktı (`ProgressionProgressOutOfOrderException`). Kök neden: idempotency deseni (`session.Insert` rollback'i, bkz. [Idempotency stratejisi](#idempotency-stratejisi)) event sequence'inde boşluk üretiyor; daemon boşluğu atlıyor ama ilerleme takibini **kalıcı** kaybediyor — bir gecikme değil kilitlenme |
+| Neden production riski | Rollback'e dayanan idempotency test-only değil, **her para hareketi ucunun çekirdek mekanizması** — üretimde eşzamanlı çift gönderim aynı deseni gerçekten üretir |
+| Karar | `LedgerTransaction` **Inline'da kalır** — kazanç bu riske değmiyor, ekstre zaten hafif bir keyset sorgusu, ölçek sorunu **yok** |
 
-Girişimden kalan iz: `tests/BankOps.IntegrationTests/Infrastructure/TransferScenario.cs` içindeki
-`OpenFreshAccountAsync` — paylaşılan demo hesabından izole, tekil testler için tekrar
-kullanılabilir bir yardımcı olarak kaldı (kesin satır sayımı gerektiren testlerde kullanılır).
+Girişimden kalan iz: `TransferScenario.OpenFreshAccountAsync` — paylaşılan demo hesabından
+izole, kesin satır sayımı gerektiren testler için tekrar kullanılabilir bir yardımcı olarak
+kaldı.
 
 ### Sonraki adımlar (v2 fikirleri)
 
