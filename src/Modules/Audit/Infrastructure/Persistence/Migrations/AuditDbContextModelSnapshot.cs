@@ -52,8 +52,8 @@ namespace BankOps.Modules.Audit.Infrastructure.Persistence.Migrations
                         .HasColumnName("data_json");
 
                     b.Property<string>("EntityId")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("entity_id");
 
                     b.Property<string>("EntityType")

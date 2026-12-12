@@ -54,7 +54,8 @@ internal sealed class AuditLogEntryConfiguration : IEntityTypeConfiguration<Audi
         builder.Property(e => e.UserName).HasMaxLength(64);
         builder.Property(e => e.Role).HasMaxLength(32);
         builder.Property(e => e.EntityType).HasMaxLength(128);
-        builder.Property(e => e.EntityId).HasMaxLength(64);
+        // Aksiyon kayitlari istek yolunu yazar; yolunda GUID olan uclar 64 karakteri asar.
+        builder.Property(e => e.EntityId).HasMaxLength(256);
         builder.Property(e => e.DataJson).HasColumnType("jsonb");
         builder.Property(e => e.CorrelationId).HasMaxLength(64);
         builder.Property(e => e.IpAddress).HasMaxLength(45);

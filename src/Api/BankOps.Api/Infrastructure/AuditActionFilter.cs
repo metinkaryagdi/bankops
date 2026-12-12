@@ -57,7 +57,7 @@ internal sealed class AuditActionFilter(
                 Role = currentUser.IsAuthenticated ? currentUser.Role : null,
                 BranchId = currentUser.BranchId,
                 EntityType = "HttpRequest",
-                EntityId = context.HttpContext.Request.Path,
+                EntityId = Truncate(context.HttpContext.Request.Path.Value, MaxEntityIdLength),
                 DataJson = BankOpsJson.Serialize(Redact(context.ActionArguments)),
                 CorrelationId = currentUser.CorrelationId,
                 IpAddress = currentUser.IpAddress,
@@ -170,6 +170,16 @@ internal sealed class AuditActionFilter(
     /// <c>AccountsController.Get</c>. Ozet satiri denetim ekraninda okunur; tam nitelikli ad
     /// orada gurultudur. Modul zaten ayri bir sutunda durur.
     /// </summary>
+    /// <summary>
+    /// <c>audit.audit_log.entity_id</c> sutununun uzunlugu. Daha uzun bir yol kaydi
+    /// veritabaninda reddettirir ve audit hatasi yutuldugu icin iz sessizce kaybolur;
+    /// bu yuzden sinir asilirsa yol kirpilir (tam yol Summary'de kalir).
+    /// </summary>
+    private const int MaxEntityIdLength = 256;
+
+    private static string? Truncate(string? value, int maxLength) =>
+        value is { Length: > 0 } && value.Length > maxLength ? value[..maxLength] : value;
+
     private static string ShortActionName(string displayName)
     {
         var withoutAssembly = displayName.Split(" (", 2)[0];
