@@ -56,7 +56,7 @@ public sealed class InterestAccrualTests
             Guid.NewGuid(), "d2", BusinessDate.AddDays(1), interestGl.Id, Now.AddDays(1));
 
         nextDay.IsSuccess.Should().BeTrue();
-        nextDay.Value.Amount.Should().Be(100.1m, "faiz artik 100.100 TL uzerinden hesaplanir.");
+        nextDay.Value.Amount.Should().Be(100.1m, "faiz artık 100.100 TL üzerinden hesaplanır.");
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public sealed class IdempotencyKeyTests
         var second = DeterministicGuid.From("ledger.deposit", requestId);
 
         second.Should().Be(first,
-            "tekrar gonderilen istek, kaybeden tarafta bile ayni islem kimligini dondurebilmelidir.");
+            "tekrar gönderilen istek, kaybeden tarafta bile aynı işlem kimliğini döndürebilmelidir.");
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public sealed class IdempotencyKeyTests
             .Select(i => DeterministicGuid.From("ledger.deposit", $"req-{i}"))
             .ToHashSet();
 
-        ids.Should().HaveCount(1_000, "kimlik uretimi carpismamalidir.");
+        ids.Should().HaveCount(1_000, "kimlik üretimi çarpışmamalıdır.");
     }
 
     [Fact]

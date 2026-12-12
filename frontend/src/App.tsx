@@ -32,7 +32,7 @@ export function App() {
   if (loading) {
     return (
       <div className="login">
-        <Spinner label="Oturum dogrulaniyor..." />
+        <Spinner label="Oturum doğrulanıyor..." />
       </div>
     );
   }
@@ -75,9 +75,9 @@ function RequireRole({ roles, children }: { roles: Role[]; children: React.React
 
   if (!roles.includes(user.role)) {
     return (
-      <Card title="Yetkisiz erisim">
+      <Card title="Yetkisiz erişim">
         <Alert tone="warning">
-          Bu ekran <strong>{roles.join(', ')}</strong> rolleri icindir. Sizin rolunuz:{' '}
+          Bu ekran <strong>{roles.join(', ')}</strong> rolleri içindir. Sizin rolünüz:{' '}
           <strong>{user.role}</strong>.
         </Alert>
       </Card>

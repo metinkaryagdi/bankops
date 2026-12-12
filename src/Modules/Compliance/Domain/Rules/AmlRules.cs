@@ -73,7 +73,7 @@ public sealed class DailyOutgoingLimitRule : IAmlRule
 {
     public string Code => "AML.DAILY_LIMIT";
 
-    public string Name => "Gunluk cikis limiti asimi";
+    public string Name => "Günlük çıkış limiti aşımı";
 
     public AmlFinding? Evaluate(AmlEvaluationContext context)
     {
@@ -92,7 +92,7 @@ public sealed class DailyOutgoingLimitRule : IAmlRule
         return new AmlFinding(
             Code, Name, severity,
             $"{context.Trigger.BusinessDate:yyyy-MM-dd} tarihinde toplam {dailyTotal:N2} {context.Trigger.Currency} " +
-            $"cikis yapildi; gunluk limit {context.Options.DailyOutgoingLimit:N2}.");
+            $"çıkış yapıldı; günlük limit {context.Options.DailyOutgoingLimit:N2}.");
     }
 }
 
@@ -101,7 +101,7 @@ public sealed class TransactionVelocityRule : IAmlRule
 {
     public string Code => "AML.VELOCITY";
 
-    public string Name => "Kisa surede cok sayida islem";
+    public string Name => "Kısa sürede çok sayıda işlem";
 
     public AmlFinding? Evaluate(AmlEvaluationContext context)
     {
@@ -114,8 +114,8 @@ public sealed class TransactionVelocityRule : IAmlRule
 
         return new AmlFinding(
             Code, Name, RiskSeverity.Medium,
-            $"Son {context.Options.VelocityWindowMinutes} dakikada {countInWindow} islem gerceklesti " +
-            $"(esik: {context.Options.VelocityThresholdCount}).");
+            $"Son {context.Options.VelocityWindowMinutes} dakikada {countInWindow} işlem gerçekleşti " +
+            $"(eşik: {context.Options.VelocityThresholdCount}).");
     }
 }
 
@@ -139,7 +139,7 @@ public sealed class RoundAmountRule : IAmlRule
 
         return new AmlFinding(
             Code, Name, RiskSeverity.Low,
-            $"{amount:N2} {context.Trigger.Currency} tutari {options.RoundAmountStep:N0} katlarina birebir uyuyor.");
+            $"{amount:N2} {context.Trigger.Currency} tutarı {options.RoundAmountStep:N0} katlarına birebir uyuyor.");
     }
 }
 
@@ -151,7 +151,7 @@ public sealed class StructuringRule : IAmlRule
 {
     public string Code => "AML.STRUCTURING";
 
-    public string Name => "Esik alti bolme suphesi";
+    public string Name => "Eşik altı bölme şüphesi";
 
     public AmlFinding? Evaluate(AmlEvaluationContext context)
     {
@@ -169,7 +169,7 @@ public sealed class StructuringRule : IAmlRule
 
         return new AmlFinding(
             Code, Name, RiskSeverity.High,
-            $"Son {options.StructuringWindowHours} saatte {options.StructuringCeiling:N0} esiginin hemen altinda " +
-            $"{nearThresholdCount} islem yapildi ({lowerBound:N0}-{options.StructuringCeiling:N0} araligi).");
+            $"Son {options.StructuringWindowHours} saatte {options.StructuringCeiling:N0} eşiğinin hemen altında " +
+            $"{nearThresholdCount} işlem yapıldı ({lowerBound:N0}-{options.StructuringCeiling:N0} aralığı).");
     }
 }

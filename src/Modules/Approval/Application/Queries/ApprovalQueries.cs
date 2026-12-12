@@ -76,11 +76,11 @@ internal sealed class ListPendingApprovalsQueryHandler(ApprovalDbContext dbConte
             var branchMatches = r.BranchId is null || isAdmin || r.BranchId == currentUser.BranchId;
 
             var blockedReason = isMaker
-                ? "Gorevler ayriligi: kendi baslattiginiz islemi onaylayamazsiniz."
+                ? "Görevler ayrılığı: kendi başlattığınız işlemi onaylayamazsınız."
                 : !roleMatches
-                    ? $"Bu talep '{r.RequiredRole}' rolu tarafindan karara baglanmalidir."
+                    ? $"Bu talep '{r.RequiredRole}' rolü tarafından karara bağlanmalıdır."
                     : !branchMatches
-                        ? "Bu talep baska bir subeye ait."
+                        ? "Bu talep başka bir şubeye ait."
                         : null;
 
             return new ApprovalListItem(
@@ -177,7 +177,7 @@ internal sealed class UpdateApprovalRuleCommandHandler(ApprovalDbContext dbConte
     {
         var rule = await dbContext.Rules.FirstOrDefaultAsync(r => r.Id == request.RuleId, cancellationToken);
         if (rule is null)
-            return Result.Failure(Error.NotFound("approval.rule.not_found", "Kural bulunamadi."));
+            return Result.Failure(Error.NotFound("approval.rule.not_found", "Kural bulunamadı."));
 
         var result = rule.Update(
             request.MinAmount, request.RequiredRole, request.Priority, request.Description, request.IsActive);

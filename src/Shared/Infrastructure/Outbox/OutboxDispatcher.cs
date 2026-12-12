@@ -48,7 +48,7 @@ public sealed class OutboxDispatcher(
         }
 
         logger.LogInformation(
-            "Outbox dispatcher basladi. Yoklama={PollInterval}, Demet={BatchSize}, MaksDeneme={MaxAttempts}",
+            "Outbox dispatcher başladı. Yoklama={PollInterval}, Demet={BatchSize}, MaksDeneme={MaxAttempts}",
             _options.PollInterval, _options.BatchSize, _options.MaxAttempts);
 
         while (!stoppingToken.IsCancellationRequested)
@@ -66,7 +66,7 @@ public sealed class OutboxDispatcher(
             catch (Exception ex)
             {
                 // Dongu ASLA olmemeli: outbox durursa moduller arasi iletisim durur.
-                logger.LogError(ex, "Outbox turu basarisiz oldu; bir sonraki turda yeniden denenecek.");
+                logger.LogError(ex, "Outbox turu başarısız oldu; bir sonraki turda yeniden denenecek.");
             }
 
             // Bir seyler teslim edildiyse hemen devam et (birikmis kuyrugu bosalt),
@@ -124,7 +124,7 @@ public sealed class OutboxDispatcher(
             if (eventType is null)
             {
                 // Tipi cozulemeyen mesaj yeniden denemekle duzelmez: dogrudan dead letter.
-                var reason = $"Integration event tipi cozulemedi: {message.EventType}";
+                var reason = $"Integration event tipi çözülemedi: {message.EventType}";
                 await AbandonAsync(scope.ServiceProvider, message, reason, cancellationToken);
                 await RaiseDeadLetterAlarmAsync(message, reason, cancellationToken);
                 return false;
@@ -190,7 +190,7 @@ public sealed class OutboxDispatcher(
         if (attemptCount >= _options.MaxAttempts)
         {
             logger.LogError(exception,
-                "Outbox mesaji {MessageId} ({EventType}) {Attempts} denemede teslim edilemedi; dead letter.",
+                "Outbox mesajı {MessageId} ({EventType}) {Attempts} denemede teslim edilemedi; dead letter.",
                 message.Id, message.EventType, attemptCount);
 
             var reason = Describe(exception);
@@ -202,7 +202,7 @@ public sealed class OutboxDispatcher(
         var delay = _options.BackoffFor(attemptCount);
 
         logger.LogWarning(exception,
-            "Outbox mesaji {MessageId} ({EventType}) teslim edilemedi. Deneme={Attempt}, sonraki deneme {Delay} sonra.",
+            "Outbox mesajı {MessageId} ({EventType}) teslim edilemedi. Deneme={Attempt}, sonraki deneme {Delay} sonra.",
             message.Id, message.EventType, attemptCount, delay);
 
         var dbContext = serviceProvider.GetRequiredService<OutboxDbContext>();
@@ -267,7 +267,7 @@ public sealed class OutboxDispatcher(
         {
             // Alarmin kendisi patlasa bile dispatcher DURMAMALI: mesaj zaten dead letter
             // olarak isaretlendi, bu ikincil (best-effort) bir bildirim adimidir.
-            logger.LogError(ex, "Dead letter alarmi gonderilemedi. Mesaj={MessageId}", message.Id);
+            logger.LogError(ex, "Dead letter alarmı gönderilemedi. Mesaj={MessageId}", message.Id);
         }
     }
 

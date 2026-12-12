@@ -39,13 +39,13 @@ internal sealed class DisburseLoanCommandHandler(
             .FirstOrDefaultAsync(a => a.Id == request.ApplicationId, cancellationToken);
 
         if (application is null)
-            return Result.Failure<DisburseLoanResponse>(Error.NotFound("loan.not_found", "Kredi basvurusu bulunamadi."));
+            return Result.Failure<DisburseLoanResponse>(Error.NotFound("loan.not_found", "Kredi başvurusu bulunamadı."));
 
         if (application.Status != LoanApplicationStatus.Approved)
         {
             return Result.Failure<DisburseLoanResponse>(Error.Conflict(
                 "loan.not_approved",
-                $"Kullandirim icin basvuru 'Approved' durumunda olmalidir (mevcut: {application.Status})."));
+                $"Kullandırım için başvuru 'Approved' durumunda olmalıdır (mevcut: {application.Status})."));
         }
 
         var targetAccount = await ledgerService.GetAccountAsync(request.TargetAccountId, cancellationToken);
@@ -54,21 +54,21 @@ internal sealed class DisburseLoanCommandHandler(
         if (targetAccount.Value.Status != AccountStatus.Active)
         {
             return Result.Failure<DisburseLoanResponse>(Error.Rule(
-                "loan.target_account_not_active", "Kullandirim yapilacak hesap aktif degil."));
+                "loan.target_account_not_active", "Kullandırım yapılacak hesap aktif değil."));
         }
 
         if (!string.Equals(targetAccount.Value.Currency, application.Currency, StringComparison.OrdinalIgnoreCase))
         {
             return Result.Failure<DisburseLoanResponse>(Error.Rule(
                 "loan.currency_mismatch",
-                $"Hesap para birimi ({targetAccount.Value.Currency}) kredi para birimiyle ({application.Currency}) uyusmuyor."));
+                $"Hesap para birimi ({targetAccount.Value.Currency}) kredi para birimiyle ({application.Currency}) uyuşmuyor."));
         }
 
         // Idempotency anahtari basvuru kimliginden turetilir: ayni kredi iki kez kullandirilmaz.
         var posting = await ledgerService.PostExternalEntryAsync(new ExternalPostingRequest(
             RequestId: $"loan-disbursement:{application.Id}",
             SourceModule: BankOpsModules.Loan,
-            Reason: $"Kredi kullandirimi {application.ApplicationNumber}",
+            Reason: $"Kredi kullandırımı {application.ApplicationNumber}",
             DebitGlCode: GlAccountCodes.LoanDisbursement,
             CreditAccountId: request.TargetAccountId,
             Amount: application.RequestedAmount,

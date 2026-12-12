@@ -35,7 +35,7 @@ public sealed partial class LedgerTransactionProjection : EventProjection
     public LedgerTransaction Create(IEvent<InterestAccrued> e) =>
         Row(e, e.Data, MovementType.InterestAccrual, PostingDirection.Credit, AccountKind.CustomerSavings,
             e.Data.CounterpartyAccountId, GlAccountCodes.InterestExpense,
-            $"Gunluk faiz tahakkuku ({e.Data.ForBusinessDate:yyyy-MM-dd}, %{e.Data.AnnualRatePercent})",
+            $"Günlük faiz tahakkuku ({e.Data.ForBusinessDate:yyyy-MM-dd}, %{e.Data.AnnualRatePercent})",
             Guid.Empty);
 
     public LedgerTransaction Create(IEvent<ExternalCreditPosted> e) =>
@@ -52,7 +52,7 @@ public sealed partial class LedgerTransactionProjection : EventProjection
 
         return Row(e, e.Data, MovementType.Reversal, direction, AccountKind.CustomerCurrent,
             counterpartyId: null,
-            counterpartyDescriptor: $"Ters kayit: {e.Data.OriginalTransactionId}",
+            counterpartyDescriptor: $"Ters kayıt: {e.Data.OriginalTransactionId}",
             reference: e.Data.Reason,
             initiatedByUserId: e.Data.ReversedByUserId);
     }

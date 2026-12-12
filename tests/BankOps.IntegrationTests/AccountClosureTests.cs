@@ -22,7 +22,7 @@ public sealed class AccountClosureTests(BankOpsApiFactory factory)
 
         var opened = await teller.PostAsync("/ledger/accounts", new
         {
-            ownerName = "Kapatilacak Hesap",
+            ownerName = "Kapatılacak Hesap",
             kind = "CustomerCurrent",
             currency = "TRY",
             annualInterestRatePercent = 0m
@@ -33,7 +33,7 @@ public sealed class AccountClosureTests(BankOpsApiFactory factory)
         var closure = await teller.PostAsync($"/ledger/accounts/{accountId}/close", new
         {
             requestId = $"closure-{Guid.NewGuid()}",
-            reason = "Musteri talebi"
+            reason = "Müşteri talebi"
         });
 
         var approvalRequestId = closure.GetProperty("approvalRequestId").GetGuid();
@@ -52,7 +52,7 @@ public sealed class AccountClosureTests(BankOpsApiFactory factory)
                 var account = await teller.GetAsync($"/ledger/accounts/{accountId}");
                 return account.GetProperty("status").GetString() == "Closed";
             },
-            "onaylanan kapatma deftere islenmedi");
+            "onaylanan kapatma deftere işlenmedi");
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class AccountClosureTests(BankOpsApiFactory factory)
         var response = await teller.PostRawAsync($"/ledger/accounts/{accountId}/close", new
         {
             requestId = $"closure-blocked-{Guid.NewGuid()}",
-            reason = "Kapatilsin"
+            reason = "Kapatılsın"
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
@@ -112,7 +112,7 @@ public sealed class AccountClosureTests(BankOpsApiFactory factory)
         var closure = await teller.PostAsync($"/ledger/accounts/{accountId}/close", new
         {
             requestId = $"closure-race-{Guid.NewGuid()}",
-            reason = "Musteri talebi"
+            reason = "Müşteri talebi"
         });
 
         var approvalRequestId = closure.GetProperty("approvalRequestId").GetGuid();
@@ -135,6 +135,6 @@ public sealed class AccountClosureTests(BankOpsApiFactory factory)
 
         var account = await teller.GetAsync($"/ledger/accounts/{accountId}");
         account.GetProperty("status").GetString()
-            .Should().Be("Active", "bakiyesi sifir olmayan hesap onay verilmis olsa bile kapatilamaz.");
+            .Should().Be("Active", "bakiyesi sıfır olmayan hesap onay verilmiş olsa bile kapatılamaz.");
     }
 }

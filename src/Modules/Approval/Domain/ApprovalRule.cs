@@ -64,10 +64,10 @@ public sealed class ApprovalRule : AggregateRoot<Guid>
             return Result.Failure<ApprovalRule>(Error.Validation("approval.rule.invalid_code", "Kural kodu zorunludur."));
 
         if (minAmount < 0m)
-            return Result.Failure<ApprovalRule>(Error.Validation("approval.rule.negative_threshold", "Esik negatif olamaz."));
+            return Result.Failure<ApprovalRule>(Error.Validation("approval.rule.negative_threshold", "Eşik negatif olamaz."));
 
         if (!BankOpsRoles.IsAssignable(requiredRole))
-            return Result.Failure<ApprovalRule>(Error.Validation("approval.rule.invalid_role", $"'{requiredRole}' gecerli bir rol degil."));
+            return Result.Failure<ApprovalRule>(Error.Validation("approval.rule.invalid_role", $"'{requiredRole}' geçerli bir rol değil."));
 
         return Result.Success(new ApprovalRule(
             Guid.NewGuid(), code.Trim(), requestType, minAmount, currency.ToUpperInvariant(),
@@ -82,10 +82,10 @@ public sealed class ApprovalRule : AggregateRoot<Guid>
     public Result Update(decimal minAmount, string requiredRole, int priority, string description, bool isActive)
     {
         if (minAmount < 0m)
-            return Result.Failure(Error.Validation("approval.rule.negative_threshold", "Esik negatif olamaz."));
+            return Result.Failure(Error.Validation("approval.rule.negative_threshold", "Eşik negatif olamaz."));
 
         if (!BankOpsRoles.IsAssignable(requiredRole))
-            return Result.Failure(Error.Validation("approval.rule.invalid_role", $"'{requiredRole}' gecerli bir rol degil."));
+            return Result.Failure(Error.Validation("approval.rule.invalid_role", $"'{requiredRole}' geçerli bir rol değil."));
 
         MinAmount = minAmount;
         RequiredRole = requiredRole;

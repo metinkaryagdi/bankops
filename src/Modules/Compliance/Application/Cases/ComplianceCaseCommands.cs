@@ -27,7 +27,7 @@ internal sealed class StartCaseReviewCommandHandler(
     {
         var @case = await dbContext.Cases.FirstOrDefaultAsync(c => c.Id == request.CaseId, cancellationToken);
         if (@case is null)
-            return Result.Failure(Error.NotFound("compliance.case.not_found", "Suphe kaydi bulunamadi."));
+            return Result.Failure(Error.NotFound("compliance.case.not_found", "Şüphe kaydı bulunamadı."));
 
         var result = @case.AssignToReviewer(currentUser.UserId, clock.UtcNow);
         if (result.IsFailure) return result;
@@ -62,7 +62,7 @@ public sealed class RequestCaseReleaseCommandValidator : AbstractValidator<Reque
     {
         RuleFor(x => x.CaseId).NotEmpty();
         RuleFor(x => x.Notes).NotEmpty().MinimumLength(10).MaximumLength(4000)
-            .WithMessage("Serbest birakma gerekcesi en az 10 karakter olmalidir.");
+            .WithMessage("Serbest bırakma gerekçesi en az 10 karakter olmalıdır.");
     }
 }
 
@@ -80,7 +80,7 @@ internal sealed class RequestCaseReleaseCommandHandler(
     {
         var @case = await dbContext.Cases.FirstOrDefaultAsync(c => c.Id == request.CaseId, cancellationToken);
         if (@case is null)
-            return Result.Failure<CaseReleaseResponse>(Error.NotFound("compliance.case.not_found", "Suphe kaydi bulunamadi."));
+            return Result.Failure<CaseReleaseResponse>(Error.NotFound("compliance.case.not_found", "Şüphe kaydı bulunamadı."));
 
         var payload = new CaseReleasePayload(
             @case.Id, @case.CaseNumber, @case.AccountId, @case.AccountNumber,
@@ -89,7 +89,7 @@ internal sealed class RequestCaseReleaseCommandHandler(
         var submission = new ApprovalSubmission(
             ApprovalRequestTypes.ComplianceCaseRelease,
             @case.Id,
-            $"{@case.CaseNumber} — {@case.AccountNumber} kaydinin kapatilmasi ({@case.RuleName})",
+            $"{@case.CaseNumber} — {@case.AccountNumber} kaydının kapatılması ({@case.RuleName})",
             BankOpsJson.Serialize(payload),
             currentUser.UserId,
             currentUser.Role,
@@ -155,7 +155,7 @@ internal sealed class EscalateCaseCommandHandler(
     {
         var @case = await dbContext.Cases.FirstOrDefaultAsync(c => c.Id == request.CaseId, cancellationToken);
         if (@case is null)
-            return Result.Failure(Error.NotFound("compliance.case.not_found", "Suphe kaydi bulunamadi."));
+            return Result.Failure(Error.NotFound("compliance.case.not_found", "Şüphe kaydı bulunamadı."));
 
         var escalated = @case.Escalate(currentUser.UserId, request.Notes, clock.UtcNow);
         if (escalated.IsFailure) return escalated;
@@ -169,7 +169,7 @@ internal sealed class EscalateCaseCommandHandler(
 
         if (freeze.IsFailure)
         {
-            logger.LogError("Hesap bloke edilemedi, yukseltme geri alindi: {Error}", freeze.Error);
+            logger.LogError("Hesap bloke edilemedi, yükseltme geri alındı: {Error}", freeze.Error);
             return freeze;
         }
 
@@ -206,7 +206,7 @@ internal sealed class CaseReleaseApprovalHandler(
         var cleared = @case.Clear(notification.CheckerUserId, notification.Comment ?? payload.Notes, clock.UtcNow);
         if (cleared.IsFailure)
         {
-            logger.LogWarning("Suphe kaydi kapatilamadi: {Error}", cleared.Error);
+            logger.LogWarning("Şüphe kaydı kapatılamadı: {Error}", cleared.Error);
             return;
         }
 
@@ -227,7 +227,7 @@ internal sealed class CaseReleaseApprovalHandler(
         var @case = await dbContext.Cases.FirstOrDefaultAsync(c => c.Id == payload.CaseId, cancellationToken);
         if (@case is null) return;
 
-        @case.ReturnToReview(notification.Comment ?? "Gerekce belirtilmedi.", clock.UtcNow);
+        @case.ReturnToReview(notification.Comment ?? "Gerekçe belirtilmedi.", clock.UtcNow);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 }

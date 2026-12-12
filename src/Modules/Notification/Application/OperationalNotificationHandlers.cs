@@ -32,7 +32,7 @@ internal sealed class OperationalNotificationHandlers(INotificationDispatcher di
             notification.BranchId,
             new NotificationMessage(
                 NotificationKinds.ApprovalPending,
-                "Onay bekleyen islem",
+                "Onay bekleyen işlem",
                 notification.Summary,
                 notification.Amount >= 500_000m ? NotificationSeverity.Warning : NotificationSeverity.Info,
                 "/approvals",
@@ -45,8 +45,8 @@ internal sealed class OperationalNotificationHandlers(INotificationDispatcher di
             notification.MakerUserId,
             new NotificationMessage(
                 NotificationKinds.ApprovalDecided,
-                "Isleminiz onaylandi",
-                $"{notification.RequestType} talebiniz onaylandi." +
+                "İşleminiz onaylandı",
+                $"{notification.RequestType} talebiniz onaylandı." +
                 (string.IsNullOrWhiteSpace(notification.Comment) ? string.Empty : $" Not: {notification.Comment}"),
                 NotificationSeverity.Success,
                 "/approvals",
@@ -58,8 +58,8 @@ internal sealed class OperationalNotificationHandlers(INotificationDispatcher di
             notification.MakerUserId,
             new NotificationMessage(
                 NotificationKinds.ApprovalDecided,
-                "Isleminiz reddedildi",
-                $"{notification.RequestType} talebiniz reddedildi. Gerekce: {notification.Comment ?? "belirtilmedi"}",
+                "İşleminiz reddedildi",
+                $"{notification.RequestType} talebiniz reddedildi. Gerekçe: {notification.Comment ?? "belirtilmedi"}",
                 NotificationSeverity.Warning,
                 "/approvals",
                 notification.ApprovalRequestId),
@@ -72,7 +72,7 @@ internal sealed class OperationalNotificationHandlers(INotificationDispatcher di
             branchId: null,
             new NotificationMessage(
                 NotificationKinds.SuspiciousActivity,
-                $"Supheli islem: {notification.RuleName}",
+                $"Şüpheli işlem: {notification.RuleName}",
                 $"{notification.CaseNumber} — {notification.AccountNumber}: {notification.Description}",
                 notification.Severity switch
                 {
@@ -90,7 +90,7 @@ internal sealed class OperationalNotificationHandlers(INotificationDispatcher di
         var message = new NotificationMessage(
             NotificationKinds.AccountFrozen,
             "Hesap bloke edildi",
-            $"{notification.AccountNumber} bloke edildi. Gerekce: {notification.Reason}",
+            $"{notification.AccountNumber} bloke edildi. Gerekçe: {notification.Reason}",
             NotificationSeverity.Critical,
             "/accounts",
             notification.AccountId);
@@ -105,7 +105,7 @@ internal sealed class OperationalNotificationHandlers(INotificationDispatcher di
             branchId: null,
             new NotificationMessage(
                 NotificationKinds.LoanDecided,
-                $"Kredi basvurusu {notification.Status}",
+                $"Kredi başvurusu {notification.Status}",
                 $"{notification.ApplicationNumber}: {notification.Reason ?? notification.Status.ToString()}",
                 notification.Status == LoanApplicationStatus.Rejected
                     ? NotificationSeverity.Warning
@@ -123,9 +123,9 @@ internal sealed class OperationalNotificationHandlers(INotificationDispatcher di
                 notification.Status == EndOfDayStatus.Completed
                     ? NotificationKinds.EndOfDayCompleted
                     : NotificationKinds.EndOfDayFailed,
-                $"Gun sonu: {notification.Status}",
-                $"{notification.BusinessDate:yyyy-MM-dd} — {notification.StepsExecuted} adim calisti, " +
-                $"{notification.StepsFailed} hata, sure {notification.Duration.TotalSeconds:F1} sn.",
+                $"Gün sonu: {notification.Status}",
+                $"{notification.BusinessDate:yyyy-MM-dd} — {notification.StepsExecuted} adım çalıştı, " +
+                $"{notification.StepsFailed} hata, süre {notification.Duration.TotalSeconds:F1} sn.",
                 notification.Status switch
                 {
                     EndOfDayStatus.Completed => NotificationSeverity.Success,

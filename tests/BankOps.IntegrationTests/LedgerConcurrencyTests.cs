@@ -30,7 +30,7 @@ public sealed class LedgerConcurrencyTests(BankOpsApiFactory factory)
             accountId,
             amount = 2_000m,
             currency = "TRY",
-            reference = "Idempotency yarisi"
+            reference = "Idempotency yarısı"
         };
 
         // Ayni requestId ile AYNI ANDA iki istek.
@@ -42,11 +42,11 @@ public sealed class LedgerConcurrencyTests(BankOpsApiFactory factory)
         // Tasarim geregi yalnizca BIRI yazar: kaybeden taraf primary key ihlali alir ve
         // tum transaction geri alinir. Onemli olan, iki isteğin ikisinin birden YAZAMAMASIDIR.
         responses.Count(response => response.IsSuccessStatusCode)
-            .Should().BeGreaterThan(0, "en az bir istek islenmelidir.");
+            .Should().BeGreaterThan(0, "en az bir istek işlenmelidir.");
 
         // Tek para hareketi: bakiye yalnizca BIR kez artmis olmali.
         (await TransferScenario.BalanceAsync(teller, accountId))
-            .Should().Be(balanceBefore + 2_000m, "ayni requestId ikinci bir event URETMEZ.");
+            .Should().Be(balanceBefore + 2_000m, "aynı requestId ikinci bir event ÜRETMEZ.");
 
         // Ayni requestId ile yapilan sonraki her cagri, kayitli sonucu tekrar doner.
         var replay = await teller.PostAsync("/ledger/transactions/deposit", body);
@@ -64,7 +64,7 @@ public sealed class LedgerConcurrencyTests(BankOpsApiFactory factory)
         }
 
         transactionIds.Distinct().Should().ContainSingle(
-            "ayni requestId daima ayni TransactionId'yi uretir.");
+            "aynı requestId daima aynı TransactionId'yi üretir.");
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class LedgerConcurrencyTests(BankOpsApiFactory factory)
             accountId,
             amount = 1_000m,
             currency = "TRY",
-            reference = "Es zamanli cekim"
+            reference = "Es zamanlı çekim"
         };
 
         var responses = await Task.WhenAll(
@@ -108,14 +108,14 @@ public sealed class LedgerConcurrencyTests(BankOpsApiFactory factory)
         {
             (await BankOpsClient.ReadErrorCodeAsync(conflict))
                 .Should().Be("ledger.concurrent_modification",
-                    "eszamanli degisiklik stabil bir errorCode ile bildirilmelidir.");
+                    "eşzamanlı değişiklik stabil bir errorCode ile bildirilmelidir.");
         }
 
-        succeeded.Should().BeGreaterThan(0, "en az bir cekim basarili olmalidir.");
+        succeeded.Should().BeGreaterThan(0, "en az bir çekim başarılı olmalıdır.");
 
         // Defter her kosulda tutarli: yalnizca BASARILI cekimler bakiyeden dusulur.
         (await TransferScenario.BalanceAsync(teller, accountId))
             .Should().Be(balanceBefore - (succeeded * 1_000m),
-                "reddedilen cekim bakiyeye YANSIMAMALIDIR.");
+                "reddedilen çekim bakiyeye YANSIMAMALIDIR.");
     }
 }

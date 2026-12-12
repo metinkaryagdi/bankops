@@ -47,7 +47,7 @@ internal sealed class LoginCommandHandler(
 {
     // Kullanici adinin var olup olmadigini sizdirmamak icin tum basarisiz yollar ayni hatayi doner.
     private static readonly Error InvalidCredentials =
-        Error.Forbidden("identity.invalid_credentials", "Kullanici adi veya sifre hatali.");
+        Error.Forbidden("identity.invalid_credentials", "Kullanıcı adı veya şifre hatalı.");
 
     public async Task<Result<LoginResponse>> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
@@ -62,7 +62,7 @@ internal sealed class LoginCommandHandler(
         {
             return Result.Failure<LoginResponse>(Error.Forbidden(
                 "identity.user.locked_out",
-                "Cok fazla basarisiz deneme nedeniyle hesap gecici olarak kilitlendi."));
+                "Çok fazla başarısız deneme nedeniyle hesap geçici olarak kilitlendi."));
         }
 
         if (!passwordHasher.Verify(request.Password, user.PasswordHash))

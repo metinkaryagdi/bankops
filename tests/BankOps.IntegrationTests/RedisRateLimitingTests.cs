@@ -91,7 +91,7 @@ public sealed class RedisRateLimitingTests(BankOpsApiFactory factory) : IAsyncLi
             retryAfter = response.Headers.RetryAfter;
         }
 
-        problem.Should().NotBeNull("3 istek hakki 6 denemede tukenmeliydi (Redis sayaciyla)");
+        problem.Should().NotBeNull("3 istek hakkı 6 denemede tükenmeliydi (Redis sayacıyla)");
 
         // Sozlesme InMemory ile BIREBIR ayni: cagiran kod hangi backend'in aktif oldugunu
         // bilmek zorunda degildir (bkz. RateLimitingExtensions.PartitionFor).
@@ -113,8 +113,8 @@ public sealed class RedisRateLimitingTests(BankOpsApiFactory factory) : IAsyncLi
         {
             using var response = await LoginAsync(http, NonExistentUser, "yanlis-sifre");
             response.StatusCode.Should().NotBe(HttpStatusCode.TooManyRequests,
-                "Redis erisilemezken FAIL-OPEN olmali — sinirlayicinin kendisi coktugunde " +
-                "banka islemleri kesilmemeli (bkz. IComplianceGateway ile ayni karar ailesi)");
+                "Redis erişilemezken FAIL-OPEN olmalı — sınırlayıcının kendisi çöktüğünde " +
+                "banka işlemleri kesilmemeli (bkz. IComplianceGateway ile aynı karar ailesi)");
         }
     }
 }

@@ -120,19 +120,19 @@ public sealed class LoanApplication : AggregateRoot<Guid>
         DateTimeOffset nowUtc)
     {
         if (requestedAmount <= 0m)
-            return Result.Failure<LoanApplication>(Error.Validation("loan.invalid_amount", "Kredi tutari sifirdan buyuk olmalidir."));
+            return Result.Failure<LoanApplication>(Error.Validation("loan.invalid_amount", "Kredi tutarı sıfırdan büyük olmalıdır."));
 
         if (termMonths is < 3 or > 120)
-            return Result.Failure<LoanApplication>(Error.Validation("loan.invalid_term", "Vade 3-120 ay araliginda olmalidir."));
+            return Result.Failure<LoanApplication>(Error.Validation("loan.invalid_term", "Vade 3-120 ay aralığında olmalıdır."));
 
         if (monthlyIncome <= 0m)
-            return Result.Failure<LoanApplication>(Error.Validation("loan.invalid_income", "Aylik gelir sifirdan buyuk olmalidir."));
+            return Result.Failure<LoanApplication>(Error.Validation("loan.invalid_income", "Aylık gelir sıfırdan büyük olmalıdır."));
 
         if (existingMonthlyDebt < 0m)
-            return Result.Failure<LoanApplication>(Error.Validation("loan.invalid_debt", "Mevcut borc negatif olamaz."));
+            return Result.Failure<LoanApplication>(Error.Validation("loan.invalid_debt", "Mevcut borç negatif olamaz."));
 
         if (annualInterestRatePercent is < 0m or > 200m)
-            return Result.Failure<LoanApplication>(Error.Validation("loan.invalid_rate", "Faiz orani 0-200 araliginda olmalidir."));
+            return Result.Failure<LoanApplication>(Error.Validation("loan.invalid_rate", "Faiz oranı 0-200 aralığında olmalıdır."));
 
         return Result.Success(new LoanApplication(
             Guid.NewGuid(), applicationNumber, customerName.Trim(), customerNationalId.Trim(),
@@ -213,7 +213,7 @@ public sealed class LoanApplication : AggregateRoot<Guid>
         if (transition.IsFailure) return transition;
 
         if (string.IsNullOrWhiteSpace(reason))
-            return Result.Failure(Error.Validation("loan.rejection_reason_required", "Red gerekcesi zorunludur."));
+            return Result.Failure(Error.Validation("loan.rejection_reason_required", "Red gerekçesi zorunludur."));
 
         Status = LoanApplicationStatus.Rejected;
         DecidedByUserId = decidedByUserId;

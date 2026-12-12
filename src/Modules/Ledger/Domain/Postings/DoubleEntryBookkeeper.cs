@@ -59,7 +59,7 @@ public static class DoubleEntryBookkeeper
         if (fromAccount.Id == toAccount.Id)
         {
             return Result.Failure<JournalEntry>(Error.Rule(
-                "ledger.transfer.same_account", "Kaynak ve hedef hesap ayni olamaz."));
+                "ledger.transfer.same_account", "Kaynak ve hedef hesap aynı olamaz."));
         }
 
         return JournalEntry.Create(transactionId, reference, occurredAtUtc,
@@ -107,7 +107,7 @@ public static class DoubleEntryBookkeeper
         {
             return Result.Failure<JournalEntry>(Error.Rule(
                 "ledger.reversal.no_original_postings",
-                "Ters kaydi alinacak yevmiye kaydinin bacaklari bulunamadi."));
+                "Ters kaydı alınacak yevmiye kaydının bacakları bulunamadı."));
         }
 
         var mirrored = originalPostings

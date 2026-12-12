@@ -90,7 +90,7 @@ public sealed class OutboxProbe(BankOpsApiFactory factory)
     public Task WaitUntilProcessedAsync(Guid messageId) =>
         Eventually.TrueAsync(
             async () => await FindAsync(messageId) is { Status: OutboxMessageStatus.Processed },
-            $"outbox mesaji {messageId} islenmedi");
+            $"outbox mesajı {messageId} işlenmedi");
 
     /// <summary>Kuyrukta bekleyen (henuz teslim edilmemis) mesaj kalmadigini bekler.</summary>
     public Task WaitUntilDrainedAsync() =>
@@ -103,5 +103,5 @@ public sealed class OutboxProbe(BankOpsApiFactory factory)
                 return !await dbContext.Messages
                     .AnyAsync(message => message.Status == OutboxMessageStatus.Pending);
             },
-            "outbox kuyrugu bosalmadi");
+            "outbox kuyruğu boşalmadı");
 }

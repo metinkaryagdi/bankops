@@ -28,7 +28,7 @@ public sealed class IntegrationEventTypeResolver
 
     public static string NameOf(IIntegrationEvent integrationEvent) =>
         integrationEvent.GetType().FullName
-        ?? throw new InvalidOperationException("Integration event tipinin tam adi cozulemedi.");
+        ?? throw new InvalidOperationException("Integration event tipinin tam adı çözülemedi.");
 
     public Type? Resolve(string eventTypeName) =>
         _byName.TryGetValue(eventTypeName, out var type) ? type : null;

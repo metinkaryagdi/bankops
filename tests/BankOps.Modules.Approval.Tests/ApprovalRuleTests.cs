@@ -42,14 +42,14 @@ public sealed class ApprovalRuleTests
         var rule = Rule(currency: "TRY");
 
         rule.Matches(ApprovalRequestTypes.HighValueTransfer, 1_000_000m, "USD").Should().BeFalse(
-            "TRY icin tanimli 50.000 esigi USD icin anlamsizdir; FX cevrimi v1 kapsam disi.");
+            "TRY için tanımlı 50.000 eşiği USD için anlamsızdır; FX çevrimi v1 kapsam dışı.");
     }
 
     [Fact]
     public void Pasif_kural_eslesmez()
     {
         var rule = Rule();
-        rule.Update(50_000m, BankOpsRoles.BranchManager, 10, "kapatildi", isActive: false);
+        rule.Update(50_000m, BankOpsRoles.BranchManager, 10, "kapatıldı", isActive: false);
 
         rule.Matches(ApprovalRequestTypes.HighValueTransfer, 100_000m, "TRY").Should().BeFalse();
     }

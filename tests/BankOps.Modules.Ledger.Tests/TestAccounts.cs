@@ -29,7 +29,7 @@ internal static class TestAccounts
         var account = new Account();
 
         var opened = Account.Open(
-            id, accountNumber, "Test Musteri", kind, currency,
+            id, accountNumber, "Test Müşteri", kind, currency,
             branchId ?? BranchId, glCode: null, annualRate, TellerId, Now);
 
         opened.IsSuccess.Should().BeTrue(opened.IsFailure ? opened.Error.Message : string.Empty);
@@ -40,7 +40,7 @@ internal static class TestAccounts
 
         var cash = BranchCash(branchId: branchId ?? BranchId);
         var deposited = account.Deposit(
-            Guid.NewGuid(), $"seed-{id}", openingBalance, currency, cash.Ref, "Acilis", TellerId, Now);
+            Guid.NewGuid(), $"seed-{id}", openingBalance, currency, cash.Ref, "Açılış", TellerId, Now);
 
         deposited.IsSuccess.Should().BeTrue(deposited.IsFailure ? deposited.Error.Message : string.Empty);
         account.Apply(deposited.Value);
@@ -54,7 +54,7 @@ internal static class TestAccounts
         var account = new Account();
 
         var opened = Account.Open(
-            accountId ?? Guid.NewGuid(), "GL-CASH-TEST", "Sube Kasasi", AccountKind.GeneralLedgerAsset,
+            accountId ?? Guid.NewGuid(), "GL-CASH-TEST", "Şube Kasası", AccountKind.GeneralLedgerAsset,
             currency, branchId ?? BranchId, GlAccountCodes.BranchCash, 0m, TellerId, Now);
 
         account.Apply(opened.Value);

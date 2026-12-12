@@ -96,7 +96,7 @@ public sealed class MlNetRiskScoringStrategyTests
 
         var assessment = strategy.Score(HealthyApplicant());
 
-        assessment.Reasons.Should().Contain(reason => reason.Contains("temerrut olasiligini", StringComparison.OrdinalIgnoreCase));
+        assessment.Reasons.Should().Contain(reason => reason.Contains("temerrüt olasılığını", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

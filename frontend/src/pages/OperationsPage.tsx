@@ -20,7 +20,7 @@ export function OperationsPage() {
   async function runRetention() {
     const result = await retentionCommand.run(
       () => api.post<RetentionRunResult>('/operations/retention/run'),
-      'Saklama politikalari calisti.',
+      'Saklama politikaları çalıştı.',
     );
 
     if (result) setLastRetention(result);
@@ -29,7 +29,7 @@ export function OperationsPage() {
   async function runEndOfDay() {
     const result = await command.run(
       () => api.post<EndOfDayResult>('/operations/end-of-day/run', {}),
-      'Gun sonu tamamlandi.',
+      'Gün sonu tamamlandı.',
     );
 
     if (result) setLastRun(result);
@@ -40,11 +40,11 @@ export function OperationsPage() {
   return (
     <>
       <Card
-        title="Gun sonu (EOD)"
-        subtitle="Elle tetikleme, zamanlanmis Quartz job'i ile AYNI orkestratoru kullanir — iki farkli kod yolu yoktur."
+        title="Gün sonu (EOD)"
+        subtitle="Elle tetikleme, zamanlanmış Quartz job'i ile AYNI orkestratörü kullanır — iki farklı kod yolu yoktur."
         actions={
           <button type="button" disabled={command.busy} onClick={runEndOfDay}>
-            {command.busy ? 'Calisiyor...' : 'Gun Sonunu Calistir'}
+            {command.busy ? 'Çalışıyor...' : 'Gün Sonunu Çalıştır'}
           </button>
         }
       >
@@ -53,48 +53,48 @@ export function OperationsPage() {
         {lastRun ? (
           <>
             <Alert tone={lastRun.status === 'Completed' ? 'success' : 'warning'} title={`Durum: ${lastRun.status}`}>
-              {lastRun.businessDate} is gunu · sure {lastRun.duration}
+              {lastRun.businessDate} iş günü · süre {lastRun.duration}
             </Alert>
 
             <DataTable
               rows={lastRun.steps}
               rowKey={(row) => row.name}
               columns={[
-                { header: 'Adim', render: (row) => row.name },
+                { header: 'Adım', render: (row) => row.name },
                 {
-                  header: 'Sonuc',
+                  header: 'Sonuç',
                   render: (row) => <StatusBadge status={row.succeeded ? 'Completed' : 'Failed'} />,
                 },
-                { header: 'Aciklama', render: (row) => row.outcome },
-                { header: 'Sure', align: 'right', render: (row) => `${row.durationMs} ms` },
+                { header: 'Açıklama', render: (row) => row.outcome },
+                { header: 'Süre', align: 'right', render: (row) => `${row.durationMs} ms` },
               ]}
             />
 
             {lastRun.summary && (
               <div className="grid grid--stats" style={{ marginTop: 18 }}>
-                <Stat label="Yevmiye kaydi" value={lastRun.summary.journalEntryCount} />
-                <Stat label="Toplam borc" value={<Money amount={lastRun.summary.totalDebits} />} />
+                <Stat label="Yevmiye kaydı" value={lastRun.summary.journalEntryCount} />
+                <Stat label="Toplam borç" value={<Money amount={lastRun.summary.totalDebits} />} />
                 <Stat label="Toplam alacak" value={<Money amount={lastRun.summary.totalCredits} />} />
                 <Stat
                   label="Denge"
                   value={<Badge tone={lastRun.summary.isBalanced ? 'success' : 'danger'}>{lastRun.summary.isBalanced ? 'Dengeli' : 'SAPMA'}</Badge>}
                 />
-                <Stat label="Faiz islenen hesap" value={lastRun.summary.interestAccountsProcessed} />
+                <Stat label="Faiz işlenen hesap" value={lastRun.summary.interestAccountsProcessed} />
                 <Stat label="Tahakkuk eden faiz" value={<Money amount={lastRun.summary.interestAccrued} />} />
               </div>
             )}
           </>
         ) : (
           <p className="empty">
-            Gun sonu sirasiyla su adimlari calistirir: gunluk faiz tahakkuku → mutabakat →
-            gunluk ozet raporu. Bir adim patlarsa digerleri yine de calisir.
+            Gün sonu sırasıyla şu adımları çalıştırır: günlük faiz tahakkuku → mutabakat →
+            günlük özet raporu. Bir adım patlarsa diğerleri yine de çalışır.
           </p>
         )}
       </Card>
 
       <Card
-        title="Saklama politikalari"
-        subtitle="Her modul KENDI verisinin ne kadar saklandigini soyler; batch tarafi yalnizca sirayi yonetir. Temizlik gurultuyu siler, kaniti degil."
+        title="Saklama politikaları"
+        subtitle="Her modül KENDI verisinin ne kadar saklandığını söyler; batch tarafı yalnızca sırayı yönetir. Temizlik gürültüyü siler, kanıtı değil."
         actions={
           <button
             type="button"
@@ -102,7 +102,7 @@ export function OperationsPage() {
             disabled={retentionCommand.busy}
             onClick={runRetention}
           >
-            {retentionCommand.busy ? 'Calisiyor...' : 'Saklama Politikalarini Calistir'}
+            {retentionCommand.busy ? 'Çalışıyor...' : 'Saklama Politikalarını Çalıştır'}
           </button>
         }
       >
@@ -114,62 +114,62 @@ export function OperationsPage() {
             rowKey={(row) => row.name}
             columns={[
               { header: 'Tablo', render: (row) => <span className="mono">{row.name}</span> },
-              { header: 'Saklama', align: 'right', render: (row) => `${row.retentionDays} gun` },
+              { header: 'Saklama', align: 'right', render: (row) => `${row.retentionDays} gün` },
               { header: 'Silinen', align: 'right', render: (row) => row.removedCount },
-              { header: 'Aciklama', render: (row) => row.description },
+              { header: 'Açıklama', render: (row) => row.description },
               {
-                header: 'Sonuc',
+                header: 'Sonuç',
                 render: (row) => <StatusBadge status={row.succeeded ? 'Completed' : 'Failed'} />,
               },
             ]}
           />
         ) : (
           <p className="empty">
-            Islenmis outbox mesajlari ve okunmus bildirimler suresi dolunca silinir.
-            Teslim edilemeyen (dead letter) mesajlar, okunmamis bildirimler ve acik uyum
-            dosyalarinin islemleri KORUNUR. Denetim izi hic silinmez — degistirilemezligi
-            veritabani trigger'i ile zorlanir.
+            İşlenmiş outbox mesajları ve okunmuş bildirimler süresi dolunca silinir.
+            Teslim edilemeyen (dead letter) mesajlar, okunmamış bildirimler ve açık uyum
+            dosyalarının işlemleri KORUNUR. Denetim izi hiç silinmez — değiştirilemezliği
+            veritabanı trigger'i ile zorlanır.
           </p>
         )}
       </Card>
 
-      <div className="grid grid--2">
-        <Card title="Gecmis calismalar">
+      <div className="grid">
+        <Card title="Geçmiş çalışmalar">
           {runs.loading ? (
             <Spinner />
           ) : (
             <DataTable
               rows={runs.data ?? []}
               rowKey={(row) => row.runId}
-              empty="Henuz gun sonu calistirilmadi."
+              empty="Henüz gün sonu çalıştırılmadı."
               columns={[
-                { header: 'Is gunu', render: (row) => row.businessDate },
+                { header: 'İş günü', render: (row) => row.businessDate },
                 { header: 'Durum', render: (row) => <StatusBadge status={row.status} /> },
-                { header: 'Tetikleyen', render: (row) => (row.isManual ? 'Elle' : 'Zamanlanmis') },
-                { header: 'Baslangic', render: (row) => formatDateTime(row.startedAtUtc) },
-                { header: 'Adim', align: 'right', render: (row) => `${row.steps.filter((s) => s.succeeded).length}/${row.steps.length}` },
+                { header: 'Tetikleyen', render: (row) => (row.isManual ? 'Elle' : 'Zamanlanmış') },
+                { header: 'Başlangıç', render: (row) => formatDateTime(row.startedAtUtc) },
+                { header: 'Adım', align: 'right', render: (row) => `${row.steps.filter((s) => s.succeeded).length}/${row.steps.length}` },
               ]}
             />
           )}
         </Card>
 
-        <Card title="Gunluk mutabakat raporlari">
+        <Card title="Günlük mutabakat raporları">
           {reports.loading ? (
             <Spinner />
           ) : (
             <DataTable
               rows={reports.data ?? []}
               rowKey={(row) => row.reportId}
-              empty="Henuz rapor uretilmedi."
+              empty="Henüz rapor üretilmedi."
               columns={[
-                { header: 'Is gunu', render: (row) => row.businessDate },
+                { header: 'İş günü', render: (row) => row.businessDate },
                 { header: 'Yevmiye', align: 'right', render: (row) => row.journalEntryCount },
-                { header: 'Borc', align: 'right', render: (row) => <Money amount={row.totalDebits} currency={row.currency} /> },
+                { header: 'Borç', align: 'right', render: (row) => <Money amount={row.totalDebits} currency={row.currency} /> },
                 { header: 'Alacak', align: 'right', render: (row) => <Money amount={row.totalCredits} currency={row.currency} /> },
                 { header: 'Sapma', align: 'right', render: (row) => row.mismatchCount },
                 {
-                  header: 'Sonuc',
-                  render: (row) => <Badge tone={row.isClean ? 'success' : 'danger'}>{row.isClean ? 'Temiz' : 'Incelenmeli'}</Badge>,
+                  header: 'Sonuç',
+                  render: (row) => <Badge tone={row.isClean ? 'success' : 'danger'}>{row.isClean ? 'Temiz' : 'İncelenmeli'}</Badge>,
                 },
               ]}
             />

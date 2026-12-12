@@ -42,7 +42,7 @@ public sealed class AdminPasswordResetTests(BankOpsApiFactory factory)
         {
             userName,
             email = $"{userName}@bankops.test",
-            fullName = "Test Kullanicisi",
+            fullName = "Test Kullanıcısı",
             password = InitialPassword,
             role = "Teller",
             branchId
@@ -86,11 +86,11 @@ public sealed class AdminPasswordResetTests(BankOpsApiFactory factory)
 
         using var oldPasswordLogin = await factory.CreateClient().PostAsJsonAsync(
             $"{BankOpsClient.ApiRoot}/auth/login", new { userName = user.UserName, password = InitialPassword });
-        oldPasswordLogin.StatusCode.Should().Be(HttpStatusCode.Forbidden, "eski sifre artik gecerli olmamali");
+        oldPasswordLogin.StatusCode.Should().Be(HttpStatusCode.Forbidden, "eski şifre artık geçerli olmamalı");
 
         using var newPasswordLogin = await factory.CreateClient().PostAsJsonAsync(
             $"{BankOpsClient.ApiRoot}/auth/login", new { userName = user.UserName, password = temporaryPassword });
-        newPasswordLogin.StatusCode.Should().Be(HttpStatusCode.OK, "geçici sifre gercekten calismali");
+        newPasswordLogin.StatusCode.Should().Be(HttpStatusCode.OK, "geçici şifre gerçekten çalışmalı");
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class AdminPasswordResetTests(BankOpsApiFactory factory)
         using var profile = await session.Http.GetAsync($"{BankOpsClient.ApiRoot}/auth/me");
         var body = await profile.Content.ReadFromJsonAsync<JsonElement>();
         body.GetProperty("mustChangePassword").GetBoolean().Should()
-            .BeTrue("sayfa yenilendiginde de zorunlu degisimin surdugu bilinmeli");
+            .BeTrue("sayfa yenilendiğinde de zorunlu değişimin sürdüğü bilinmeli");
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public sealed class AdminPasswordResetTests(BankOpsApiFactory factory)
         result.GetProperty("revokedSessionCount").GetInt32().Should().BeGreaterThanOrEqualTo(1);
 
         using var refreshed = await RefreshAsync(session.RefreshToken);
-        refreshed.StatusCode.Should().Be(HttpStatusCode.Forbidden, "sifirlama oncesi acik bilet dusurulmus olmali");
+        refreshed.StatusCode.Should().Be(HttpStatusCode.Forbidden, "sıfırlama öncesi açık bilet düşürülmüş olmalı");
     }
 
     [Fact]
@@ -205,6 +205,6 @@ public sealed class AdminPasswordResetTests(BankOpsApiFactory factory)
                     .Any(entry => (entry.GetProperty("dataJson").GetString() ?? string.Empty)
                         .Contains(user.UserId.ToString(), StringComparison.OrdinalIgnoreCase));
             },
-            "sifirlama Identity.PasswordReset olarak denetim izine dusmedi");
+            "sıfırlama Identity.PasswordReset olarak denetim izine düşmedi");
     }
 }

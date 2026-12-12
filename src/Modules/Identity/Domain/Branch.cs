@@ -29,10 +29,10 @@ public sealed class Branch : AggregateRoot<Guid>
     public static Result<Branch> Create(string code, string name, string city, DateTimeOffset nowUtc)
     {
         if (string.IsNullOrWhiteSpace(code) || code.Trim().Length is < 3 or > 10)
-            return Result.Failure<Branch>(Error.Validation("identity.branch.invalid_code", "Sube kodu 3-10 karakter olmalidir."));
+            return Result.Failure<Branch>(Error.Validation("identity.branch.invalid_code", "Şube kodu 3-10 karakter olmalıdır."));
 
         if (string.IsNullOrWhiteSpace(name))
-            return Result.Failure<Branch>(Error.Validation("identity.branch.invalid_name", "Sube adi zorunludur."));
+            return Result.Failure<Branch>(Error.Validation("identity.branch.invalid_name", "Şube adı zorunludur."));
 
         return Result.Success(new Branch(Guid.NewGuid(), code.Trim().ToUpperInvariant(), name.Trim(), city.Trim(), nowUtc));
     }

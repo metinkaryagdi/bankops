@@ -30,7 +30,7 @@ public sealed class ReversalFlowTests(BankOpsApiFactory factory)
             accountId,
             amount = 3_000m,
             currency = "TRY",
-            reference = "Yanlis tutar girildi"
+            reference = "Yanlış tutar girildi"
         });
 
         var transactionId = deposit.GetProperty("transactionId").GetGuid();
@@ -40,7 +40,7 @@ public sealed class ReversalFlowTests(BankOpsApiFactory factory)
         var reversal = await teller.PostAsync($"/ledger/transactions/{transactionId}/reverse", new
         {
             requestId = $"reversal-{Guid.NewGuid()}",
-            reason = "Gise hatasi: tutar yanlis girildi"
+            reason = "Gişe hatası: tutar yanlış girildi"
         });
 
         var approvalRequestId = reversal.GetProperty("approvalRequestId").GetGuid();
@@ -53,21 +53,21 @@ public sealed class ReversalFlowTests(BankOpsApiFactory factory)
 
         // 3) Mudur onaylar.
         await TransferScenario.WaitUntilPendingAsync(manager, approvalRequestId);
-        await manager.PostAsync($"/approvals/{approvalRequestId}/approve", new { comment = "Gise hatasi dogrulandi" });
+        await manager.PostAsync($"/approvals/{approvalRequestId}/approve", new { comment = "Gişe hatası doğrulandı" });
 
         await Eventually.TrueAsync(
             async () => await TransferScenario.BalanceAsync(teller, accountId) == balanceBefore,
-            "onaylanan ters kayit deftere islenmedi");
+            "onaylanan ters kayıt deftere işlenmedi");
 
         // 4) Ekstrede HEM hatali islem HEM duzeltmesi gorunur — hicbiri silinmez.
         var statement = await teller.GetAsync($"/ledger/accounts/{accountId}/statement?take=20");
         var rows = statement.GetProperty("lines").EnumerateArray().ToList();
 
         rows.Should().Contain(row => row.GetProperty("transactionId").GetGuid() == transactionId,
-            "orijinal hatali kayit ekstrede kalir.");
+            "orijinal hatalı kayıt ekstrede kalır.");
 
         rows.Should().Contain(row => row.GetProperty("movementType").GetString() == "Reversal",
-            "ters kayit ekstrede ayri bir satir olarak gorunur.");
+            "ters kayıt ekstrede ayrı bir satır olarak görünür.");
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class ReversalFlowTests(BankOpsApiFactory factory)
             accountId,
             amount = 1_200m,
             currency = "TRY",
-            reference = "Ilk giris"
+            reference = "İlk giriş"
         });
 
         var transactionId = deposit.GetProperty("transactionId").GetGuid();
@@ -93,7 +93,7 @@ public sealed class ReversalFlowTests(BankOpsApiFactory factory)
         var reversal = await teller.PostAsync($"/ledger/transactions/{transactionId}/reverse", new
         {
             requestId = $"double-reversal-{Guid.NewGuid()}",
-            reason = "Ilk duzeltme"
+            reason = "İlk düzeltme"
         });
 
         var approvalRequestId = reversal.GetProperty("approvalRequestId").GetGuid();
@@ -102,13 +102,13 @@ public sealed class ReversalFlowTests(BankOpsApiFactory factory)
 
         await Eventually.TrueAsync(
             async () => await TransferScenario.BalanceAsync(teller, accountId) == balanceBefore,
-            "ilk ters kayit islenmedi");
+            "ilk ters kayıt işlenmedi");
 
         // Ikinci kez ters kayit denemesi reddedilmeli.
         var second = await teller.PostRawAsync($"/ledger/transactions/{transactionId}/reverse", new
         {
             requestId = $"double-reversal-again-{Guid.NewGuid()}",
-            reason = "Ikinci duzeltme denemesi"
+            reason = "İkinci düzeltme denemesi"
         });
 
         second.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -123,7 +123,7 @@ public sealed class ReversalFlowTests(BankOpsApiFactory factory)
         var response = await teller.PostRawAsync($"/ledger/transactions/{Guid.NewGuid()}/reverse", new
         {
             requestId = $"missing-reversal-{Guid.NewGuid()}",
-            reason = "Olmayan islem"
+            reason = "Olmayan işlem"
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);

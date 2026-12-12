@@ -33,7 +33,7 @@ public sealed class ModuleIsolationTests(BankOpsApiFactory factory)
         // Test kendi hesabini acar: paylasilan demo hesaplarini bloke birakmasin.
         var opened = await teller.PostAsync("/ledger/accounts", new
         {
-            ownerName = "Modul Izolasyon Testi",
+            ownerName = "Modül İzolasyon Testi",
             kind = "CustomerCurrent",
             currency = "TRY",
             annualInterestRatePercent = 0m
@@ -67,7 +67,7 @@ public sealed class ModuleIsolationTests(BankOpsApiFactory factory)
                 var freeze = await ledgerService.FreezeAccountAsync(new FreezeAccountRequest(
                     RequestId: $"isolation-freeze-{Guid.NewGuid()}",
                     AccountId: accountId,
-                    Reason: "Modul izolasyon testi",
+                    Reason: "Modül izolasyon testi",
                     RequestedByUserId: Guid.NewGuid(),
                     RequestedByModule: "Compliance"));
 
@@ -83,7 +83,7 @@ public sealed class ModuleIsolationTests(BankOpsApiFactory factory)
             var complianceDb = scope.ServiceProvider.GetRequiredService<ComplianceDbContext>();
 
             (await complianceDb.Observations.AsNoTracking().AnyAsync(o => o.Id == observationId))
-                .Should().BeFalse("Compliance kendi transaction'ini geri aldi.");
+                .Should().BeFalse("Compliance kendi transaction'ini geri aldı.");
         }
 
         // ...ama Ledger yazimi DURUYOR: iki modul ayni transaction'i paylasmaz.

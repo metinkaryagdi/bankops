@@ -34,7 +34,7 @@ public static class KeysetCursor
 
     public static readonly Error InvalidCursor = Error.Validation(
         InvalidCursorCode,
-        "Sayfalama imleci gecersiz. Imlec sunucudan alinan 'nextCursor' degeri olmalidir.");
+        "Sayfalama imleci geçersiz. İmleç sunucudan alınan 'nextCursor' değeri olmalıdır.");
 
     public static string Encode(params string[] parts)
     {

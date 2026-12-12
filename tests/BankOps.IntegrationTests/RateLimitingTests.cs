@@ -86,7 +86,7 @@ public sealed class RateLimitingTests(BankOpsApiFactory factory)
             accountId,
             amount = 1m,
             currency = "TRY",
-            reference = "Hiz siniri testi"
+            reference = "Hız sınırı testi"
         });
 
     /// <summary>Demo hesaplarindan birinin kimligi — paylasilan host uzerinden okunur.</summary>
@@ -116,7 +116,7 @@ public sealed class RateLimitingTests(BankOpsApiFactory factory)
             retryAfter = response.Headers.RetryAfter;
         }
 
-        problem.Should().NotBeNull("3 istek hakki 6 denemede tukenmeliydi");
+        problem.Should().NotBeNull("3 istek hakkı 6 denemede tükenmeliydi");
 
         // Sozlesme: 429 de diger tum hatalar gibi ProblemDetails + stabil errorCode tasir.
         problem!.Value.GetProperty("errorCode").GetString().Should().Be(ExpectedErrorCode);
@@ -172,7 +172,7 @@ public sealed class RateLimitingTests(BankOpsApiFactory factory)
             if (response.StatusCode == HttpStatusCode.TooManyRequests) tellerBlocked = response.StatusCode;
         }
 
-        tellerBlocked.Should().Be(HttpStatusCode.TooManyRequests, "3 istek hakki 6 denemede tukenmeliydi");
+        tellerBlocked.Should().Be(HttpStatusCode.TooManyRequests, "3 istek hakkı 6 denemede tükenmeliydi");
 
         // Kota IP basina olsaydi ayni ag cikisini paylasan mudur de kilitlenirdi —
         // bir gise gorevlisinin hatasi tum subeyi durdururdu.

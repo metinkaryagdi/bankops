@@ -78,7 +78,7 @@ public sealed class RetentionPolicyTests
 
         outcome.RemovedCount.Should().Be(0);
         outcome.Description.Should().Contain("ATLANDI");
-        (await database.Context.Observations.CountAsync()).Should().Be(1, "hicbir sey silinmemeli");
+        (await database.Context.Observations.CountAsync()).Should().Be(1, "hiçbir şey silinmemeli");
     }
 
     [Fact]
@@ -109,8 +109,8 @@ public sealed class RetentionPolicyTests
 
         var @case = SuspiciousActivityCase.Open(
             "SAR-20250101-0001", Account, "TR000000000001", protectedTransaction,
-            "AML.STRUCTURING", "Esik alti bolme suphesi", RiskSeverity.High,
-            "aciklama", 5_000m, "TRY", Branch, Now.AddDays(-400));
+            "AML.STRUCTURING", "Eşik altı bölme şüphesi", RiskSeverity.High,
+            "açıklama", 5_000m, "TRY", Branch, Now.AddDays(-400));
 
         if (status == ComplianceCaseStatus.UnderReview) @case.AssignToReviewer(Teller, Now);
         if (status == ComplianceCaseStatus.PendingRelease) @case.RequestRelease(Guid.NewGuid(), "not", Now);
@@ -136,7 +136,7 @@ public sealed class RetentionPolicyTests
         var @case = SuspiciousActivityCase.Open(
             "SAR-20250101-0002", Account, "TR000000000001", transactionId,
             "AML.ROUND_AMOUNT", "Yuvarlak tutar deseni", RiskSeverity.Low,
-            "aciklama", 10_000m, "TRY", Branch, Now.AddDays(-400));
+            "açıklama", 10_000m, "TRY", Branch, Now.AddDays(-400));
         @case.Clear(Teller, "incelendi", Now.AddDays(-390));
 
         database.Context.Cases.Add(@case);
@@ -146,6 +146,6 @@ public sealed class RetentionPolicyTests
 
         outcome.RemovedCount.Should().Be(1);
         (await database.Context.Observations.CountAsync()).Should().Be(0);
-        (await database.Context.Cases.CountAsync()).Should().Be(1, "dosyanin kendisi ayri bir kayittir");
+        (await database.Context.Cases.CountAsync()).Should().Be(1, "dosyanın kendisi ayrı bir kayıttır");
     }
 }

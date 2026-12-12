@@ -5,7 +5,7 @@ import { useApiQuery, useCommand, useCursorQuery } from './useApi';
 import { problemDetails, stubFetch } from '../test/setup';
 
 describe('useApiQuery', () => {
-  it('yukleniyor -> veri gelince hazir durumuna gecer', async () => {
+  it('yükleniyor -> veri gelince hazır durumuna geçer', async () => {
     stubFetch({ status: 200, body: [{ accountId: '1' }] });
 
     const { result } = renderHook(() => useApiQuery<{ accountId: string }[]>('/ledger/accounts'));
@@ -17,17 +17,17 @@ describe('useApiQuery', () => {
     expect(result.current.error).toBeNull();
   });
 
-  it('hata durumunda veri null kalir ve mesaj gosterilir', async () => {
-    stubFetch({ status: 403, body: problemDetails(403, 'audit.forbidden', 'Bu kapsami goremezsiniz.') });
+  it('hata durumunda veri null kalır ve mesaj gösterilir', async () => {
+    stubFetch({ status: 403, body: problemDetails(403, 'audit.forbidden', 'Bu kapsamı göremezsiniz.') });
 
     const { result } = renderHook(() => useApiQuery('/audit/log'));
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.data).toBeNull();
-    expect(result.current.error).toBe('Bu kapsami goremezsiniz.');
+    expect(result.current.error).toBe('Bu kapsamı göremezsiniz.');
   });
 
-  it('yol null ise istek hic yapilmaz', async () => {
+  it('yol null ise istek hiç yapılmaz', async () => {
     const { fetchMock } = stubFetch({ status: 200, body: {} });
 
     const { result } = renderHook(() => useApiQuery(null));
@@ -36,7 +36,7 @@ describe('useApiQuery', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('reload ayni yolu yeniden ceker', async () => {
+  it('reload aynı yolu yeniden çeker', async () => {
     const { fetchMock } = stubFetch({ status: 200, body: [] });
 
     const { result } = renderHook(() => useApiQuery('/approvals/pending'));
@@ -46,14 +46,14 @@ describe('useApiQuery', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   });
 
-  it('onceki hata basarili yenilemede temizlenir', async () => {
+  it('önceki hata başarılı yenilemede temizlenir', async () => {
     stubFetch(
-      { status: 500, body: problemDetails(500, 'unexpected', 'patladi') },
+      { status: 500, body: problemDetails(500, 'unexpected', 'patladı') },
       { status: 200, body: [] },
     );
 
     const { result } = renderHook(() => useApiQuery('/approvals/pending'));
-    await waitFor(() => expect(result.current.error).toBe('patladi'));
+    await waitFor(() => expect(result.current.error).toBe('patladı'));
 
     // `error` yenilemenin ILK aninda sifirlanir; veri gelene kadar beklemek gerekiyor,
     // aksi halde test yariyolda dogru sonucu okuyup gecerdi.
@@ -82,7 +82,7 @@ describe('useCursorQuery', () => {
     hasMore: nextCursor !== null,
   });
 
-  it('ilk sayfayi ceker ve devami varsa hasMore bildirir', async () => {
+  it('ilk sayfayı çeker ve devamı varsa hasMore bildirir', async () => {
     stubFetch({ status: 200, body: page([3, 2], 'imlec-1') });
 
     const { result } = renderHook(() =>
@@ -95,7 +95,7 @@ describe('useCursorQuery', () => {
     expect(result.current.hasMore).toBe(true);
   });
 
-  it('loadMore sunucudan gelen imleci geri gonderir ve satirlari BIRIKTIRIR', async () => {
+  it('loadMore sunucudan gelen imleci geri gönderir ve satırları BİRİKTİRİR', async () => {
     const { calls } = stubFetch(
       { status: 200, body: page([3, 2], 'imlec-1') },
       { status: 200, body: page([1], null) },
@@ -119,7 +119,7 @@ describe('useCursorQuery', () => {
     expect(result.current.hasMore).toBe(false);
   });
 
-  it('devami yokken loadMore istek atmaz', async () => {
+  it('devamı yokken loadMore istek atmaz', async () => {
     const { fetchMock } = stubFetch({ status: 200, body: page([1], null) });
 
     const { result } = renderHook(() =>
@@ -136,10 +136,10 @@ describe('useCursorQuery', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('sonraki sayfa patlarsa eldeki satirlar KAYBOLMAZ', async () => {
+  it('sonraki sayfa patlarsa eldeki satırlar KAYBOLMAZ', async () => {
     stubFetch(
       { status: 200, body: page([3, 2], 'imlec-1') },
-      { status: 400, body: problemDetails(400, 'api.cursor.invalid', 'Sayfalama imleci gecersiz.') },
+      { status: 400, body: problemDetails(400, 'api.cursor.invalid', 'Sayfalama imleci geçersiz.') },
     );
 
     const { result } = renderHook(() =>
@@ -152,56 +152,56 @@ describe('useCursorQuery', () => {
       await result.current.loadMore();
     });
 
-    await waitFor(() => expect(result.current.error).toBe('Sayfalama imleci gecersiz.'));
+    await waitFor(() => expect(result.current.error).toBe('Sayfalama imleci geçersiz.'));
     expect(result.current.items).toEqual([{ id: 3 }, { id: 2 }]);
   });
 });
 
 describe('useCommand', () => {
-  it('basarili komut basari mesaji birakir', async () => {
+  it('başarılı komut başarı mesajı bırakır', async () => {
     stubFetch({ status: 200, body: { ok: true } });
 
     const { result } = renderHook(() => useCommand());
 
     await act(async () => {
-      await result.current.run(() => api.post('/approvals/1/approve', { comment: 'olur' }), 'Islem onaylandi.');
+      await result.current.run(() => api.post('/approvals/1/approve', { comment: 'olur' }), 'İşlem onaylandı.');
     });
 
-    expect(result.current.success).toBe('Islem onaylandi.');
+    expect(result.current.success).toBe('İşlem onaylandı.');
     expect(result.current.error).toBeNull();
     expect(result.current.busy).toBe(false);
   });
 
-  it('is kurali hatasinda mesajla birlikte errorCode gosterilir', async () => {
+  it('iş kuralı hatasında mesajla birlikte errorCode gösterilir', async () => {
     stubFetch({
       status: 403,
-      body: problemDetails(403, 'approval.segregation_of_duties', 'Kendi talebinizi onaylayamazsiniz.'),
+      body: problemDetails(403, 'approval.segregation_of_duties', 'Kendi talebinizi onaylayamazsınız.'),
     });
 
     const { result } = renderHook(() => useCommand());
 
-    let returned: unknown = 'baslangic';
+    let returned: unknown = 'başlangıç';
     await act(async () => {
       returned = await result.current.run(() => api.post('/approvals/1/approve', { comment: 'olur' }), 'Olur.');
     });
 
     // Destek ekibi log'da arayabilsin diye kod mesaja EKLENIR, mesajin yerine gecmez.
-    expect(result.current.error).toBe('Kendi talebinizi onaylayamazsiniz. (approval.segregation_of_duties)');
+    expect(result.current.error).toBe('Kendi talebinizi onaylayamazsınız. (approval.segregation_of_duties)');
     expect(result.current.success).toBeNull();
     expect(returned).toBeNull();
   });
 
-  it('ag hatasi genel mesaja duser', async () => {
+  it('ağ hatası genel mesaja düşer', async () => {
     const { result } = renderHook(() => useCommand());
 
     await act(async () => {
       await result.current.run(() => Promise.reject(new TypeError('failed to fetch')), 'Olur.');
     });
 
-    expect(result.current.error).toBe('Beklenmeyen bir hata olustu.');
+    expect(result.current.error).toBe('Beklenmeyen bir hata oluştu.');
   });
 
-  it('yeni komut onceki hatayi temizler', async () => {
+  it('yeni komut önceki hatayı temizler', async () => {
     stubFetch(
       { status: 422, body: problemDetails(422, 'ledger.insufficient_funds', 'Bakiye yetersiz.') },
       { status: 200, body: {} },
@@ -210,26 +210,26 @@ describe('useCommand', () => {
     const { result } = renderHook(() => useCommand());
 
     await act(async () => {
-      await result.current.run(() => api.post('/ledger/transactions/withdraw', {}), 'Cekildi.');
+      await result.current.run(() => api.post('/ledger/transactions/withdraw', {}), 'Çekildi.');
     });
     expect(result.current.error).toContain('ledger.insufficient_funds');
 
     await act(async () => {
-      await result.current.run(() => api.post('/ledger/transactions/withdraw', {}), 'Cekildi.');
+      await result.current.run(() => api.post('/ledger/transactions/withdraw', {}), 'Çekildi.');
     });
     expect(result.current.error).toBeNull();
-    expect(result.current.success).toBe('Cekildi.');
+    expect(result.current.success).toBe('Çekildi.');
   });
 
-  it('reset her iki mesaji da siler', async () => {
+  it('reset her iki mesajı da siler', async () => {
     stubFetch({ status: 200, body: {} });
 
     const { result } = renderHook(() => useCommand());
 
     await act(async () => {
-      await result.current.run(() => api.post('/approvals/1/approve', {}), 'Onaylandi.');
+      await result.current.run(() => api.post('/approvals/1/approve', {}), 'Onaylandı.');
     });
-    expect(result.current.success).toBe('Onaylandi.');
+    expect(result.current.success).toBe('Onaylandı.');
 
     act(() => result.current.reset());
     expect(result.current.success).toBeNull();

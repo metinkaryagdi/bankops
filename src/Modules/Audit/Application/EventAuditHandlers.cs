@@ -52,7 +52,7 @@ internal sealed class IntegrationEventAuditHandler<TEvent>(
         {
             // Audit yazimi is akisini DURDURMAZ; aksi halde denetim altyapisindaki bir sorun
             // banka operasyonunu kilitlerdi. Kayip kayit ise ayri bir alarm konusudur.
-            logger.LogError(ex, "Audit kaydi yazilamadi: {EventType}", typeof(TEvent).Name);
+            logger.LogError(ex, "Audit kaydı yazılamadı: {EventType}", typeof(TEvent).Name);
         }
     }
 }
@@ -94,7 +94,7 @@ internal sealed class DomainEventAuditHandler<TEvent>(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Audit kaydi yazilamadi: {EventType}", typeof(TEvent).Name);
+            logger.LogError(ex, "Audit kaydı yazılamadı: {EventType}", typeof(TEvent).Name);
         }
     }
 

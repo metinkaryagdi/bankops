@@ -37,7 +37,7 @@ internal sealed class RefreshSessionCommandHandler(
     /// </summary>
     private static readonly Error InvalidToken = Error.Forbidden(
         "identity.refresh_token.invalid",
-        "Oturum bileti gecersiz ya da suresi dolmus. Yeniden giris yapin.");
+        "Oturum bileti geçersiz ya da süresi dolmuş. Yeniden giriş yapın.");
 
     public async Task<Result<LoginResponse>> Handle(
         RefreshSessionCommand request,
@@ -61,7 +61,7 @@ internal sealed class RefreshSessionCommandHandler(
             await dbContext.SaveChangesAsync(cancellationToken);
 
             logger.LogWarning(
-                "Iptal edilmis refresh token yeniden sunuldu. Kullanici={UserId}, dusurulen aktif bilet={Count}",
+                "İptal edilmiş refresh token yeniden sunuldu. Kullanıcı={UserId}, düşürülen aktif bilet={Count}",
                 token.UserId, revoked);
 
             return Result.Failure<LoginResponse>(InvalidToken);

@@ -33,7 +33,7 @@ public sealed class CreateLoanApplicationCommandValidator : AbstractValidator<Cr
     {
         RuleFor(x => x.CustomerName).NotEmpty().MaximumLength(200);
         RuleFor(x => x.CustomerNationalId).NotEmpty().Length(11)
-            .WithMessage("TC kimlik numarasi 11 haneli olmalidir.");
+            .WithMessage("TC kimlik numarası 11 haneli olmalıdır.");
         RuleFor(x => x.RequestedAmount).GreaterThan(0m).LessThanOrEqualTo(5_000_000m);
         RuleFor(x => x.TermMonths).InclusiveBetween(3, 120);
         RuleFor(x => x.AnnualInterestRatePercent).InclusiveBetween(0m, 200m);
@@ -55,7 +55,7 @@ internal sealed class CreateLoanApplicationCommandHandler(
     {
         if (currentUser.BranchId is null)
             return Result.Failure<CreateLoanApplicationResponse>(Error.Forbidden(
-                "loan.branch_required", "Kredi basvurusu icin kullaniciya sube atanmis olmalidir."));
+                "loan.branch_required", "Kredi başvurusu için kullanıcıya şube atanmış olmalıdır."));
 
         var year = clock.UtcNow.Year;
         var countThisYear = await dbContext.Applications
@@ -103,7 +103,7 @@ internal sealed class SubmitLoanApplicationCommandHandler(
             .FirstOrDefaultAsync(a => a.Id == request.ApplicationId, cancellationToken);
 
         if (application is null)
-            return Result.Failure(Error.NotFound("loan.not_found", "Kredi basvurusu bulunamadi."));
+            return Result.Failure(Error.NotFound("loan.not_found", "Kredi başvurusu bulunamadı."));
 
         var result = application.SubmitForReview(clock.UtcNow);
         if (result.IsFailure) return result;
@@ -147,7 +147,7 @@ internal sealed class ScoreLoanApplicationCommandHandler(
             .FirstOrDefaultAsync(a => a.Id == request.ApplicationId, cancellationToken);
 
         if (application is null)
-            return Result.Failure<LoanScoringResponse>(Error.NotFound("loan.not_found", "Kredi basvurusu bulunamadi."));
+            return Result.Failure<LoanScoringResponse>(Error.NotFound("loan.not_found", "Kredi başvurusu bulunamadı."));
 
         var assessment = scoringStrategy.Score(new RiskScoringInput(
             application.RequestedAmount,
@@ -166,7 +166,7 @@ internal sealed class ScoreLoanApplicationCommandHandler(
         {
             var rejection = application.Reject(
                 decidedByUserId: null,
-                $"Risk skoru {assessment.Score} ({assessment.Grade}), otomatik red esigi {RiskAssessment.AutoRejectThreshold}.",
+                $"Risk skoru {assessment.Score} ({assessment.Grade}), otomatik red eşiği {RiskAssessment.AutoRejectThreshold}.",
                 clock.UtcNow);
 
             if (rejection.IsFailure) return Result.Failure<LoanScoringResponse>(rejection.Error);
@@ -229,12 +229,12 @@ internal sealed class RouteLoanForDecisionCommandHandler(
             .FirstOrDefaultAsync(a => a.Id == request.ApplicationId, cancellationToken);
 
         if (application is null)
-            return Result.Failure<LoanRoutingResponse>(Error.NotFound("loan.not_found", "Kredi basvurusu bulunamadi."));
+            return Result.Failure<LoanRoutingResponse>(Error.NotFound("loan.not_found", "Kredi başvurusu bulunamadı."));
 
         if (application.Status != LoanApplicationStatus.RiskScored)
         {
             return Result.Failure<LoanRoutingResponse>(Error.Conflict(
-                "loan.not_scored", $"Karara yonlendirme icin basvuru 'RiskScored' durumunda olmalidir (mevcut: {application.Status})."));
+                "loan.not_scored", $"Karara yönlendirme için başvuru 'RiskScored' durumunda olmalıdır (mevcut: {application.Status})."));
         }
 
         var payload = new LoanApprovalPayload(
@@ -264,7 +264,7 @@ internal sealed class RouteLoanForDecisionCommandHandler(
         {
             // Esik altinda: kredi uzmaninin yetkisi yeterli, ayrica onay aranmaz.
             var approved = application.Approve(
-                currentUser.UserId, "Esik altinda; ek onay gerekmedi.", clock.UtcNow);
+                currentUser.UserId, "Eşik altında; ek onay gerekmedi.", clock.UtcNow);
 
             if (approved.IsFailure) return Result.Failure<LoanRoutingResponse>(approved.Error);
 

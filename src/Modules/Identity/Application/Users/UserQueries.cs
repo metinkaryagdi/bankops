@@ -86,7 +86,7 @@ internal sealed class GetCurrentUserQueryHandler(IdentityDbContext dbContext, IC
             .FirstOrDefaultAsync(u => u.Id == currentUser.UserId, cancellationToken);
 
         if (user is null)
-            return Result.Failure<CurrentUserProfile>(Error.NotFound("identity.user.not_found", "Kullanici bulunamadi."));
+            return Result.Failure<CurrentUserProfile>(Error.NotFound("identity.user.not_found", "Kullanıcı bulunamadı."));
 
         var branch = user.BranchId is null
             ? null

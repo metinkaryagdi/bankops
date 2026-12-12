@@ -25,36 +25,36 @@ function renderPage() {
 async function fill(current: string, next: string, confirm: string) {
   const user = userEvent.setup();
 
-  await user.type(screen.getByPlaceholderText('Gecici sifreniz'), current);
-  await user.type(screen.getByPlaceholderText('Yeni sifre'), next);
-  await user.type(screen.getByPlaceholderText('Yeni sifre tekrar'), confirm);
-  await user.click(screen.getByRole('button', { name: 'Sifreyi kaydet' }));
+  await user.type(screen.getByPlaceholderText('Geçici şifreniz'), current);
+  await user.type(screen.getByPlaceholderText('Yeni şifre'), next);
+  await user.type(screen.getByPlaceholderText('Yeni şifre tekrar'), confirm);
+  await user.click(screen.getByRole('button', { name: 'Şifreyi kaydet' }));
 }
 
 describe('ForcePasswordChangePage — sunucuya gitmemesi gereken istekler', () => {
-  it('yeni sifre ile tekrari uyusmuyorsa istek gonderilmez', async () => {
+  it('yeni şifre ile tekrarı uyuşmuyorsa istek gönderilmez', async () => {
     const { calls } = stubFetchRoutes({ '/auth/change-password': { status: 200, body: {} } });
 
     renderPage();
     await fill('GeciciSifre!1', 'YeniSifre!2026', 'YeniSifre!2027');
 
-    expect(screen.getByText('Yeni sifre ile tekrari ayni degil.')).toBeInTheDocument();
+    expect(screen.getByText('Yeni şifre ile tekrarı aynı değil.')).toBeInTheDocument();
     expect(calls.some((c) => c.url.includes('/auth/change-password'))).toBe(false);
   });
 
-  it('kisa sifre sunucuya hic gitmez', async () => {
+  it('kısa şifre sunucuya hiç gitmez', async () => {
     const { calls } = stubFetchRoutes({ '/auth/change-password': { status: 200, body: {} } });
 
     renderPage();
-    await fill('GeciciSifre!1', 'kisa', 'kisa');
+    await fill('GeciciSifre!1', 'kısa', 'kısa');
 
     expect(screen.getByText(/en az 10 karakter/)).toBeInTheDocument();
     expect(calls.some((c) => c.url.includes('/auth/change-password'))).toBe(false);
   });
 });
 
-describe('ForcePasswordChangePage — sunucu yaniti', () => {
-  it('basarili degisimde giris ekranina donus sunulur ve biletler birakilir', async () => {
+describe('ForcePasswordChangePage — sunucu yanıtı', () => {
+  it('başarılı değişimde giriş ekranına dönüş sunulur ve biletler bırakılır', async () => {
     setToken('gecici-access');
     setRefreshToken('gecici-refresh');
 
@@ -65,9 +65,9 @@ describe('ForcePasswordChangePage — sunucu yaniti', () => {
     renderPage();
     await fill('GeciciSifre!1', 'YeniSifre!2026', 'YeniSifre!2026');
 
-    expect(await screen.findByText('Sifre guncellendi')).toBeInTheDocument();
+    expect(await screen.findByText('Şifre güncellendi')).toBeInTheDocument();
 
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Giris ekranina don' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Giriş ekranına dön' }));
 
     // Zorunlu degisim akisi da AYNI kurala tabidir: sunucu tum biletleri dusurdu,
     // istemci elinde calismayan bir bilet birakmamali.
@@ -75,11 +75,11 @@ describe('ForcePasswordChangePage — sunucu yaniti', () => {
     expect(getRefreshToken()).toBeNull();
   });
 
-  it('gecici sifre yanlissa hata kodu ile gosterilir', async () => {
+  it('geçici şifre yanlışsa hata kodu ile gösterilir', async () => {
     stubFetchRoutes({
       '/auth/change-password': {
         status: 403,
-        body: problemDetails(403, 'identity.password.current_mismatch', 'Mevcut sifre hatali.'),
+        body: problemDetails(403, 'identity.password.current_mismatch', 'Mevcut şifre hatalı.'),
       },
     });
 
@@ -87,8 +87,8 @@ describe('ForcePasswordChangePage — sunucu yaniti', () => {
     await fill('yanlis-gecici-sifre', 'YeniSifre!2026', 'YeniSifre!2026');
 
     expect(
-      await screen.findByText(/Mevcut sifre hatali\. \(identity\.password\.current_mismatch\)/),
+      await screen.findByText(/Mevcut şifre hatalı\. \(identity\.password\.current_mismatch\)/),
     ).toBeInTheDocument();
-    expect(screen.queryByText('Sifre guncellendi')).not.toBeInTheDocument();
+    expect(screen.queryByText('Şifre güncellendi')).not.toBeInTheDocument();
   });
 });

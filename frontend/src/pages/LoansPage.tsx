@@ -19,32 +19,32 @@ export function LoansPage() {
   const [disburseAccount, setDisburseAccount] = useState('');
 
   async function submit(id: string) {
-    await command.run(() => api.post<void>(`/loans/applications/${id}/submit`), 'Basvuru degerlendirmeye alindi.');
+    await command.run(() => api.post<void>(`/loans/applications/${id}/submit`), 'Başvuru değerlendirmeye alındı.');
     applications.reload();
   }
 
   async function score(id: string) {
     const result = await command.run(
       () => api.post<LoanScoringResponse>(`/loans/applications/${id}/score`),
-      'Risk skorlamasi tamamlandi.',
+      'Risk skorlaması tamamlandı.',
     );
     if (result) setScoring(result);
     applications.reload();
   }
 
   async function route(id: string) {
-    await command.run(() => api.post<unknown>(`/loans/applications/${id}/route`), 'Basvuru karara yonlendirildi.');
+    await command.run(() => api.post<unknown>(`/loans/applications/${id}/route`), 'Başvuru karara yönlendirildi.');
     applications.reload();
   }
 
   async function disburse(id: string) {
     if (!disburseAccount) {
-      window.alert('Kullandirim yapilacak hesabi secin.');
+      window.alert('Kullandırım yapılacak hesabı seçin.');
       return;
     }
     await command.run(
       () => api.post<unknown>(`/loans/applications/${id}/disburse`, { targetAccountId: disburseAccount }),
-      'Kredi kullandirildi; defterde cift tarafli kayit olusturuldu.',
+      'Kredi kullandırıldı; defterde çift taraflı kayıt oluşturuldu.',
     );
     applications.reload();
   }
@@ -52,8 +52,8 @@ export function LoansPage() {
   return (
     <>
       <Card
-        title="Kredi basvurulari"
-        subtitle="Akis: Draft → UnderReview → RiskScored → PendingApproval → Approved/Rejected → Disbursed"
+        title="Kredi başvuruları"
+        subtitle="Akış: Draft → UnderReview → RiskScored → PendingApproval → Approved/Rejected → Disbursed"
         actions={<button type="button" className="ghost small" onClick={applications.reload}>Yenile</button>}
       >
         {command.error && <Alert tone="danger">{command.error}</Alert>}
@@ -69,7 +69,7 @@ export function LoansPage() {
             rowKey={(row) => row.applicationId}
             columns={[
               {
-                header: 'Basvuru no',
+                header: 'Başvuru no',
                 render: (row) => (
                   <button
                     type="button"
@@ -83,7 +83,7 @@ export function LoansPage() {
                   </button>
                 ),
               },
-              { header: 'Musteri', render: (row) => row.customerName },
+              { header: 'Müşteri', render: (row) => row.customerName },
               { header: 'Tutar', align: 'right', render: (row) => <Money amount={row.requestedAmount} currency={row.currency} /> },
               { header: 'Vade', align: 'right', render: (row) => `${row.termMonths} ay` },
               { header: 'Taksit', align: 'right', render: (row) => <Money amount={row.monthlyInstallment} currency={row.currency} /> },
@@ -94,12 +94,12 @@ export function LoansPage() {
               },
               { header: 'Durum', render: (row) => <StatusBadge status={row.status} /> },
               {
-                header: 'Sonraki adim',
+                header: 'Sonraki adım',
                 render: (row) => (
                   <div className="row">
                     {row.status === 'Draft' && (
                       <button type="button" className="small" disabled={command.busy} onClick={() => submit(row.applicationId)}>
-                        Degerlendirmeye al
+                        Değerlendirmeye al
                       </button>
                     )}
                     {row.status === 'UnderReview' && (
@@ -109,13 +109,13 @@ export function LoansPage() {
                     )}
                     {row.status === 'RiskScored' && (
                       <button type="button" className="small" disabled={command.busy} onClick={() => route(row.applicationId)}>
-                        Karara yonlendir
+                        Karara yönlendir
                       </button>
                     )}
                     {row.status === 'Approved' && (
                       <div className="row">
                         <select value={disburseAccount} onChange={(e) => setDisburseAccount(e.target.value)} style={{ width: 220 }}>
-                          <option value="">Hesap sec...</option>
+                          <option value="">Hesap seç...</option>
                           {(accounts.data ?? []).map((account) => (
                             <option key={account.accountId} value={account.accountId}>
                               {account.accountNumber} — {account.ownerName}
@@ -123,7 +123,7 @@ export function LoansPage() {
                           ))}
                         </select>
                         <button type="button" className="success small" disabled={command.busy} onClick={() => disburse(row.applicationId)}>
-                          Kullandir
+                          Kullandır
                         </button>
                       </div>
                     )}
@@ -139,7 +139,7 @@ export function LoansPage() {
       </Card>
 
       {scoring && (
-        <Card title="Son risk skorlamasi" subtitle={`Strateji: ${scoring.strategy}`}>
+        <Card title="Son risk skorlaması" subtitle={`Strateji: ${scoring.strategy}`}>
           <div className="grid grid--stats" style={{ marginBottom: 16 }}>
             <div className="stat">
               <span className="stat__label">Skor</span>
@@ -150,18 +150,18 @@ export function LoansPage() {
               <span className="stat__value">{scoring.grade}</span>
             </div>
             <div className="stat">
-              <span className="stat__label">Borc / gelir</span>
+              <span className="stat__label">Borç / gelir</span>
               <span className="stat__value">%{(scoring.debtToIncomeRatio * 100).toFixed(0)}</span>
             </div>
             <div className="stat">
-              <span className="stat__label">Aylik taksit</span>
+              <span className="stat__label">Aylık taksit</span>
               <span className="stat__value">
                 <Money amount={scoring.monthlyInstallment} />
               </span>
             </div>
           </div>
 
-          <p className="field__label">Gerekceler (karar aciklanabilir olmalidir)</p>
+          <p className="field__label">Gerekçeler (karar açıklanabilir olmalıdır)</p>
           <ul className="reasons">
             {scoring.reasons.map((reason, index) => (
               <li key={index}>{reason}</li>
@@ -178,28 +178,28 @@ export function LoansPage() {
 function LoanDetail({ applicationId }: { applicationId: string }) {
   const detail = useApiQuery<LoanApplicationDetail>(`/loans/applications/${applicationId}`);
 
-  if (detail.loading) return <Card title="Basvuru detayi"><Spinner /></Card>;
-  if (detail.error) return <Card title="Basvuru detayi"><Alert tone="danger">{detail.error}</Alert></Card>;
+  if (detail.loading) return <Card title="Başvuru detayı"><Spinner /></Card>;
+  if (detail.error) return <Card title="Başvuru detayı"><Alert tone="danger">{detail.error}</Alert></Card>;
   if (!detail.data) return null;
 
   const d = detail.data;
 
   return (
-    <Card title={`Basvuru ${d.applicationNumber}`} subtitle={`${d.customerName} · ${d.purpose}`}>
+    <Card title={`Başvuru ${d.applicationNumber}`} subtitle={`${d.customerName} · ${d.purpose}`}>
       <div className="grid grid--stats" style={{ marginBottom: 18 }}>
         <Stat label="Talep" value={<Money amount={d.requestedAmount} currency={d.currency} />} />
         <Stat label="Vade" value={`${d.termMonths} ay`} />
-        <Stat label="Yillik faiz" value={`%${d.annualInterestRatePercent}`} />
-        <Stat label="Aylik taksit" value={<Money amount={d.monthlyInstallment} currency={d.currency} />} />
-        <Stat label="Toplam geri odeme" value={<Money amount={d.totalRepayment} currency={d.currency} />} />
-        <Stat label="Aylik gelir" value={<Money amount={d.monthlyIncome} currency={d.currency} />} />
-        <Stat label="Mevcut borc" value={<Money amount={d.existingMonthlyDebt} currency={d.currency} />} />
+        <Stat label="Yıllık faiz" value={`%${d.annualInterestRatePercent}`} />
+        <Stat label="Aylık taksit" value={<Money amount={d.monthlyInstallment} currency={d.currency} />} />
+        <Stat label="Toplam geri ödeme" value={<Money amount={d.totalRepayment} currency={d.currency} />} />
+        <Stat label="Aylık gelir" value={<Money amount={d.monthlyIncome} currency={d.currency} />} />
+        <Stat label="Mevcut borç" value={<Money amount={d.existingMonthlyDebt} currency={d.currency} />} />
         <Stat label="Durum" value={<StatusBadge status={d.status} />} />
       </div>
 
       {d.scoringReasons.length > 0 && (
         <>
-          <p className="field__label">Risk gerekceleri</p>
+          <p className="field__label">Risk gerekçeleri</p>
           <ul className="reasons">
             {d.scoringReasons.map((reason, index) => (
               <li key={index}>{reason}</li>
@@ -209,14 +209,14 @@ function LoanDetail({ applicationId }: { applicationId: string }) {
       )}
 
       {d.decisionReason && (
-        <Alert tone={d.status === 'Rejected' ? 'warning' : 'info'} title="Karar gerekcesi">
+        <Alert tone={d.status === 'Rejected' ? 'warning' : 'info'} title="Karar gerekçesi">
           {d.decisionReason}
         </Alert>
       )}
 
       {d.ledgerTransactionId && (
-        <Alert tone="success" title="Kullandirim yapildi">
-          Defter islem kimligi: <span className="mono">{d.ledgerTransactionId}</span> ·{' '}
+        <Alert tone="success" title="Kullandırım yapıldı">
+          Defter işlem kimliği: <span className="mono">{d.ledgerTransactionId}</span> ·{' '}
           {formatDateTime(d.disbursedAtUtc)}
         </Alert>
       )}

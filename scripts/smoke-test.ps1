@@ -118,8 +118,10 @@ foreach ($account in $accounts) {
     Write-Line ('{0}  {1,-28} {2,14:N2} {3}' -f $account.accountNumber, $account.ownerName, $account.balance, $account.status)
 }
 
-$source = $accounts | Where-Object { $_.ownerName -like 'Ayse*' } | Select-Object -First 1
-$target = $accounts | Where-Object { $_.ownerName -like 'Mehmet*' } | Select-Object -First 1
+# Hesaplar isimle degil seed'in deterministik hesap numarasiyla bulunur: musteri adlari
+# Turkce karakter tasir (Ayse -> Ay\u015fe), bu dosya ise bilincli olarak yalnizca ASCII'dir.
+$source = $accounts | Where-Object { $_.accountNumber -eq 'TR1000000000001' } | Select-Object -First 1
+$target = $accounts | Where-Object { $_.accountNumber -eq 'TR1000000000002' } | Select-Object -First 1
 
 if (-not $source -or -not $target) { throw 'Demo hesaplari bulunamadi. Seed calisti mi?' }
 

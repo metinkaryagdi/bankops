@@ -78,7 +78,7 @@ internal sealed class GetAccountQueryHandler(IQuerySession session)
         var summary = await session.LoadAsync<AccountSummary>(request.AccountId, cancellationToken);
 
         return summary is null
-            ? Result.Failure<AccountListItem>(Error.NotFound("ledger.account.not_found", "Hesap bulunamadi."))
+            ? Result.Failure<AccountListItem>(Error.NotFound("ledger.account.not_found", "Hesap bulunamadı."))
             : Result.Success(ListAccountsQueryHandler.Map(summary));
     }
 }
@@ -150,7 +150,7 @@ internal sealed class GetAccountStatementQueryHandler(IQuerySession session)
     {
         var summary = await session.LoadAsync<AccountSummary>(request.AccountId, cancellationToken);
         if (summary is null)
-            return Result.Failure<AccountStatement>(Error.NotFound("ledger.account.not_found", "Hesap bulunamadi."));
+            return Result.Failure<AccountStatement>(Error.NotFound("ledger.account.not_found", "Hesap bulunamadı."));
 
         var query = session.Query<LedgerTransaction>().Where(t => t.AccountId == request.AccountId);
 

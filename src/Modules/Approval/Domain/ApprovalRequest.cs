@@ -162,7 +162,7 @@ public sealed class ApprovalRequest : AggregateRoot<Guid>
         if (string.IsNullOrWhiteSpace(comment))
         {
             return Result.Failure(Error.Validation(
-                "approval.rejection_reason_required", "Red kararinda gerekce zorunludur."));
+                "approval.rejection_reason_required", "Red kararında gerekçe zorunludur."));
         }
 
         Status = ApprovalStatus.Rejected;
@@ -191,20 +191,20 @@ public sealed class ApprovalRequest : AggregateRoot<Guid>
         if (!IsPending)
         {
             return Result.Failure(Error.Conflict(
-                "approval.already_decided", $"Talep zaten sonuclanmis: {Status}."));
+                "approval.already_decided", $"Talep zaten sonuçlanmış: {Status}."));
         }
 
         if (requestedByUserId != MakerUserId)
         {
             return Result.Failure(Error.Forbidden(
                 "approval.withdraw_not_maker",
-                "Bir talebi yalnizca onu olusturan kullanici geri cekebilir."));
+                "Bir talebi yalnızca onu oluşturan kullanıcı geri çekebilir."));
         }
 
         if (string.IsNullOrWhiteSpace(reason))
         {
             return Result.Failure(Error.Validation(
-                "approval.withdraw_reason_required", "Geri cekme gerekcesi zorunludur."));
+                "approval.withdraw_reason_required", "Geri çekme gerekçesi zorunludur."));
         }
 
         Status = ApprovalStatus.Cancelled;
@@ -220,14 +220,14 @@ public sealed class ApprovalRequest : AggregateRoot<Guid>
         if (!IsPending)
         {
             return Result.Failure(Error.Conflict(
-                "approval.already_decided", $"Talep zaten sonuclanmis: {Status}."));
+                "approval.already_decided", $"Talep zaten sonuçlanmış: {Status}."));
         }
 
         if (checkerUserId == MakerUserId)
         {
             return Result.Failure(Error.Forbidden(
                 "approval.segregation_of_duties",
-                "Gorevler ayriligi: islemi baslatan kullanici ayni islemi onaylayamaz."));
+                "Görevler ayrılığı: işlemi başlatan kullanıcı aynı işlemi onaylayamaz."));
         }
 
         var roleMatches = string.Equals(checkerRole, RequiredRole, StringComparison.Ordinal)
@@ -237,7 +237,7 @@ public sealed class ApprovalRequest : AggregateRoot<Guid>
         {
             return Result.Failure(Error.Forbidden(
                 "approval.insufficient_role",
-                $"Bu talep '{RequiredRole}' rolu tarafindan karara baglanmalidir."));
+                $"Bu talep '{RequiredRole}' rolü tarafından karara bağlanmalıdır."));
         }
 
         // Sube bazli talepler sube disindan onaylanamaz (Admin haric).
@@ -246,7 +246,7 @@ public sealed class ApprovalRequest : AggregateRoot<Guid>
             && checkerBranchId != BranchId)
         {
             return Result.Failure(Error.Forbidden(
-                "approval.branch_mismatch", "Bu talep baska bir subeye ait; karar verme yetkiniz yok."));
+                "approval.branch_mismatch", "Bu talep başka bir şubeye ait; karar verme yetkiniz yok."));
         }
 
         return Result.Success();

@@ -36,12 +36,12 @@ export function ProfilePage() {
     // Sunucuya hic gitmeyecek hatalar burada kesilir: iki alanin uyusmamasi bir
     // yazim hatasidir, sunucunun ogrenmesi gereken bir sey degil.
     if (newPassword !== confirmPassword) {
-      setLocalError('Yeni sifre ile tekrari ayni degil.');
+      setLocalError('Yeni şifre ile tekrarı aynı değil.');
       return;
     }
 
     if (newPassword.length < MIN_PASSWORD_LENGTH) {
-      setLocalError(`Yeni sifre en az ${MIN_PASSWORD_LENGTH} karakter olmalidir.`);
+      setLocalError(`Yeni şifre en az ${MIN_PASSWORD_LENGTH} karakter olmalıdır.`);
       return;
     }
 
@@ -59,20 +59,20 @@ export function ProfilePage() {
 
   if (done !== null) {
     return (
-      <Card title="Sifre degistirildi">
-        <Alert tone="success" title="Islem tamamlandi">
-          Sifreniz guncellendi ve <strong>{done}</strong> acik oturum bileti dusuruldu.
-          Devam etmek icin yeni sifrenizle tekrar giris yapin.
+      <Card title="Şifre değiştirildi">
+        <Alert tone="success" title="İşlem tamamlandı">
+          Şifreniz güncellendi ve <strong>{done}</strong> açık oturum bileti düşürüldü.
+          Devam etmek için yeni şifrenizle tekrar giriş yapın.
         </Alert>
 
         <p className="empty">
-          Sifre degisiminin en yaygin sebebi &quot;birisi erisiyor olabilir&quot; endisesidir;
-          acik oturumlari birakmak islemi anlamsiz kilardi. Bu yuzden <strong>kendi
-          oturumunuz dahil</strong> tum biletler dusurulur.
+          Şifre değişiminin en yaygın sebebi &quot;birisi erişiyor olabilir&quot; endişesidir;
+          açık oturumları bırakmak işlemi anlamsız kılardı. Bu yüzden <strong>kendi
+          oturumunuz dahil</strong> tüm biletler düşürülür.
         </p>
 
         <button type="button" onClick={endSessionAfterPasswordChange}>
-          Giris ekranina don
+          Giriş ekranına dön
         </button>
       </Card>
     );
@@ -80,17 +80,17 @@ export function ProfilePage() {
 
   return (
     <Card
-      title="Sifre degistir"
+      title="Şifre değiştir"
       subtitle={`${user?.fullName ?? ''} · ${user?.userName ?? ''}`}
     >
       {localError && <Alert tone="danger">{localError}</Alert>}
       {command.error && <Alert tone="danger">{command.error}</Alert>}
 
       <form onSubmit={submit} className="form">
-        <Field label="Mevcut sifre" hint="Acik birakilmis bir oturumun hesabi ele gecirmesini engelleyen tek kontrol budur.">
+        <Field label="Mevcut şifre" hint="Açık bırakılmış bir oturumun hesabı ele geçirmesini engelleyen tek kontrol budur.">
           <input
             type="password"
-            placeholder="Mevcut sifreniz"
+            placeholder="Mevcut şifreniz"
             autoComplete="current-password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
@@ -98,10 +98,10 @@ export function ProfilePage() {
           />
         </Field>
 
-        <Field label="Yeni sifre" hint={`En az ${MIN_PASSWORD_LENGTH} karakter.`}>
+        <Field label="Yeni şifre" hint={`En az ${MIN_PASSWORD_LENGTH} karakter.`}>
           <input
             type="password"
-            placeholder="Yeni sifre"
+            placeholder="Yeni şifre"
             autoComplete="new-password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -109,10 +109,10 @@ export function ProfilePage() {
           />
         </Field>
 
-        <Field label="Yeni sifre (tekrar)">
+        <Field label="Yeni şifre (tekrar)">
           <input
             type="password"
-            placeholder="Yeni sifre tekrar"
+            placeholder="Yeni şifre tekrar"
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -121,13 +121,13 @@ export function ProfilePage() {
         </Field>
 
         <button type="submit" disabled={command.busy}>
-          {command.busy ? 'Degistiriliyor...' : 'Sifreyi degistir'}
+          {command.busy ? 'Değiştiriliyor...' : 'Şifreyi değiştir'}
         </button>
       </form>
 
       <p className="empty" style={{ marginTop: 18 }}>
-        Sifre degistirdiginizde <strong>tum acik oturumlariniz</strong> (bu oturum dahil)
-        dusurulur ve yeniden giris yapmaniz gerekir.
+        Şifre değiştirdiğinizde <strong>tüm açık oturumlarınız</strong> (bu oturum dahil)
+        düşürülür ve yeniden giriş yapmanız gerekir.
       </p>
     </Card>
   );

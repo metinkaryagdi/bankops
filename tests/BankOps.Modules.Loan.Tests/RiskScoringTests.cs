@@ -45,9 +45,9 @@ public sealed class RiskScoringTests
             200_000m, 48, 40m, 60_000m, 4_000m));
 
         assessment.Reasons.Should().NotBeEmpty(
-            "kredi karari aciklanabilir olmalidir: hangi faktor kac puan dusurdu?");
+            "kredi kararı açıklanabilir olmalıdır: hangi faktör kaç puan düşürdü?");
 
-        assessment.Reasons.Should().Contain(reason => reason.Contains("Borc/gelir"));
+        assessment.Reasons.Should().Contain(reason => reason.Contains("Borç/gelir"));
     }
 
     [Fact]
@@ -100,6 +100,6 @@ public sealed class RiskScoringTests
         var assessment = _strategy.Score(new RiskScoringInput(50_000m, 12, 40m, 50_000m, 0m));
 
         assessment.Strategy.Should().Be("rule-based-v1",
-            "hangi model/kural setinin karar verdigi denetim icin saklanmalidir.");
+            "hangi model/kural setinin karar verdiği denetim için saklanmalıdır.");
     }
 }

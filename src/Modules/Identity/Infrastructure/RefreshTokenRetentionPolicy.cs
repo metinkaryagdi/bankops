@@ -34,7 +34,7 @@ internal sealed class RefreshTokenRetentionPolicy(
         CancellationToken cancellationToken = default)
     {
         if (RetentionDays <= 0)
-            return RetentionOutcome.Skipped(Name, "Saklama suresi 0 veya negatif: temizlik kapali.");
+            return RetentionOutcome.Skipped(Name, "Saklama süresi 0 veya negatif: temizlik kapalı.");
 
         var cutoff = nowUtc.AddDays(-RetentionDays);
 
@@ -51,7 +51,7 @@ internal sealed class RefreshTokenRetentionPolicy(
         return new RetentionOutcome(
             Name,
             removed,
-            $"{removed} kullanilamaz oturum bileti silindi ({RetentionDays} gunden eski). " +
+            $"{removed} kullanılamaz oturum bileti silindi ({RetentionDays} günden eski). " +
             $"Aktif {active} bilet ve tespit penceresindeki iptaller KORUNDU.");
     }
 }

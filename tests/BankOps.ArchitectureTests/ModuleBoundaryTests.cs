@@ -66,9 +66,9 @@ public sealed class ModuleBoundaryTests
             .GetResult();
 
         result.IsSuccessful.Should().BeTrue(
-            $"'{source}' modulu '{target}' modulunun ic yapisina erisemez. " +
-            $"Moduller arasi tek yasal yol BankOps.Shared.Contracts'tir. " +
-            $"Ihlal eden tipler: {Describe(result)}");
+            $"'{source}' modülü '{target}' modülünün iç yapısına erişemez. " +
+            $"Modüller arası tek yasal yol BankOps.Shared.Contracts'tir. " +
+            $"İhlal eden tipler: {Describe(result)}");
     }
 
     [Theory]
@@ -89,8 +89,8 @@ public sealed class ModuleBoundaryTests
             .GetResult();
 
         result.IsSuccessful.Should().BeTrue(
-            $"'{moduleName}.Domain' saf is kurallari icermelidir; veritabani veya web altyapisi bilmemelidir. " +
-            $"Ihlal eden tipler: {Describe(result)}");
+            $"'{moduleName}.Domain' saf iş kuralları içermelidir; veritabanı veya web altyapısı bilmemelidir. " +
+            $"İhlal eden tipler: {Describe(result)}");
     }
 
     [Theory]
@@ -109,8 +109,8 @@ public sealed class ModuleBoundaryTests
             .GetResult();
 
         result.IsSuccessful.Should().BeTrue(
-            $"Bagimlilik yonu her zaman ICE dogrudur: Api -> Application -> Domain. " +
-            $"Ihlal eden tipler: {Describe(result)}");
+            $"Bağımlılık yönü her zaman İÇE doğrudur: Api -> Application -> Domain. " +
+            $"İhlal eden tipler: {Describe(result)}");
     }
 
     [Theory]
@@ -124,9 +124,9 @@ public sealed class ModuleBoundaryTests
             .ToList();
 
         modules.Should().ContainSingle(
-            $"'{moduleName}' modulu host'a tek bir kayit noktasi sunmalidir.");
+            $"'{moduleName}' modülü host'a tek bir kayıt noktası sunmalıdır.");
 
-        modules[0].IsPublic.Should().BeTrue("host modulu ornekleyebilmelidir.");
+        modules[0].IsPublic.Should().BeTrue("host modülü örnekleyebilmelidir.");
     }
 
     private static string Describe(TestResult result) =>

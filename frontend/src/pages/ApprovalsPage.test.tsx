@@ -48,9 +48,9 @@ function renderPage(pending: ApprovalListItem[]) {
   });
 }
 
-describe('ApprovalsPage — karar butonlarinin gorunurlugu', () => {
-  it('karar veremeyen kullaniciya Onayla/Reddet gosterilmez', async () => {
-    renderPage([request({ canCurrentUserDecide: false, blockedReason: 'Kendi talebinizi onaylayamazsiniz.' })]);
+describe('ApprovalsPage — karar butonlarının görünürlüğü', () => {
+  it('karar veremeyen kullanıcıya Onayla/Reddet gösterilmez', async () => {
+    renderPage([request({ canCurrentUserDecide: false, blockedReason: 'Kendi talebinizi onaylayamazsınız.' })]);
 
     render(<ApprovalsPage />);
 
@@ -61,34 +61,34 @@ describe('ApprovalsPage — karar butonlarinin gorunurlugu', () => {
     expect(screen.getByText('Karar veremezsiniz')).toBeInTheDocument();
   });
 
-  it('karar verebilen kullaniciya Onayla ve Reddet gosterilir', async () => {
+  it('karar verebilen kullanıcıya Onayla ve Reddet gösterilir', async () => {
     renderPage([request({ canCurrentUserDecide: true })]);
 
     render(<ApprovalsPage />);
 
     expect(await screen.findByRole('button', { name: 'Onayla' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reddet' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Talebi geri cek' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Talebi geri çek' })).not.toBeInTheDocument();
   });
 
-  it('talebi acan kisiye yalnizca "Talebi geri cek" gosterilir', async () => {
+  it('talebi acan kişiye yalnızca "Talebi geri çek" gösterilir', async () => {
     renderPage([
       request({
         canCurrentUserDecide: false,
         canCurrentUserWithdraw: true,
-        blockedReason: 'Kendi talebinizi onaylayamazsiniz.',
+        blockedReason: 'Kendi talebinizi onaylayamazsınız.',
       }),
     ]);
 
     render(<ApprovalsPage />);
 
-    expect(await screen.findByRole('button', { name: 'Talebi geri cek' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Talebi geri çek' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Onayla' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reddet' })).not.toBeInTheDocument();
     expect(screen.queryByText('Karar veremezsiniz')).not.toBeInTheDocument();
   });
 
-  it('karar yetkisi geri cekme yetkisini bastirir', async () => {
+  it('karar yetkisi geri çekme yetkisini bastırır', async () => {
     // Ikisi birden dogru olamaz (maker checker olamaz) ama sozlesme degisirse
     // ekranin cift buton gostermedigini burada gormek isteriz.
     renderPage([request({ canCurrentUserDecide: true, canCurrentUserWithdraw: true })]);
@@ -96,26 +96,26 @@ describe('ApprovalsPage — karar butonlarinin gorunurlugu', () => {
     render(<ApprovalsPage />);
 
     expect(await screen.findByRole('button', { name: 'Onayla' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Talebi geri cek' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Talebi geri çek' })).not.toBeInTheDocument();
   });
 
-  it('kuyruk bossa bilgilendirme satiri gosterilir', async () => {
+  it('kuyruk boşsa bilgilendirme satırı gösterilir', async () => {
     renderPage([]);
 
     render(<ApprovalsPage />);
 
-    expect(await screen.findByText('Onay bekleyen islem yok.')).toBeInTheDocument();
+    expect(await screen.findByText('Onay bekleyen işlem yok.')).toBeInTheDocument();
   });
 });
 
-describe('ApprovalsPage — karar akisi', () => {
-  it('onay dogru uca gerekce ile gonderilir', async () => {
+describe('ApprovalsPage — karar akışı', () => {
+  it('onay doğru uca gerekçe ile gönderilir', async () => {
     const { calls } = renderPage([request({ canCurrentUserDecide: true })]);
 
     render(<ApprovalsPage />);
     const user = userEvent.setup();
 
-    await user.type(await screen.findByPlaceholderText('Gerekce / not'), 'Musteri teyit etti');
+    await user.type(await screen.findByPlaceholderText('Gerekçe / not'), 'Müşteri teyit etti');
     await user.click(screen.getByRole('button', { name: 'Onayla' }));
 
     await waitFor(() =>
@@ -124,13 +124,13 @@ describe('ApprovalsPage — karar akisi', () => {
           (c) =>
             c.url ===
               '/api/v1/approvals/a1b2c3d4-0000-0000-0000-000000000001/approve' &&
-            c.init.body === JSON.stringify({ comment: 'Musteri teyit etti' }),
+            c.init.body === JSON.stringify({ comment: 'Müşteri teyit etti' }),
         ),
       ).toBe(true),
     );
   });
 
-  it('gerekcesiz red istegi sunucuya hic gitmez', async () => {
+  it('gerekçesiz red isteği sunucuya hiç gitmez', async () => {
     const alert = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
     const { calls } = renderPage([request({ canCurrentUserDecide: true })]);
 
@@ -139,31 +139,31 @@ describe('ApprovalsPage — karar akisi', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Reddet' }));
 
-    expect(alert).toHaveBeenCalledWith('Red kararinda gerekce zorunludur.');
+    expect(alert).toHaveBeenCalledWith('Red kararında gerekçe zorunludur.');
     expect(calls.some((c) => c.url.includes('/reject'))).toBe(false);
   });
 
-  it('gerekcesiz geri cekme istegi sunucuya hic gitmez', async () => {
+  it('gerekçesiz geri çekme isteği sunucuya hiç gitmez', async () => {
     const alert = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
     const { calls } = renderPage([request({ canCurrentUserWithdraw: true })]);
 
     render(<ApprovalsPage />);
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Talebi geri cek' }));
+    await user.click(await screen.findByRole('button', { name: 'Talebi geri çek' }));
 
-    expect(alert).toHaveBeenCalledWith('Geri cekme gerekcesi zorunludur.');
+    expect(alert).toHaveBeenCalledWith('Geri çekme gerekçesi zorunludur.');
     expect(calls.some((c) => c.url.includes('/withdraw'))).toBe(false);
   });
 
-  it('sunucu 403 dondugunde hata kodu kullaniciya gosterilir', async () => {
+  it('sunucu 403 döndüğünde hata kodu kullanıcıya gösterilir', async () => {
     stubFetchRoutes({
       '/approvals/pending': { status: 200, body: [request({ canCurrentUserDecide: true })] },
       '/approvals/history': { status: 200, body: [] },
       '/approvals/rules': { status: 200, body: [] },
       '/approve': {
         status: 403,
-        body: problemDetails(403, 'approval.segregation_of_duties', 'Kendi talebinizi onaylayamazsiniz.'),
+        body: problemDetails(403, 'approval.segregation_of_duties', 'Kendi talebinizi onaylayamazsınız.'),
       },
     });
 
@@ -173,7 +173,7 @@ describe('ApprovalsPage — karar akisi', () => {
     await user.click(await screen.findByRole('button', { name: 'Onayla' }));
 
     expect(
-      await screen.findByText(/Kendi talebinizi onaylayamazsiniz\. \(approval\.segregation_of_duties\)/),
+      await screen.findByText(/Kendi talebinizi onaylayamazsınız\. \(approval\.segregation_of_duties\)/),
     ).toBeInTheDocument();
   });
 });

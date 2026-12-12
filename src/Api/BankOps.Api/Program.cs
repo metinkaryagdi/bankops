@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using System.Text.Json.Serialization;
 using Asp.Versioning;
@@ -26,6 +27,15 @@ using Serilog;
 // her biri IModule uzerinden kendi servislerini kaydeder. Bir modulu kaldirmak veya
 // ayri bir servise tasimak, buradaki tek satirin silinmesiyle baslar.
 // -------------------------------------------------------------------------------------
+
+// KARAR NOTU — kultur: kullaniciya donen tum metinler (hata mesajlari, denetim ozetleri,
+// gun sonu aciklamalari) Turkce; icerdikleri tutarlar da Turkce bicimde olmali
+// ("4.321,00 TRY", "4,321.00 TRY" degil). Kultur atanmazsa bicim sunucunun isletim sistemi
+// ayarina kalir ve ortamdan ortama degisirdi. Kalici veriye giden her yol (JSON, Npgsql,
+// Marten, imlec kodlama) zaten InvariantCulture kullanir; bu ayar yalnizca gosterimi etkiler.
+var turkishCulture = CultureInfo.GetCultureInfo("tr-TR");
+CultureInfo.DefaultThreadCurrentCulture = turkishCulture;
+CultureInfo.DefaultThreadCurrentUICulture = turkishCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -188,19 +198,19 @@ try
     // Outbox tablosu modullerden ONCE hazir olmali: modul seed'leri de olay yayinlar.
     await app.Services.InitializeBankOpsOutboxAsync(CancellationToken.None);
 
-    Log.Information("Moduller baslatiliyor: {Modules}",
+    Log.Information("Modüller başlatılıyor: {Modules}",
         string.Join(", ", moduleRegistry.Modules.Select(m => m.Name)));
 
     await moduleRegistry.InitializeAllAsync(app.Services, CancellationToken.None);
 
-    Log.Information("Tum moduller hazir.");
+    Log.Information("Tüm modüller hazır.");
 }
 catch (Exception ex)
 {
     Log.Fatal(ex,
-        "Modul baslatma basarisiz. PostgreSQL calisiyor mu? " +
+        "Modül başlatma başarısız. PostgreSQL çalışıyor mu? " +
         "'docker compose up -d postgres' komutunu deneyin veya " +
-        "ConnectionStrings:BankOps ayarini kontrol edin.");
+        "ConnectionStrings:BankOps ayarını kontrol edin.");
     throw;
 }
 

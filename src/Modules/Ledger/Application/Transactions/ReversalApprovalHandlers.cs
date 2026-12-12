@@ -37,7 +37,7 @@ internal sealed class ReversalApprovalGrantedHandler(
         var payload = BankOpsJson.Deserialize<PendingReversalPayload>(notification.PayloadJson);
         if (payload is null)
         {
-            logger.LogError("Ters kayit payload'i cozulemedi: {ApprovalRequestId}", notification.ApprovalRequestId);
+            logger.LogError("Ters kayıt payload'i çözülemedi: {ApprovalRequestId}", notification.ApprovalRequestId);
             return;
         }
 
@@ -46,14 +46,14 @@ internal sealed class ReversalApprovalGrantedHandler(
         if (await workspace.FindProcessedAsync(settlementRequestId, cancellationToken) is not null)
         {
             logger.LogInformation(
-                "Ters kayit {ReversalTransactionId} zaten islenmis, atlaniyor.", payload.ReversalTransactionId);
+                "Ters kayıt {ReversalTransactionId} zaten işlenmiş, atlanıyor.", payload.ReversalTransactionId);
             return;
         }
 
         var original = await session.LoadAsync<JournalEntryRecord>(payload.OriginalTransactionId, cancellationToken);
         if (original is null)
         {
-            logger.LogError("Ters kaydi alinacak yevmiye bulunamadi: {TransactionId}", payload.OriginalTransactionId);
+            logger.LogError("Ters kaydı alınacak yevmiye bulunamadı: {TransactionId}", payload.OriginalTransactionId);
             return;
         }
 
@@ -64,12 +64,12 @@ internal sealed class ReversalApprovalGrantedHandler(
             original.Postings
                 .Select(p => new Posting(p.AccountId, p.AccountNumber, p.Direction, p.Amount, original.Currency))
                 .ToList(),
-            $"Ters kayit ({payload.OriginalTransactionId}): {payload.Reason}",
+            $"Ters kayıt ({payload.OriginalTransactionId}): {payload.Reason}",
             now);
 
         if (journal.IsFailure)
         {
-            logger.LogError("Ters kayit yevmiyesi olusturulamadi: {Error}", journal.Error);
+            logger.LogError("Ters kayıt yevmiyesi oluşturulamadı: {Error}", journal.Error);
             return;
         }
 
@@ -80,7 +80,7 @@ internal sealed class ReversalApprovalGrantedHandler(
             var accountResult = await workspace.LoadAsync(posting.AccountId, cancellationToken);
             if (accountResult.IsFailure)
             {
-                logger.LogError("Ters kayit bacagi yuklenemedi: {AccountId}", posting.AccountId);
+                logger.LogError("Ters kayıt bacağı yüklenemedi: {AccountId}", posting.AccountId);
                 return;
             }
 
@@ -91,13 +91,13 @@ internal sealed class ReversalApprovalGrantedHandler(
                 var glLeg = account.PostGeneralLedgerLeg(
                     payload.ReversalTransactionId, settlementRequestId,
                     posting.Direction, posting.Amount, posting.Currency,
-                    $"Ters kayit karsi bacagi ({payload.OriginalTransactionId})",
+                    $"Ters kayıt karşı bacağı ({payload.OriginalTransactionId})",
                     new AccountRef(payload.CustomerAccountId, payload.CustomerAccountNumber),
                     payload.InitiatedByUserId, now);
 
                 if (glLeg.IsFailure)
                 {
-                    logger.LogError("Ters kayit GL bacagi uretilemedi: {Error}", glLeg.Error);
+                    logger.LogError("Ters kayıt GL bacağı üretilemedi: {Error}", glLeg.Error);
                     return;
                 }
 
@@ -115,7 +115,7 @@ internal sealed class ReversalApprovalGrantedHandler(
             {
                 // Onaydan sonra kosullar degismis olabilir (bakiye harcandi, hesap kapandi).
                 logger.LogError(
-                    "Onaylanan ters kayit uygulanamadi: {ErrorCode} - {ErrorMessage}",
+                    "Onaylanan ters kayıt uygulanamadı: {ErrorCode} - {ErrorMessage}",
                     reversed.Error.Code, reversed.Error.Message);
                 return;
             }
@@ -127,7 +127,7 @@ internal sealed class ReversalApprovalGrantedHandler(
                 account.Id, account.AccountNumber, payload.ReversalTransactionId,
                 posting.Direction == PostingDirection.Debit ? MovementDirection.Debit : MovementDirection.Credit,
                 MovementType.Reversal, posting.Amount, account.Currency, account.Balance,
-                null, $"Ters kayit: {payload.OriginalTransactionId}",
+                null, $"Ters kayıt: {payload.OriginalTransactionId}",
                 account.BranchId, notification.CheckerUserId, now));
         }
 
@@ -137,13 +137,13 @@ internal sealed class ReversalApprovalGrantedHandler(
         workspace.RegisterProcessed(
             settlementRequestId, nameof(ApprovalGrantedIntegrationEvent), payload.ReversalTransactionId,
             payload.CustomerAccountId,
-            $"Ters kayit onaylandi ve islendi (checker: {notification.CheckerUserId})");
+            $"Ters kayıt onaylandı ve işlendi (checker: {notification.CheckerUserId})");
 
         await eventBus.PublishAsync(movements, cancellationToken);
         await workspace.CommitAsync(cancellationToken);
 
         logger.LogInformation(
-            "Ters kayit islendi. Orijinal={OriginalTransactionId}, Ters={ReversalTransactionId}, Tutar={Amount}",
+            "Ters kayıt işlendi. Orijinal={OriginalTransactionId}, Ters={ReversalTransactionId}, Tutar={Amount}",
             payload.OriginalTransactionId, payload.ReversalTransactionId, payload.Amount);
     }
 }
@@ -160,7 +160,7 @@ internal sealed class ReversalApprovalDeclinedHandler(ILogger<ReversalApprovalDe
         LogDeclineAsync(notification.RequestType, notification.PayloadJson, "reddedildi");
 
     public Task Handle(ApprovalCancelledIntegrationEvent notification, CancellationToken cancellationToken) =>
-        LogDeclineAsync(notification.RequestType, notification.PayloadJson, "geri cekildi");
+        LogDeclineAsync(notification.RequestType, notification.PayloadJson, "geri çekildi");
 
     private Task LogDeclineAsync(string requestType, string payloadJson, string outcome)
     {
@@ -170,7 +170,7 @@ internal sealed class ReversalApprovalDeclinedHandler(ILogger<ReversalApprovalDe
         if (payload is null) return Task.CompletedTask;
 
         logger.LogInformation(
-            "Ters kayit talebi {Outcome}. Orijinal islem {OriginalTransactionId} degismeden kaldi.",
+            "Ters kayıt talebi {Outcome}. Orijinal işlem {OriginalTransactionId} değişmeden kaldı.",
             outcome, payload.OriginalTransactionId);
 
         return Task.CompletedTask;

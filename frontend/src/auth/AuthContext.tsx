@@ -90,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(profile);
     } catch (err) {
       const message =
-        err instanceof ApiError ? err.message : 'Giris yapilamadi. Sunucuya ulasilamiyor olabilir.';
+        err instanceof ApiError ? err.message : 'Giriş yapılamadı. Sunucuya ulaşılamıyor olabilir.';
       setError(message);
       clearSession();
       setTokenState(null);
@@ -147,6 +147,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth(): AuthState {
   const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth yalnizca AuthProvider icinde kullanilabilir.');
+  if (!context) throw new Error('useAuth yalnızca AuthProvider içinde kullanılabilir.');
   return context;
 }

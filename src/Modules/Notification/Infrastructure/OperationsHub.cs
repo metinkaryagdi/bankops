@@ -46,7 +46,7 @@ public sealed class OperationsHub(ILogger<OperationsHub> logger) : Hub
         if (Guid.TryParse(userId, out var parsedUserId))
             await Groups.AddToGroupAsync(Context.ConnectionId, UserGroup(parsedUserId));
 
-        logger.LogDebug("SignalR baglantisi kuruldu. Rol={Role}, Sube={BranchId}", role, branchIdRaw);
+        logger.LogDebug("SignalR bağlantısı kuruldu. Rol={Role}, Şube={BranchId}", role, branchIdRaw);
         await base.OnConnectedAsync();
     }
 }

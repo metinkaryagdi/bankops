@@ -29,7 +29,7 @@ public sealed partial class AccountNumberTests(BankOpsApiFactory factory)
         var openings = Enumerable.Range(0, concurrency)
             .Select(index => teller.PostAsync("/ledger/accounts", new
             {
-                ownerName = $"Yaris Testi {index}",
+                ownerName = $"Yarış Testi {index}",
                 kind = "CustomerCurrent",
                 currency = "TRY",
                 annualInterestRatePercent = 0m
@@ -44,13 +44,13 @@ public sealed partial class AccountNumberTests(BankOpsApiFactory factory)
         accountNumbers.Should().HaveCount(concurrency);
 
         accountNumbers.Distinct().Should().HaveCount(concurrency,
-            "sequence ayni numarayi iki kez veremez.");
+            "sequence aynı numarayı iki kez veremez.");
 
         accountNumbers.Should().OnlyContain(number => AccountNumberFormat().IsMatch(number),
-            "rastgele fallback kaldirildi; format her kosulda deterministiktir.");
+            "rastgele fallback kaldırıldı; format her koşulda deterministiktir.");
 
         // Sube kisa kodu tum hesaplarda ayni olmalidir (hepsi ayni subede acildi).
         accountNumbers.Select(number => number[..6]).Distinct()
-            .Should().ContainSingle("ayni subenin hesaplari ayni sube kisa kodunu tasir.");
+            .Should().ContainSingle("aynı şubenin hesapları aynı şube kısa kodunu taşır.");
     }
 }

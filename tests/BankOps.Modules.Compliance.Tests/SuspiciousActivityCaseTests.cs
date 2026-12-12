@@ -19,7 +19,7 @@ public sealed class SuspiciousActivityCaseTests
     private static SuspiciousActivityCase Open() => SuspiciousActivityCase.Open(
         "SAR-20260315-0001", Account, "TR000000000001", Guid.NewGuid(),
         "AML.ROUND_AMOUNT", "Yuvarlak tutar deseni", RiskSeverity.Low,
-        "100.000,00 TRY tutari 10.000 katlarina uyuyor.", 100_000m, "TRY", Branch, Now);
+        "100.000,00 TRY tutarı 10.000 katlarına uyuyor.", 100_000m, "TRY", Branch, Now);
 
     [Fact]
     public void Yeni_kayit_acik_baslar_ve_olay_uretir()
@@ -53,7 +53,7 @@ public sealed class SuspiciousActivityCaseTests
         var @case = Open();
         var approvalRequestId = Guid.NewGuid();
 
-        var result = @case.RequestRelease(approvalRequestId, "Musteri belgeleri ibraz etti.", Now);
+        var result = @case.RequestRelease(approvalRequestId, "Müşteri belgeleri ibraz etti.", Now);
 
         result.IsSuccess.Should().BeTrue();
         @case.Status.Should().Be(ComplianceCaseStatus.PendingRelease);
@@ -96,7 +96,7 @@ public sealed class SuspiciousActivityCaseTests
         @case.ReturnToReview("Belgeler yetersiz.", Now).IsSuccess.Should().BeTrue();
 
         @case.Status.Should().Be(ComplianceCaseStatus.UnderReview);
-        @case.ReleaseApprovalRequestId.Should().BeNull("dusen onay talebi kayitta asili kalmamalidir");
+        @case.ReleaseApprovalRequestId.Should().BeNull("düşen onay talebi kayıtta asılı kalmamalıdır");
         @case.ReviewNotes.Should().Contain("Belgeler yetersiz.");
     }
 
@@ -117,7 +117,7 @@ public sealed class SuspiciousActivityCaseTests
     {
         var @case = Open();
 
-        var result = @case.Escalate(Officer, "Musteri aciklama yapmadi.", Now);
+        var result = @case.Escalate(Officer, "Müşteri açıklama yapmadı.", Now);
 
         result.IsSuccess.Should().BeTrue();
         @case.Status.Should().Be(ComplianceCaseStatus.Escalated);
@@ -133,12 +133,12 @@ public sealed class SuspiciousActivityCaseTests
     {
         var @case = Open();
 
-        if (escalate) @case.Escalate(Officer, "gerekce", Now);
+        if (escalate) @case.Escalate(Officer, "gerekçe", Now);
         else @case.Clear(Officer, "temiz", Now);
 
-        @case.Clear(SeniorOfficer, "fikrimi degistirdim", Now).Error.Code
+        @case.Clear(SeniorOfficer, "fikrimi değiştirdim", Now).Error.Code
             .Should().Be("compliance.case.already_closed");
-        @case.Escalate(SeniorOfficer, "fikrimi degistirdim", Now).Error.Code
+        @case.Escalate(SeniorOfficer, "fikrimi değiştirdim", Now).Error.Code
             .Should().Be("compliance.case.already_closed");
     }
 
@@ -149,7 +149,7 @@ public sealed class SuspiciousActivityCaseTests
         @case.RequestRelease(Guid.NewGuid(), "belgeler tamam", Now);
         @case.ClearDomainEvents();
 
-        var result = @case.Clear(SeniorOfficer, "Onaylandi, serbest birakildi.", Now.AddHours(1));
+        var result = @case.Clear(SeniorOfficer, "Onaylandı, serbest bırakıldı.", Now.AddHours(1));
 
         result.IsSuccess.Should().BeTrue();
         @case.Status.Should().Be(ComplianceCaseStatus.Cleared);

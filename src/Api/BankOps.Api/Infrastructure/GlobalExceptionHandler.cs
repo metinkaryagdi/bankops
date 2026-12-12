@@ -25,9 +25,9 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
         var (status, code, detail) = Map(exception);
 
         if (status >= StatusCodes.Status500InternalServerError)
-            logger.LogError(exception, "Islenmeyen hata: {Code}", code);
+            logger.LogError(exception, "İşlenmeyen hata: {Code}", code);
         else
-            logger.LogWarning(exception, "Istek reddedildi: {Code}", code);
+            logger.LogWarning(exception, "İstek reddedildi: {Code}", code);
 
         var problem = new ProblemDetails
         {
@@ -52,28 +52,28 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
         DomainRuleViolationException ex => (
             StatusCodes.Status500InternalServerError,
             ex.Code,
-            "Bir domain invariant'i ihlal edildi. Bu bir yazilim hatasidir ve kayda alinmistir."),
+            "Bir domain invariant'i ihlal edildi. Bu bir yazılım hatasıdır ve kayda alınmıştır."),
 
         // Marten optimistic concurrency: beklenen stream versiyonu tutmadi.
         EventStreamUnexpectedMaxEventIdException => (
             StatusCodes.Status409Conflict,
             "ledger.concurrent_modification",
-            "Hesap ayni anda baska bir islem tarafindan degistirildi. Lutfen tekrar deneyin."),
+            "Hesap aynı anda başka bir işlem tarafından değiştirildi. Lütfen tekrar deneyin."),
 
         DbUpdateConcurrencyException => (
             StatusCodes.Status409Conflict,
             "persistence.concurrent_modification",
-            "Kayit siz islem yaparken baska bir kullanici tarafindan degistirildi. Sayfayi yenileyin."),
+            "Kayıt siz işlem yaparken başka bir kullanıcı tarafından değiştirildi. Sayfayı yenileyin."),
 
         DbUpdateException { InnerException: PostgresException { SqlState: "23505" } } => (
             StatusCodes.Status409Conflict,
             "persistence.duplicate",
-            "Bu kayit zaten mevcut (benzersizlik kisiti). Ayni istek iki kez gonderilmis olabilir."),
+            "Bu kayıt zaten mevcut (benzersizlik kısıtı). Aynı istek iki kez gönderilmiş olabilir."),
 
         PostgresException { SqlState: "23505" } => (
             StatusCodes.Status409Conflict,
             "persistence.duplicate",
-            "Bu kayit zaten mevcut (benzersizlik kisiti)."),
+            "Bu kayıt zaten mevcut (benzersizlik kısıtı)."),
 
         // Audit trigger'i UPDATE/DELETE denemesini reddettiginde buraya duser.
         PostgresException { SqlState: "P0001" } ex => (
@@ -84,7 +84,7 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
         OperationCanceledException => (
             StatusCodesExtensions.Status499ClientClosedRequest,
             "request.cancelled",
-            "Istek istemci tarafindan iptal edildi."),
+            "İstek istemci tarafından iptal edildi."),
 
         InvalidOperationException ex when ex.Message.Contains("append-only", StringComparison.OrdinalIgnoreCase) => (
             StatusCodes.Status403Forbidden,
@@ -94,7 +94,7 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
         _ => (
             StatusCodes.Status500InternalServerError,
             "internal_error",
-            "Beklenmeyen bir hata olustu. Korelasyon kimligiyle destek ekibine basvurun.")
+            "Beklenmeyen bir hata oluştu. Korelasyon kimliğiyle destek ekibine başvurun.")
     };
 }
 

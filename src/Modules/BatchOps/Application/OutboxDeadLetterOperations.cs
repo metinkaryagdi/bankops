@@ -127,7 +127,7 @@ internal sealed class RequeueOutboxMessageCommandHandler(
 {
     private static readonly Error NotDeadLettered = Error.Conflict(
         "batch.outbox.not_dead_lettered",
-        "Yalnizca teslim edilemeyen (dead letter) mesajlar yeniden teslime acilabilir.");
+        "Yalnızca teslim edilemeyen (dead letter) mesajlar yeniden teslime açılabilir.");
 
     public async Task<Result<RequeueOutboxMessageResult>> Handle(
         RequeueOutboxMessageCommand request,
@@ -141,7 +141,7 @@ internal sealed class RequeueOutboxMessageCommandHandler(
         {
             return Result.Failure<RequeueOutboxMessageResult>(Error.NotFound(
                 "batch.outbox.message_not_found",
-                $"Outbox mesaji bulunamadi: {request.MessageId}."));
+                $"Outbox mesajı bulunamadı: {request.MessageId}."));
         }
 
         if (message.Status != OutboxMessageStatus.Abandoned)
@@ -175,7 +175,7 @@ internal sealed class RequeueOutboxMessageCommandHandler(
         signal.Signal();
 
         logger.LogWarning(
-            "Outbox dead letter yeniden teslime acildi. Mesaj={MessageId}, Tip={EventType}, " +
+            "Outbox dead letter yeniden teslime açıldı. Mesaj={MessageId}, Tip={EventType}, " +
             "Kaynak={SourceModule}, Deneme={AttemptCount}, Operator={UserName}",
             message.Id, message.EventType, message.SourceModule, message.AttemptCount, currentUser.UserName);
 
@@ -228,15 +228,15 @@ internal sealed class RequeueOutboxMessageCommandHandler(
                 }),
                 CorrelationId = currentUser.CorrelationId,
                 IpAddress = currentUser.IpAddress,
-                Summary = $"Dead letter yeniden teslime acildi: {message.EventType} " +
-                          $"({message.SourceModule}), {message.AttemptCount} basarisiz deneme sonrasi."
+                Summary = $"Dead letter yeniden teslime açıldı: {message.EventType} " +
+                          $"({message.SourceModule}), {message.AttemptCount} başarısız deneme sonrası."
             }, cancellationToken);
         }
         catch (Exception ex)
         {
             // Audit altyapisindaki bir sorun operasyonel kurtarmayi KILITLEMEMELIDIR;
             // ayrica generic aksiyon filtresi istegi zaten ayrica kaydeder.
-            logger.LogError(ex, "Dead letter requeue audit kaydi yazilamadi. Mesaj={MessageId}", message.Id);
+            logger.LogError(ex, "Dead letter requeue audit kaydı yazılamadı. Mesaj={MessageId}", message.Id);
         }
     }
 }

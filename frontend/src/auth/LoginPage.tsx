@@ -4,9 +4,9 @@ import { Alert, Field } from '../components/ui';
 
 /** Demo kullanicilari — hepsi ayni sifreyi kullanir (bkz. DemoSeedIds). */
 const DEMO_USERS = [
-  { userName: 'gise.kadikoy', role: 'Teller — Kadikoy' },
-  { userName: 'kredi.kadikoy', role: 'LoanOfficer — Kadikoy' },
-  { userName: 'mudur.kadikoy', role: 'BranchManager — Kadikoy' },
+  { userName: 'gise.kadikoy', role: 'Teller — Kadıköy' },
+  { userName: 'kredi.kadikoy', role: 'LoanOfficer — Kadıköy' },
+  { userName: 'mudur.kadikoy', role: 'BranchManager — Kadıköy' },
   { userName: 'uyum', role: 'ComplianceOfficer' },
   { userName: 'uyum.kidemli', role: 'ComplianceOfficer (2.)' },
   { userName: 'operasyon', role: 'BackOffice' },
@@ -39,12 +39,12 @@ export function LoginPage() {
     <div className="login">
       <div className="login__panel">
         <h1 className="login__title">BankOps</h1>
-        <p className="login__subtitle">Banka Operasyon Konsolu — ic sistem</p>
+        <p className="login__subtitle">Banka Operasyon Konsolu — iç sistem</p>
 
         {error && <Alert tone="danger">{error}</Alert>}
 
         <form onSubmit={submit}>
-          <Field label="Kullanici adi">
+          <Field label="Kullanıcı adı">
             <input
               value={userName}
               onChange={(e) => setUserName(e.target.value)}
@@ -54,7 +54,7 @@ export function LoginPage() {
             />
           </Field>
 
-          <Field label="Sifre">
+          <Field label="Şifre">
             <input
               type="password"
               value={password}
@@ -65,12 +65,12 @@ export function LoginPage() {
           </Field>
 
           <button type="submit" disabled={loading} style={{ width: '100%' }}>
-            {loading ? 'Giris yapiliyor...' : 'Giris yap'}
+            {loading ? 'Giriş yapılıyor...' : 'Giriş yap'}
           </button>
         </form>
 
         <div className="demo-users">
-          <p className="demo-users__title">Demo kullanicilari (sifre: {DEMO_PASSWORD})</p>
+          <p className="demo-users__title">Demo kullanıcıları (şifre: {DEMO_PASSWORD})</p>
           <div className="demo-users__grid">
             {DEMO_USERS.map((user) => (
               <button

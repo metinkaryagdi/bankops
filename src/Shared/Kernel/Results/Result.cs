@@ -7,9 +7,9 @@ public class Result
     protected Result(bool isSuccess, Error error)
     {
         if (isSuccess && error != Error.None)
-            throw new InvalidOperationException("Basarili sonuc hata tasiyamaz.");
+            throw new InvalidOperationException("Başarılı sonuç hata taşıyamaz.");
         if (!isSuccess && error == Error.None)
-            throw new InvalidOperationException("Basarisiz sonuc hata tasimak zorundadir.");
+            throw new InvalidOperationException("Başarısız sonuç hata taşımak zorundadır.");
 
         IsSuccess = isSuccess;
         Error = error;
@@ -49,7 +49,7 @@ public class Result<TValue> : Result
     [NotNull]
     public TValue Value => IsSuccess
         ? _value!
-        : throw new InvalidOperationException($"Basarisiz sonucun degeri okunamaz. Hata: {Error}");
+        : throw new InvalidOperationException($"Başarısız sonucun değeri okunamaz. Hata: {Error}");
 
     public static implicit operator Result<TValue>(TValue value) => Success(value);
 

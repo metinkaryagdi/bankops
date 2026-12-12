@@ -37,7 +37,7 @@ internal sealed class LedgerSeeder(
     {
         if (await session.Query<AccountSummary>().AnyAsync(cancellationToken))
         {
-            logger.LogDebug("Ledger seed atlandi: hesaplar zaten mevcut.");
+            logger.LogDebug("Ledger seed atlandı: hesaplar zaten mevcut.");
             return;
         }
 
@@ -70,7 +70,7 @@ internal sealed class LedgerSeeder(
 
         var customers = new[]
         {
-            new CustomerSeed(DemoSeedIds.Accounts.AyseYilmaz, "TR1000000000001", "Ayse Yilmaz",
+            new CustomerSeed(DemoSeedIds.Accounts.AyseYilmaz, "TR1000000000001", "Ayşe Yılmaz",
                 AccountKind.CustomerCurrent, DemoSeedIds.Branches.Kadikoy, 0m, 25_000m),
             new CustomerSeed(DemoSeedIds.Accounts.MehmetDemir, "TR1000000000002", "Mehmet Demir",
                 AccountKind.CustomerSavings, DemoSeedIds.Branches.Kadikoy, 32m, 150_000m),
@@ -78,7 +78,7 @@ internal sealed class LedgerSeeder(
                 AccountKind.CustomerCurrent, DemoSeedIds.Branches.Besiktas, 0m, 8_500m),
             new CustomerSeed(DemoSeedIds.Accounts.AcmeLtd, "TR2000000000002", "Acme Lojistik Ltd. Sti.",
                 AccountKind.CustomerCurrent, DemoSeedIds.Branches.Besiktas, 0m, 480_000m),
-            new CustomerSeed(DemoSeedIds.Accounts.BurakSahin, "TR3000000000001", "Burak Sahin",
+            new CustomerSeed(DemoSeedIds.Accounts.BurakSahin, "TR3000000000001", "Burak Şahin",
                 AccountKind.CustomerSavings, DemoSeedIds.Branches.Cankaya, 28m, 62_000m),
 
             // FX: Ayse'nin DOVIZ hesabi — cevrim demosu/testleri icin.
@@ -87,7 +87,7 @@ internal sealed class LedgerSeeder(
             // (AccountNumber'a gore siralayip ILK IKI musteri hesabini doner) bu hesabi
             // Mehmet'in yerine secerdi ve TRY varsayan ONLARCA testi para birimi
             // uyusmazligiyla (ledger.currency_mismatch) kirardi.
-            new CustomerSeed(DemoSeedIds.Accounts.AyseYilmazUsd, "TR9000000000001", "Ayse Yilmaz (Doviz)",
+            new CustomerSeed(DemoSeedIds.Accounts.AyseYilmazUsd, "TR9000000000001", "Ayşe Yılmaz (Döviz)",
                 AccountKind.CustomerCurrent, DemoSeedIds.Branches.Kadikoy, 0m, 1_000m, "USD")
         };
 
@@ -100,7 +100,7 @@ internal sealed class LedgerSeeder(
 
             if (opened.IsFailure)
             {
-                logger.LogError("GL hesabi acilamadi {GlCode}: {Error}", gl.GlCode, opened.Error);
+                logger.LogError("GL hesabı açılamadı {GlCode}: {Error}", gl.GlCode, opened.Error);
                 return;
             }
 
@@ -115,7 +115,7 @@ internal sealed class LedgerSeeder(
 
             if (opened.IsFailure)
             {
-                logger.LogError("Musteri hesabi acilamadi {Owner}: {Error}", customer.Owner, opened.Error);
+                logger.LogError("Müşteri hesabı açılamadı {Owner}: {Error}", customer.Owner, opened.Error);
                 return;
             }
 
@@ -134,7 +134,7 @@ internal sealed class LedgerSeeder(
         await SeedExchangeRatesAsync(now, cancellationToken);
 
         logger.LogInformation(
-            "Ledger demo verisi olusturuldu: {GlCount} GL hesabi, {CustomerCount} musteri hesabi.",
+            "Ledger demo verisi oluşturuldu: {GlCount} GL hesabı, {CustomerCount} müşteri hesabı.",
             glAccounts.Length, customers.Length);
     }
 
@@ -167,7 +167,7 @@ internal sealed class LedgerSeeder(
 
         if (accountResult.IsFailure || cashResult.IsFailure)
         {
-            logger.LogError("Acilis bakiyesi yazilamadi: {Owner}", customer.Owner);
+            logger.LogError("Açılış bakiyesi yazılamadı: {Owner}", customer.Owner);
             return;
         }
 
@@ -175,7 +175,7 @@ internal sealed class LedgerSeeder(
         var cash = cashResult.Value;
         var requestId = $"seed:opening:{customer.Id}";
         var transactionId = DeterministicGuid.From(requestId);
-        const string reference = "Acilis bakiyesi (demo verisi)";
+        const string reference = "Açılış bakiyesi (demo verisi)";
 
         var journal = DoubleEntryBookkeeper.ForDeposit(
             transactionId, account.Ref, cash.Ref, customer.OpeningBalance, account.Currency, reference, now);
@@ -188,7 +188,7 @@ internal sealed class LedgerSeeder(
 
         var cashLeg = cash.PostGeneralLedgerLeg(
             transactionId, requestId, PostingDirection.Debit, customer.OpeningBalance, account.Currency,
-            $"Acilis bakiyesi karsi bacagi ({account.AccountNumber})", account.Ref, DemoSeedIds.Users.Admin, now);
+            $"Açılış bakiyesi karşı bacağı ({account.AccountNumber})", account.Ref, DemoSeedIds.Users.Admin, now);
         if (cashLeg.IsFailure) return;
 
         workspace.RecordJournal(journal.Value, MovementType.Deposit, account.BranchId, DemoSeedIds.Users.Admin);

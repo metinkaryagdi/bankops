@@ -23,7 +23,7 @@ public sealed class FxQuoteTests
 
         var fairValue = Math.Round(100m * 34.50m, 2, MidpointRounding.AwayFromZero);
         (quote.ConvertedAmount + quote.SpreadIncome).Should().Be(fairValue,
-            "kasa bacaginin borc tutari (fairValue) HER ZAMAN musteri + komisyonun toplamina esit olmali");
+            "kasa bacağının borç tutarı (fairValue) HER ZAMAN müşteri + komisyonun toplamına eşit olmalı");
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class FxQuoteTests
         var quote = FxQuote.ForTryToForeign(amount: 100m, midRate: 34.50m, spreadPercent: 1m);
 
         quote.CustomerRate.Should().BeGreaterThan(34.50m,
-            "TRY -> yabanci yonunde musteri kuru DAIMA referans kurdan yuksektir (musterinin aleyhine)");
+            "TRY -> yabancı yönünde müşteri kuru DAIMA referans kurdan yüksektir (müşterinin aleyhine)");
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public sealed class FxQuoteTests
             var netCashCredit = amount - quote.SpreadIncome;
 
             (netCashCredit + quote.SpreadIncome).Should().Be(amount,
-                "TRY bacagi tautolojik olarak dengeli olmali: musteri borcu = kasa alacagi + komisyon alacagi");
+                "TRY bacağı tautolojik olarak dengeli olmalı: müşteri borcu = kasa alacağı + komisyon alacağı");
         }
     }
 }

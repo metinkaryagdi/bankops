@@ -13,7 +13,7 @@ public sealed class BranchTests
     [InlineData("IST00112345")] // 11 karakter: sinirin bir ustu
     public void Sube_kodu_uzunluk_sinirlari_uygulanir(string code)
     {
-        var result = Branch.Create(code, "Test Sube", "Istanbul", Now);
+        var result = Branch.Create(code, "Test Şube", "İstanbul", Now);
 
         if (code.Trim().Length is >= 3 and <= 10)
         {
@@ -29,7 +29,7 @@ public sealed class BranchTests
     [Fact]
     public void Sube_adi_zorunludur()
     {
-        var result = Branch.Create("IST001", "   ", "Istanbul", Now);
+        var result = Branch.Create("IST001", "   ", "İstanbul", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("identity.branch.invalid_name");
@@ -38,12 +38,12 @@ public sealed class BranchTests
     [Fact]
     public void Sube_kodu_buyuk_harfe_normallestirilir()
     {
-        var result = Branch.Create("  ist001 ", " Kadikoy ", " Istanbul ", Now);
+        var result = Branch.Create("  ist001 ", " Kadıköy ", " İstanbul ", Now);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Code.Should().Be("IST001");
-        result.Value.Name.Should().Be("Kadikoy");
-        result.Value.City.Should().Be("Istanbul");
+        result.Value.Name.Should().Be("Kadıköy");
+        result.Value.City.Should().Be("İstanbul");
         result.Value.IsActive.Should().BeTrue();
     }
 }

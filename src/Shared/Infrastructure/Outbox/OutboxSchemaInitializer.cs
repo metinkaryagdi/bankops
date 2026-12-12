@@ -32,7 +32,7 @@ public sealed class OutboxSchemaInitializer(OutboxDbContext dbContext, ILogger<O
             last_error          text null
         );
 
-        -- Dispatcher'in tek sorgusu: bekleyenleri sira numarasina gore al.
+        -- Dispatcher'in tek sorgusu: bekleyenleri sıra numarasına göre al.
         create index if not exists ix_outbox_messages_pending
             on {OutboxSchema.QualifiedTableName} (next_attempt_at_utc, sequence)
             where status = 0;
@@ -41,6 +41,6 @@ public sealed class OutboxSchemaInitializer(OutboxDbContext dbContext, ILogger<O
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
         await dbContext.Database.ExecuteSqlRawAsync(Ddl, cancellationToken);
-        logger.LogInformation("Outbox semasi hazir: {Table}", OutboxSchema.QualifiedTableName);
+        logger.LogInformation("Outbox şeması hazır: {Table}", OutboxSchema.QualifiedTableName);
     }
 }

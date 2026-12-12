@@ -32,7 +32,7 @@ internal sealed class TransferApprovalGrantedHandler(
         var payload = BankOpsJson.Deserialize<PendingTransferPayload>(notification.PayloadJson);
         if (payload is null)
         {
-            logger.LogError("Onaylanan transferin payload'i cozulemedi: {ApprovalRequestId}", notification.ApprovalRequestId);
+            logger.LogError("Onaylanan transferin payload'i çözülemedi: {ApprovalRequestId}", notification.ApprovalRequestId);
             return;
         }
 
@@ -40,7 +40,7 @@ internal sealed class TransferApprovalGrantedHandler(
         var settlementRequestId = $"{payload.RequestId}:approved";
         if (await workspace.FindProcessedAsync(settlementRequestId, cancellationToken) is not null)
         {
-            logger.LogInformation("Transfer {TransactionId} zaten mutabakatlanmis, atlaniyor.", payload.TransactionId);
+            logger.LogInformation("Transfer {TransactionId} zaten mutabakatlanmış, atlanıyor.", payload.TransactionId);
             return;
         }
 
@@ -49,7 +49,7 @@ internal sealed class TransferApprovalGrantedHandler(
 
         if (sourceResult.IsFailure || destinationResult.IsFailure)
         {
-            logger.LogError("Onaylanan transferin hesaplari yuklenemedi: {TransactionId}", payload.TransactionId);
+            logger.LogError("Onaylanan transferin hesapları yüklenemedi: {TransactionId}", payload.TransactionId);
             return;
         }
 
@@ -61,7 +61,7 @@ internal sealed class TransferApprovalGrantedHandler(
             payload.TransactionId, source.Ref, destination.Ref, payload.Amount, payload.Currency, payload.Reference, now);
         if (journal.IsFailure)
         {
-            logger.LogError("Yevmiye kaydi olusturulamadi: {Error}", journal.Error);
+            logger.LogError("Yevmiye kaydı oluşturulamadı: {Error}", journal.Error);
             return;
         }
 
@@ -70,7 +70,7 @@ internal sealed class TransferApprovalGrantedHandler(
             payload.Reference, payload.InitiatedByUserId, now);
         if (debitLeg.IsFailure)
         {
-            logger.LogError("Bloke transfer serbest birakilamadi: {Error}", debitLeg.Error);
+            logger.LogError("Bloke transfer serbest bırakılamadı: {Error}", debitLeg.Error);
             return;
         }
 
@@ -79,7 +79,7 @@ internal sealed class TransferApprovalGrantedHandler(
             payload.Reference, payload.InitiatedByUserId, now);
         if (creditLeg.IsFailure)
         {
-            logger.LogError("Hedef hesaba alacak yazilamadi: {Error}", creditLeg.Error);
+            logger.LogError("Hedef hesaba alacak yazılamadı: {Error}", creditLeg.Error);
             return;
         }
 
@@ -88,7 +88,7 @@ internal sealed class TransferApprovalGrantedHandler(
         workspace.Append(destination, creditLeg.Value);
         workspace.RegisterProcessed(
             settlementRequestId, nameof(ApprovalGrantedIntegrationEvent), payload.TransactionId, source.Id,
-            $"Onaylandi ve gerceklestirildi (checker: {notification.CheckerUserId})");
+            $"Onaylandı ve gerçekleştirildi (checker: {notification.CheckerUserId})");
 
         source.Apply(debitLeg.Value);
         destination.Apply(creditLeg.Value);
@@ -109,7 +109,7 @@ internal sealed class TransferApprovalGrantedHandler(
         await workspace.CommitAsync(cancellationToken);
 
         logger.LogInformation(
-            "Onaylanan transfer gerceklestirildi. TransactionId={TransactionId}, Tutar={Amount}",
+            "Onaylanan transfer gerçekleştirildi. TransactionId={TransactionId}, Tutar={Amount}",
             payload.TransactionId, payload.Amount);
     }
 }
@@ -166,7 +166,7 @@ internal sealed class TransferApprovalRejectedHandler(
 
         if (rejected.IsFailure)
         {
-            logger.LogWarning("Bloke serbest birakilamadi: {Error}", rejected.Error);
+            logger.LogWarning("Bloke serbest bırakılamadı: {Error}", rejected.Error);
             return;
         }
 
@@ -178,7 +178,7 @@ internal sealed class TransferApprovalRejectedHandler(
         await workspace.CommitAsync(cancellationToken);
 
         logger.LogInformation(
-            "Transfer {TransactionId} reddedildi, {Amount} bloke serbest birakildi.",
+            "Transfer {TransactionId} reddedildi, {Amount} bloke serbest bırakıldı.",
             payload.TransactionId, payload.Amount);
     }
 }

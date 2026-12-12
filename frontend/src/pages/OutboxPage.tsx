@@ -30,8 +30,8 @@ export function OutboxPage() {
     // Teslim ASENKRONDUR: mesaj kuyruga geri konur, dispatcher onu birazdan alir.
     // "Teslim edildi" demek yalan olurdu; soylenebilecek tek dogru sey budur.
     setNotice(
-      `${shortEventType(result.eventType)} yeniden teslime acildi ` +
-        `(${result.previousAttemptCount} basarisiz deneme sonrasi). Teslim birkac saniye icinde denenir.`,
+      `${shortEventType(result.eventType)} yeniden teslime açıldı ` +
+        `(${result.previousAttemptCount} başarısız deneme sonrası). Teslim birkaç saniye içinde denenir.`,
     );
     setExpanded(null);
     page.reload();
@@ -43,7 +43,7 @@ export function OutboxPage() {
     <>
       <Card
         title="Teslim edilemeyen olaylar (dead letter)"
-        subtitle="Deneme hakki tukenen integration event'ler burada BEKLER — saklama politikasi onlari asla silmez. Temizligin amaci gurultuyu kaldirip gercek arizayi gorunur birakmaktir."
+        subtitle="Deneme hakkı tükenen integration event'ler burada BEKLER — saklama politikası onları asla silmez. Temizliğin amacı gürültüyü kaldırıp gerçek arızayı görünür bırakmaktır."
         actions={
           <button type="button" className="ghost small" onClick={page.reload}>
             Yenile
@@ -81,7 +81,7 @@ export function OutboxPage() {
             <DataTable
               rows={data?.items ?? []}
               rowKey={(row) => row.messageId}
-              empty="Teslim edilemeyen olay yok — modul iletisimi saglikli."
+              empty="Teslim edilemeyen olay yok — modül iletişimi sağlıklı."
               columns={[
                 { header: 'Zaman', render: (row) => formatDateTime(row.occurredAtUtc) },
                 { header: 'Kaynak', render: (row) => <Badge tone="info">{row.sourceModule}</Badge> },
@@ -118,15 +118,15 @@ export function OutboxPage() {
         )}
       </Card>
 
-      <Card title="Yeniden teslim neden guvenli?">
+      <Card title="Yeniden teslim neden güvenli?">
         <p className="empty">
-          Outbox teslim garantisi zaten <strong>&quot;en az bir kez&quot;</strong>dir: ayni olay normal
-          isleyiste de iki kez teslim edilebilir, bu yuzden tuketiciler idempotent olmak
-          zorundadir (Ledger idempotency anahtari, Compliance benzersizlik kontrolu, Loan
-          durum makinesi). Yeniden teslim, dispatcher&apos;in kendiliginden yaptigi seyin elle
-          tetiklenmis halidir; yeni bir risk sinifi acmaz. Yine de bu bir operasyonel
-          mudahaledir: <strong>kimin yeniden teslime actigi</strong> denetim izine{' '}
-          <span className="mono">Outbox.DeadLetterRequeued</span> olarak yazilir.
+          Outbox teslim garantisi zaten <strong>&quot;en az bir kez&quot;</strong>dir: aynı olay normal
+          işleyişte de iki kez teslim edilebilir, bu yüzden tüketiciler idempotent olmak
+          zorundadır (Ledger idempotency anahtarı, Compliance benzersizlik kontrolü, Loan
+          durum makinesi). Yeniden teslim, dispatcher&apos;in kendiliğinden yaptığı şeyin elle
+          tetiklenmiş hâlidir; yeni bir risk sınıfı açmaz. Yine de bu bir operasyonel
+          müdahaledir: <strong>kimin yeniden teslime açtığı</strong> denetim izine{' '}
+          <span className="mono">Outbox.DeadLetterRequeued</span> olarak yazılır.
         </p>
       </Card>
     </>
@@ -142,8 +142,8 @@ function Detail({ item }: { item: OutboxDeadLetterItem | undefined }) {
         rows={[item]}
         rowKey={(row) => row.messageId}
         columns={[
-          { header: 'Mesaj kimligi', render: (row) => <span className="mono">{row.messageId}</span> },
-          { header: 'Sira', align: 'right', render: (row) => row.sequence },
+          { header: 'Mesaj kimliği', render: (row) => <span className="mono">{row.messageId}</span> },
+          { header: 'Sıra', align: 'right', render: (row) => row.sequence },
           {
             header: 'Korelasyon',
             render: (row) => <span className="mono">{row.correlationId ?? '—'}</span>,
@@ -153,8 +153,8 @@ function Detail({ item }: { item: OutboxDeadLetterItem | undefined }) {
       />
 
       <p className="field__hint" style={{ marginTop: 12 }}>
-        Korelasyon kimligi, olayi DOGURAN istegin kimligidir — Denetim Izi ekranina yapistirinca
-        zincirin tamami gorunur.
+        Korelasyon kimliği, olayı DOĞURAN isteğin kimliğidir — Denetim İzi ekranına yapıştırınca
+        zincirin tamamı görünür.
       </p>
 
       <pre

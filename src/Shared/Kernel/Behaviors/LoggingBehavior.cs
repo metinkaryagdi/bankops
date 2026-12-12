@@ -39,12 +39,12 @@ public sealed class LoggingBehavior<TRequest, TResponse>(
         if (response.IsSuccess)
         {
             logger.LogInformation(
-                "{RequestName} basarili ({ElapsedMs} ms)", requestName, stopwatch.ElapsedMilliseconds);
+                "{RequestName} başarılı ({ElapsedMs} ms)", requestName, stopwatch.ElapsedMilliseconds);
         }
         else
         {
             logger.LogWarning(
-                "{RequestName} basarisiz ({ElapsedMs} ms): {ErrorCode} - {ErrorMessage}",
+                "{RequestName} başarısız ({ElapsedMs} ms): {ErrorCode} - {ErrorMessage}",
                 requestName, stopwatch.ElapsedMilliseconds, response.Error.Code, response.Error.Message);
         }
 

@@ -74,15 +74,15 @@ public sealed class User : AggregateRoot<Guid>
         DateTimeOffset nowUtc)
     {
         if (string.IsNullOrWhiteSpace(userName) || userName.Trim().Length < 3)
-            return Result.Failure<User>(Error.Validation("identity.user.invalid_username", "Kullanici adi en az 3 karakter olmalidir."));
+            return Result.Failure<User>(Error.Validation("identity.user.invalid_username", "Kullanıcı adı en az 3 karakter olmalıdır."));
 
         if (!BankOpsRoles.IsAssignable(role))
-            return Result.Failure<User>(Error.Validation("identity.user.invalid_role", $"'{role}' atanabilir bir rol degil."));
+            return Result.Failure<User>(Error.Validation("identity.user.invalid_role", $"'{role}' atanabilir bir rol değil."));
 
         // KURAL: Admin disindaki tum roller bir subeye bagli olmak zorundadir.
         // Sube bazli yetkilendirme ve maker-checker rotasyonu buna dayanir.
         if (role != BankOpsRoles.Admin && branchId is null)
-            return Result.Failure<User>(Error.Validation("identity.user.branch_required", $"'{role}' rolu icin sube zorunludur."));
+            return Result.Failure<User>(Error.Validation("identity.user.branch_required", $"'{role}' rolü için şube zorunludur."));
 
         var user = new User(
             Guid.NewGuid(),
@@ -112,7 +112,7 @@ public sealed class User : AggregateRoot<Guid>
     public Result RecordSuccessfulLogin(DateTimeOffset nowUtc)
     {
         if (!IsActive)
-            return Result.Failure(Error.Forbidden("identity.user.inactive", "Kullanici pasif durumda."));
+            return Result.Failure(Error.Forbidden("identity.user.inactive", "Kullanıcı pasif durumda."));
 
         if (IsLockedOut(nowUtc))
             return Result.Failure(Error.Forbidden(
@@ -140,10 +140,10 @@ public sealed class User : AggregateRoot<Guid>
     public Result ChangeRole(string newRole, Guid? newBranchId)
     {
         if (!BankOpsRoles.IsAssignable(newRole))
-            return Result.Failure(Error.Validation("identity.user.invalid_role", $"'{newRole}' atanabilir bir rol degil."));
+            return Result.Failure(Error.Validation("identity.user.invalid_role", $"'{newRole}' atanabilir bir rol değil."));
 
         if (newRole != BankOpsRoles.Admin && newBranchId is null)
-            return Result.Failure(Error.Validation("identity.user.branch_required", $"'{newRole}' rolu icin sube zorunludur."));
+            return Result.Failure(Error.Validation("identity.user.branch_required", $"'{newRole}' rolü için şube zorunludur."));
 
         var previousRole = Role;
         Role = newRole;

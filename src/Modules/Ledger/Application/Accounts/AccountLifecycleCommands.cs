@@ -170,7 +170,7 @@ internal sealed class CloseAccountCommandHandler(
         {
             return Result.Failure<CloseAccountResponse>(Error.Rule(
                 "ledger.account.closure_rule_missing",
-                "Hesap kapatma icin onay kurali tanimli degil; islem onaysiz yapilamaz."));
+                "Hesap kapatma için onay kuralı tanımlı değil; işlem onaysız yapılamaz."));
         }
 
         workspace.RegisterProcessed(
@@ -205,7 +205,7 @@ internal sealed class AccountClosureApprovalHandler(
         var payload = BankOpsJson.Deserialize<PendingClosurePayload>(notification.PayloadJson);
         if (payload is null)
         {
-            logger.LogError("Hesap kapatma payload'i cozulemedi: {ApprovalRequestId}", notification.ApprovalRequestId);
+            logger.LogError("Hesap kapatma payload'i çözülemedi: {ApprovalRequestId}", notification.ApprovalRequestId);
             return;
         }
 
@@ -216,7 +216,7 @@ internal sealed class AccountClosureApprovalHandler(
         var accountResult = await workspace.LoadAsync(payload.AccountId, cancellationToken);
         if (accountResult.IsFailure)
         {
-            logger.LogError("Kapatilacak hesap yuklenemedi: {AccountId}", payload.AccountId);
+            logger.LogError("Kapatılacak hesap yüklenemedi: {AccountId}", payload.AccountId);
             return;
         }
 
@@ -228,7 +228,7 @@ internal sealed class AccountClosureApprovalHandler(
         if (closed.IsFailure)
         {
             logger.LogWarning(
-                "Onaylanan kapatma uygulanamadi: {ErrorCode} - {ErrorMessage}",
+                "Onaylanan kapatma uygulanamadı: {ErrorCode} - {ErrorMessage}",
                 closed.Error.Code, closed.Error.Message);
             return;
         }
@@ -236,13 +236,13 @@ internal sealed class AccountClosureApprovalHandler(
         workspace.Append(account, closed.Value);
         workspace.RegisterProcessed(
             settlementRequestId, nameof(ApprovalGrantedIntegrationEvent), account.Id, account.Id,
-            $"Kapatma onaylandi (checker: {notification.CheckerUserId})");
+            $"Kapatma onaylandı (checker: {notification.CheckerUserId})");
 
         await eventBus.PublishAsync(new AccountClosedIntegrationEvent(
             account.Id, account.AccountNumber, payload.Reason, notification.CheckerUserId), cancellationToken);
 
         await workspace.CommitAsync(cancellationToken);
 
-        logger.LogInformation("Hesap kapatildi: {AccountNumber}", account.AccountNumber);
+        logger.LogInformation("Hesap kapatıldı: {AccountNumber}", account.AccountNumber);
     }
 }

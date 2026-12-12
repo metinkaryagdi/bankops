@@ -42,7 +42,7 @@ public sealed class NotificationInboxTests(BankOpsApiFactory factory)
         // Teslim outbox uzerinden asenkrondur: sabit bekleme yerine kosul yoklanir.
         var item = await Eventually.ValueAsync(
             async () => FindByReference(await InboxAsync(manager), transfer.ApprovalRequestId)?.ToString(),
-            $"onay talebi {transfer.ApprovalRequestId} mudurun gelen kutusuna dusmedi");
+            $"onay talebi {transfer.ApprovalRequestId} müdürün gelen kutusuna düşmedi");
 
         using var document = JsonDocument.Parse(item);
         var notification = document.RootElement;
@@ -73,7 +73,7 @@ public sealed class NotificationInboxTests(BankOpsApiFactory factory)
                 var item = FindByReference(inbox, transfer.ApprovalRequestId);
                 return item is not null && item.Value.GetProperty("kind").GetString() == "approval.decided";
             },
-            "onay karari gise gorevlisinin gelen kutusuna dusmedi");
+            "onay kararı gişe görevlisinin gelen kutusuna düşmedi");
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class NotificationInboxTests(BankOpsApiFactory factory)
 
         await Eventually.TrueAsync(
             async () => FindByReference(await InboxAsync(manager), transfer.ApprovalRequestId) is not null,
-            "bildirim gelen kutusuna dusmedi");
+            "bildirim gelen kutusuna düşmedi");
 
         var before = await InboxAsync(manager);
         var unreadBefore = UnreadCount(before);
@@ -125,7 +125,7 @@ public sealed class NotificationInboxTests(BankOpsApiFactory factory)
 
         await Eventually.TrueAsync(
             async () => FindByReference(await InboxAsync(manager), transfer.ApprovalRequestId) is not null,
-            "bildirim gelen kutusuna dusmedi");
+            "bildirim gelen kutusuna düşmedi");
 
         var cleared = await manager.PostAsync("/notifications/read-all");
         cleared.GetInt32().Should().BeGreaterThan(0);
@@ -150,7 +150,7 @@ public sealed class NotificationInboxTests(BankOpsApiFactory factory)
 
         await Eventually.TrueAsync(
             async () => FindByReference(await InboxAsync(manager), transfer.ApprovalRequestId) is not null,
-            "bildirim gelen kutusuna dusmedi");
+            "bildirim gelen kutusuna düşmedi");
 
         var notificationId = FindByReference(await InboxAsync(manager), transfer.ApprovalRequestId)!
             .Value.GetProperty("notificationId").GetGuid();
@@ -175,7 +175,7 @@ public sealed class NotificationInboxTests(BankOpsApiFactory factory)
 
         await Eventually.TrueAsync(
             async () => FindByReference(await InboxAsync(manager), transfer.ApprovalRequestId) is not null,
-            "bildirim gelen kutusuna dusmedi");
+            "bildirim gelen kutusuna düşmedi");
 
         var countBefore = Items(await InboxAsync(manager)).Count();
 
@@ -189,7 +189,7 @@ public sealed class NotificationInboxTests(BankOpsApiFactory factory)
         await outbox.WaitUntilProcessedAsync(created.Id);
 
         Items(await InboxAsync(manager)).Count()
-            .Should().Be(countBefore, "ayni olayin ikinci teslimi ikinci satir uretmemelidir");
+            .Should().Be(countBefore, "aynı olayın ikinci teslimi ikinci satır üretmemelidir");
 
         await TransferScenario.ApproveAndSettleAsync(manager, teller, transfer);
     }

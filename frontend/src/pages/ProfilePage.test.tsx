@@ -28,36 +28,36 @@ async function fill(current: string, next: string, confirm: string) {
 
   // `Field` ipucu metnini de <label> icine koydugu icin erisilebilir ad ikisinin
   // birlesimi olur; alanlar bu yuzden yer tutucuya gore secilir.
-  await user.type(screen.getByPlaceholderText('Mevcut sifreniz'), current);
-  await user.type(screen.getByPlaceholderText('Yeni sifre'), next);
-  await user.type(screen.getByPlaceholderText('Yeni sifre tekrar'), confirm);
-  await user.click(screen.getByRole('button', { name: 'Sifreyi degistir' }));
+  await user.type(screen.getByPlaceholderText('Mevcut şifreniz'), current);
+  await user.type(screen.getByPlaceholderText('Yeni şifre'), next);
+  await user.type(screen.getByPlaceholderText('Yeni şifre tekrar'), confirm);
+  await user.click(screen.getByRole('button', { name: 'Şifreyi değiştir' }));
 }
 
 describe('ProfilePage — sunucuya gitmemesi gereken istekler', () => {
-  it('yeni sifre ile tekrari uyusmuyorsa istek gonderilmez', async () => {
+  it('yeni şifre ile tekrarı uyuşmuyorsa istek gönderilmez', async () => {
     const { calls } = stubFetchRoutes({ '/auth/change-password': { status: 200, body: {} } });
 
     renderPage();
     await fill('MevcutSifre!1', 'YeniSifre!2026', 'YeniSifre!2027');
 
-    expect(screen.getByText('Yeni sifre ile tekrari ayni degil.')).toBeInTheDocument();
+    expect(screen.getByText('Yeni şifre ile tekrarı aynı değil.')).toBeInTheDocument();
     expect(calls.some((c) => c.url.includes('/auth/change-password'))).toBe(false);
   });
 
-  it('kisa sifre sunucuya hic gitmez', async () => {
+  it('kısa şifre sunucuya hiç gitmez', async () => {
     const { calls } = stubFetchRoutes({ '/auth/change-password': { status: 200, body: {} } });
 
     renderPage();
-    await fill('MevcutSifre!1', 'kisa', 'kisa');
+    await fill('MevcutSifre!1', 'kısa', 'kısa');
 
     expect(screen.getByText(/en az 10 karakter/)).toBeInTheDocument();
     expect(calls.some((c) => c.url.includes('/auth/change-password'))).toBe(false);
   });
 });
 
-describe('ProfilePage — sunucu yaniti', () => {
-  it('basarili degisimde dusurulen oturum sayisi gosterilir', async () => {
+describe('ProfilePage — sunucu yanıtı', () => {
+  it('başarılı değişimde düşürülen oturum sayısı gösterilir', async () => {
     stubFetchRoutes({
       '/auth/change-password': { status: 200, body: { revokedSessionCount: 3 } },
     });
@@ -67,11 +67,11 @@ describe('ProfilePage — sunucu yaniti', () => {
 
     // Kullaniciya "kac oturum dustu" soylenir: sessizce yapmak, islemin gercekten
     // etki ettigine dair tek isareti gizlerdi.
-    expect(await screen.findByText('Sifre degistirildi')).toBeInTheDocument();
+    expect(await screen.findByText('Şifre değiştirildi')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
   });
 
-  it('sifre degisiminden sonra istemci calismayan biletleri birakir', async () => {
+  it('şifre değişiminden sonra istemci çalışmayan biletleri bırakır', async () => {
     setToken('eski-access');
     setRefreshToken('eski-refresh');
 
@@ -82,7 +82,7 @@ describe('ProfilePage — sunucu yaniti', () => {
     renderPage();
     await fill('MevcutSifre!1', 'YeniSifre!2026', 'YeniSifre!2026');
 
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Giris ekranina don' }));
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Giriş ekranına dön' }));
 
     // Sunucu TUM biletleri dusurdu — kendi biletimiz dahil. Elde calismayan bir
     // biletle beklemek, ilk 401'de zaten giris ekranina dusmek demekti.
@@ -90,11 +90,11 @@ describe('ProfilePage — sunucu yaniti', () => {
     expect(getRefreshToken()).toBeNull();
   });
 
-  it('mevcut sifre yanlissa hata kodu ile gosterilir', async () => {
+  it('mevcut şifre yanlışsa hata kodu ile gösterilir', async () => {
     stubFetchRoutes({
       '/auth/change-password': {
         status: 403,
-        body: problemDetails(403, 'identity.password.current_mismatch', 'Mevcut sifre hatali.'),
+        body: problemDetails(403, 'identity.password.current_mismatch', 'Mevcut şifre hatalı.'),
       },
     });
 
@@ -102,8 +102,8 @@ describe('ProfilePage — sunucu yaniti', () => {
     await fill('yanlis-sifre', 'YeniSifre!2026', 'YeniSifre!2026');
 
     expect(
-      await screen.findByText(/Mevcut sifre hatali\. \(identity\.password\.current_mismatch\)/),
+      await screen.findByText(/Mevcut şifre hatalı\. \(identity\.password\.current_mismatch\)/),
     ).toBeInTheDocument();
-    expect(screen.queryByText('Sifre degistirildi')).not.toBeInTheDocument();
+    expect(screen.queryByText('Şifre değiştirildi')).not.toBeInTheDocument();
   });
 });

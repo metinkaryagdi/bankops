@@ -25,7 +25,7 @@ export function AdminPage() {
   async function resetPassword(row: UserListItem) {
     if (
       !window.confirm(
-        `${row.userName} icin geçici bir sifre olusturulacak ve kullanicinin acik oturumlari dusurulecek. Devam edilsin mi?`,
+        `${row.userName} için geçici bir şifre oluşturulacak ve kullanıcının açık oturumları düşürülecek. Devam edilsin mi?`,
       )
     ) {
       return;
@@ -47,7 +47,7 @@ export function AdminPage() {
     const minAmount = raw === undefined ? rule.minAmount : Number(raw);
 
     if (!Number.isFinite(minAmount) || minAmount < 0) {
-      window.alert('Esik gecerli bir sayi olmalidir.');
+      window.alert('Eşik geçerli bir sayı olmalıdır.');
       return;
     }
 
@@ -60,7 +60,7 @@ export function AdminPage() {
           description: rule.description,
           isActive: rule.isActive,
         }),
-      'Kural guncellendi. Yeni esik ANINDA gecerlidir; deploy gerekmez.',
+      'Kural güncellendi. Yeni eşik ANINDA geçerlidir; deploy gerekmez.',
     );
 
     rules.reload();
@@ -69,8 +69,8 @@ export function AdminPage() {
   return (
     <>
       <Card
-        title="Onay esikleri"
-        subtitle="Esikler veri olarak saklanir. Burada degistirilen deger bir sonraki islemde uygulanir."
+        title="Onay eşikleri"
+        subtitle="Eşikler veri olarak saklanır. Burada değiştirilen değer bir sonraki işlemde uygulanır."
       >
         {command.error && <Alert tone="danger">{command.error}</Alert>}
         {command.success && <Alert tone="success">{command.success}</Alert>}
@@ -83,12 +83,12 @@ export function AdminPage() {
             rowKey={(row) => row.ruleId}
             columns={[
               { header: 'Kod', render: (row) => <span className="mono">{row.code}</span> },
-              { header: 'Islem tipi', render: (row) => row.requestType },
-              { header: 'Mevcut esik', align: 'right', render: (row) => <Money amount={row.minAmount} currency={row.currency} /> },
+              { header: 'İşlem tipi', render: (row) => row.requestType },
+              { header: 'Mevcut eşik', align: 'right', render: (row) => <Money amount={row.minAmount} currency={row.currency} /> },
               { header: 'Onaylayan', render: (row) => <Badge>{row.requiredRole}</Badge> },
-              { header: 'Oncelik', align: 'right', render: (row) => row.priority },
+              { header: 'Öncelik', align: 'right', render: (row) => row.priority },
               {
-                header: 'Yeni esik',
+                header: 'Yeni eşik',
                 render: (row) => (
                   <div className="row">
                     <input
@@ -110,18 +110,18 @@ export function AdminPage() {
         )}
       </Card>
 
-      <div className="grid grid--2">
-        <Card title="Kullanicilar" actions={<button type="button" className="ghost small" onClick={users.reload}>Yenile</button>}>
+      <div className="grid">
+        <Card title="Kullanıcılar" actions={<button type="button" className="ghost small" onClick={users.reload}>Yenile</button>}>
           {resetCommand.error && <Alert tone="danger">{resetCommand.error}</Alert>}
 
           {resetResult && (
-            <Alert tone="success" title={`${resetResult.userName} icin geçici sifre uretildi`}>
+            <Alert tone="success" title={`${resetResult.userName} için geçici şifre üretildi`}>
               <p>
-                Geçici sifre: <strong className="mono">{resetResult.temporaryPassword}</strong>
+                Geçici şifre: <strong className="mono">{resetResult.temporaryPassword}</strong>
               </p>
               <p className="empty">
-                Bu deger YALNIZCA burada gorunur, sunucu saklamaz. Kullaniciya kanal disi ilet;
-                ilk girişte kendi sifresini koymasi zorunlu tutulacak.
+                Bu değer YALNIZCA burada görünür, sunucu saklamaz. Kullanıcıya kanal dışı ilet;
+                ilk girişte kendi şifresini koyması zorunlu tutulacak.
               </p>
               <button type="button" className="small" onClick={() => setResetResult(null)}>
                 Kapat
@@ -138,14 +138,14 @@ export function AdminPage() {
               rows={users.data ?? []}
               rowKey={(row) => row.userId}
               columns={[
-                { header: 'Kullanici', render: (row) => <span className="mono">{row.userName}</span> },
+                { header: 'Kullanıcı', render: (row) => <span className="mono">{row.userName}</span> },
                 { header: 'Ad soyad', render: (row) => row.fullName },
                 { header: 'Rol', render: (row) => <Badge tone="info">{row.role}</Badge> },
-                { header: 'Sube', render: (row) => row.branchCode ?? '—' },
+                { header: 'Şube', render: (row) => row.branchCode ?? '—' },
                 { header: 'Durum', render: (row) => <StatusBadge status={row.isActive ? 'Active' : 'Passive'} /> },
-                { header: 'Son giris', render: (row) => formatDateTime(row.lastLoginAtUtc) },
+                { header: 'Son giriş', render: (row) => formatDateTime(row.lastLoginAtUtc) },
                 {
-                  header: 'Sifre',
+                  header: 'Şifre',
                   render: (row) => (
                     <button
                       type="button"
@@ -153,7 +153,7 @@ export function AdminPage() {
                       disabled={!row.isActive || resetCommand.busy}
                       onClick={() => resetPassword(row)}
                     >
-                      Sifirla
+                      Sıfırla
                     </button>
                   ),
                 },
@@ -162,7 +162,7 @@ export function AdminPage() {
           )}
         </Card>
 
-        <Card title="Subeler">
+        <Card title="Şubeler">
           {branches.loading ? (
             <Spinner />
           ) : (
@@ -171,8 +171,8 @@ export function AdminPage() {
               rowKey={(row) => row.branchId}
               columns={[
                 { header: 'Kod', render: (row) => <span className="mono">{row.code}</span> },
-                { header: 'Sube', render: (row) => row.name },
-                { header: 'Sehir', render: (row) => row.city },
+                { header: 'Şube', render: (row) => row.name },
+                { header: 'Şehir', render: (row) => row.city },
                 { header: 'Personel', align: 'right', render: (row) => row.userCount },
               ]}
             />
@@ -213,7 +213,7 @@ function NewUserCard({
           ...form,
           branchId: form.role === 'Admin' ? null : form.branchId || null,
         }),
-      'Kullanici olusturuldu.',
+      'Kullanıcı oluşturuldu.',
     );
 
     if (result) {
@@ -223,14 +223,14 @@ function NewUserCard({
   }
 
   return (
-    <Card title="Yeni kullanici" subtitle="Admin disindaki tum roller bir subeye bagli olmak zorundadir.">
+    <Card title="Yeni kullanıcı" subtitle="Admin dışındaki tüm roller bir şubeye bağlı olmak zorundadır.">
       {command.error && <Alert tone="danger">{command.error}</Alert>}
       {command.success && <Alert tone="success">{command.success}</Alert>}
 
       <form onSubmit={submit}>
         <div className="grid grid--2">
           <div>
-            <Field label="Kullanici adi">
+            <Field label="Kullanıcı adı">
               <input value={form.userName} onChange={(e) => setForm({ ...form, userName: e.target.value })} required minLength={3} />
             </Field>
             <Field label="E-posta">
@@ -241,7 +241,7 @@ function NewUserCard({
             </Field>
           </div>
           <div>
-            <Field label="Sifre" hint="En az 8 karakter.">
+            <Field label="Şifre" hint="En az 8 karakter.">
               <input
                 type="password"
                 value={form.password}
@@ -259,14 +259,14 @@ function NewUserCard({
                 ))}
               </select>
             </Field>
-            <Field label="Sube">
+            <Field label="Şube">
               <select
                 value={form.branchId}
                 onChange={(e) => setForm({ ...form, branchId: e.target.value })}
                 disabled={form.role === 'Admin'}
                 required={form.role !== 'Admin'}
               >
-                <option value="">Seciniz...</option>
+                <option value="">Seçiniz...</option>
                 {branches.map((branch) => (
                   <option key={branch.branchId} value={branch.branchId}>
                     {branch.code} — {branch.name}
@@ -278,7 +278,7 @@ function NewUserCard({
         </div>
 
         <button type="submit" disabled={command.busy}>
-          {command.busy ? 'Olusturuluyor...' : 'Kullanici olustur'}
+          {command.busy ? 'Oluşturuluyor...' : 'Kullanıcı oluştur'}
         </button>
       </form>
     </Card>

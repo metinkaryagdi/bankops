@@ -41,7 +41,7 @@ public sealed class RefreshTokenTests(BankOpsApiFactory factory)
         {
             userName,
             email = $"{userName}@bankops.test",
-            fullName = "Test Kullanicisi",
+            fullName = "Test Kullanıcısı",
             password = InitialPassword,
             role = "Teller",
             branchId
@@ -97,7 +97,7 @@ public sealed class RefreshTokenTests(BankOpsApiFactory factory)
         var refreshed = await response.Content.ReadFromJsonAsync<JsonElement>();
 
         var newRefreshToken = refreshed.GetProperty("refreshToken").GetString()!;
-        newRefreshToken.Should().NotBe(session.RefreshToken, "her yenileme YENI bir bilet uretir (rotasyon)");
+        newRefreshToken.Should().NotBe(session.RefreshToken, "her yenileme YENI bir bilet üretir (rotasyon)");
 
         refreshed.GetProperty("userName").GetString().Should().Be(userName);
         refreshed.GetProperty("accessToken").GetString().Should().NotBeNullOrWhiteSpace();
@@ -222,7 +222,7 @@ public sealed class RefreshTokenTests(BankOpsApiFactory factory)
 
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         body.GetProperty("revokedSessionCount").GetInt32()
-            .Should().BeGreaterThanOrEqualTo(2, "iki cihazin bileti de dusurulmeliydi");
+            .Should().BeGreaterThanOrEqualTo(2, "iki cihazın bileti de düşürülmeliydi");
 
         response.Dispose();
 
@@ -235,7 +235,7 @@ public sealed class RefreshTokenTests(BankOpsApiFactory factory)
 
         using (var ownDevice = await RefreshAsync(deviceA.RefreshToken))
         {
-            ownDevice.StatusCode.Should().Be(HttpStatusCode.Forbidden, "kendi bileti de dusurulur");
+            ownDevice.StatusCode.Should().Be(HttpStatusCode.Forbidden, "kendi bileti de düşürülür");
         }
 
         // Yeni sifre calisir, eskisi calismaz.
@@ -274,7 +274,7 @@ public sealed class RefreshTokenTests(BankOpsApiFactory factory)
 
         using var response = await session.Http.PostAsJsonAsync(
             $"{BankOpsClient.ApiRoot}/auth/change-password",
-            new { currentPassword = InitialPassword, newPassword = "kisa" });
+            new { currentPassword = InitialPassword, newPassword = "kısa" });
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }

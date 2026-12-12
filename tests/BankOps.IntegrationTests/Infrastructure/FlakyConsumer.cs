@@ -33,7 +33,7 @@ public sealed class FlakyConsumer : INotificationHandler<AccountUnfrozenIntegrat
         Interlocked.Increment(ref _attempts);
 
         if (Interlocked.Decrement(ref _remainingFailures) >= 0)
-            throw new InvalidOperationException("Kasitli tuketici hatasi (outbox yeniden deneme testi).");
+            throw new InvalidOperationException("Kasıtlı tüketici hatası (outbox yeniden deneme testi).");
 
         return Task.CompletedTask;
     }

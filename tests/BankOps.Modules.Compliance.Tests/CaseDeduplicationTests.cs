@@ -56,7 +56,7 @@ public sealed class CaseDeduplicationTests
 
         var cases = await database.Context.Cases.ToListAsync();
 
-        cases.Should().ContainSingle("ayni kural ayni hesapta zaten acik bir dosyada izleniyor");
+        cases.Should().ContainSingle("aynı kural aynı hesapta zaten açık bir dosyada izleniyor");
         cases[0].RuleCode.Should().Be("AML.ROUND_AMOUNT");
 
         // Gozlemler yine de kaydedilir: kural motorunun gecmisi eksilmemelidir.
@@ -75,7 +75,7 @@ public sealed class CaseDeduplicationTests
         await handler.Handle(Movement(50_000m), CancellationToken.None);
 
         var first = await database.Context.Cases.SingleAsync();
-        first.Clear(Guid.NewGuid(), "Musteri aciklamasi yeterli.", Now.AddHours(1));
+        first.Clear(Guid.NewGuid(), "Müşteri açıklaması yeterli.", Now.AddHours(1));
         await database.Context.SaveChangesAsync();
 
         await handler.Handle(Movement(80_000m, at: Now.AddHours(2)), CancellationToken.None);

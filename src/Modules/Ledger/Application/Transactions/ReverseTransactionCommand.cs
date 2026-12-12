@@ -51,7 +51,7 @@ public sealed class ReverseTransactionCommandValidator : AbstractValidator<Rever
         RuleFor(x => x.RequestId).NotEmpty().MaximumLength(128);
         RuleFor(x => x.OriginalTransactionId).NotEmpty();
         RuleFor(x => x.Reason).NotEmpty().MinimumLength(5).MaximumLength(500)
-            .WithMessage("Ters kayit gerekcesi en az 5 karakter olmalidir.");
+            .WithMessage("Ters kayıt gerekçesi en az 5 karakter olmalıdır.");
     }
 }
 
@@ -81,7 +81,7 @@ internal sealed class ReverseTransactionCommandHandler(
         {
             return Result.Failure<ReverseTransactionResponse>(Error.NotFound(
                 "ledger.reversal.original_not_found",
-                $"Ters kaydi alinacak islem bulunamadi: {request.OriginalTransactionId}."));
+                $"Ters kaydı alınacak işlem bulunamadı: {request.OriginalTransactionId}."));
         }
 
         var customerLeg = await ResolveCustomerLegAsync(original, cancellationToken);
@@ -113,7 +113,7 @@ internal sealed class ReverseTransactionCommandHandler(
         var submission = new ApprovalSubmission(
             ApprovalRequestTypes.TransactionReversal,
             reversalTransactionId,
-            $"Ters kayit: {amount:N2} {account.Currency} — {account.AccountNumber} ({request.Reason})",
+            $"Ters kayıt: {amount:N2} {account.Currency} — {account.AccountNumber} ({request.Reason})",
             BankOpsJson.Serialize(payload),
             currentUser.UserId,
             currentUser.Role,
@@ -130,7 +130,7 @@ internal sealed class ReverseTransactionCommandHandler(
             // Seed'lenmis kural silinmis olabilir. Ters kayit onaysiz calismaz: acikca reddet.
             return Result.Failure<ReverseTransactionResponse>(Error.Rule(
                 "ledger.reversal.approval_rule_missing",
-                "Ters kayit icin onay kurali tanimli degil; islem onaysiz yapilamaz."));
+                "Ters kayıt için onay kuralı tanımlı değil; işlem onaysız yapılamaz."));
         }
 
         // KARAR NOTU: Ters kayit icin fon BLOKE EDILMEZ. Bloke, "bu para birazdan cikacak"
@@ -138,12 +138,12 @@ internal sealed class ReverseTransactionCommandHandler(
         // edilemez. Bakiye onay aninda yeniden kontrol edilir; yetersizse ters kayit reddedilir.
         workspace.RegisterProcessed(
             request.RequestId, nameof(ReverseTransactionCommand), reversalTransactionId, account.Id,
-            $"Ters kayit onay bekliyor: {amount:F2} {account.Currency} ({request.OriginalTransactionId})");
+            $"Ters kayıt onay bekliyor: {amount:F2} {account.Currency} ({request.OriginalTransactionId})");
 
         await workspace.CommitAsync(cancellationToken);
 
         logger.LogInformation(
-            "Ters kayit onaya sunuldu. Orijinal={OriginalTransactionId}, Ters={ReversalTransactionId}",
+            "Ters kayıt onaya sunuldu. Orijinal={OriginalTransactionId}, Ters={ReversalTransactionId}",
             request.OriginalTransactionId, reversalTransactionId);
 
         return Result.Success(new ReverseTransactionResponse(
@@ -169,6 +169,6 @@ internal sealed class ReverseTransactionCommandHandler(
 
         return Result.Failure<Domain.Accounts.Account>(Error.Rule(
             "ledger.reversal.no_customer_leg",
-            "Bu islemin musteri bacagi yok; yalnizca GL hesaplari arasindaki kayitlar bu uctan ters kaydedilemez."));
+            "Bu işlemin müşteri bacağı yok; yalnızca GL hesapları arasındaki kayıtlar bu uçtan ters kaydedilemez."));
     }
 }

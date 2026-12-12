@@ -24,7 +24,7 @@ function account(overrides: Partial<AccountListItem> = {}): AccountListItem {
   return {
     accountId: USD_ACCOUNT_ID,
     accountNumber: 'TR-USD-001',
-    ownerName: 'Ayse Yilmaz',
+    ownerName: 'Ayşe Yılmaz',
     kind: 'CustomerCurrent',
     currency: 'USD',
     balance: 500,
@@ -88,7 +88,7 @@ async function selectConvertAccounts() {
 
   // `Field` ipucu metnini de <label> icine koydugu icin erisilebilir ad hint'i de icerir
   // (bkz. ProfilePage.test.tsx KARAR NOTU) — bu yuzden hesap alanlari regex ile secilir.
-  await user.selectOptions(await screen.findByLabelText('Islem tipi'), 'convert');
+  await user.selectOptions(await screen.findByLabelText('İşlem tipi'), 'convert');
 
   // Hesaplar `useApiQuery` ile ASENKRON yuklenir; secim yapmadan once secenegin
   // DOM'a girdigini beklemek gerekir, aksi halde selectOptions sessizce hicbir sey secmez.
@@ -100,51 +100,51 @@ async function selectConvertAccounts() {
   return user;
 }
 
-describe('TellerPage — doviz cevrimi', () => {
-  it('gecersiz (bos) tutarla istek sunucuya gitmez', async () => {
+describe('TellerPage — döviz çevrimi', () => {
+  it('geçersiz (boş) tutarla istek sunucuya gitmez', async () => {
     const { calls } = renderPage();
     render(<TellerPage />);
 
     const user = await selectConvertAccounts();
-    await user.type(screen.getByLabelText('Aciklama'), 'Test cevrimi');
-    await user.click(screen.getByRole('button', { name: 'Islemi gerceklestir' }));
+    await user.type(screen.getByLabelText('Açıklama'), 'Test çevrimi');
+    await user.click(screen.getByRole('button', { name: 'İşlemi gerçekleştir' }));
 
     expect(calls.some((c) => c.url.includes('/ledger/transactions/convert'))).toBe(false);
   });
 
-  it('basarili cevrimde uygulanan kur, cevrilen tutar ve komisyon gosterilir', async () => {
+  it('başarılı çevrimde uygulanan kur, çevrilen tutar ve komisyon gösterilir', async () => {
     renderPage();
     render(<TellerPage />);
 
     const user = await selectConvertAccounts();
     await user.type(screen.getByLabelText('Tutar'), '100');
-    await user.type(screen.getByLabelText('Aciklama'), 'Test cevrimi');
-    await user.click(screen.getByRole('button', { name: 'Islemi gerceklestir' }));
+    await user.type(screen.getByLabelText('Açıklama'), 'Test çevrimi');
+    await user.click(screen.getByRole('button', { name: 'İşlemi gerçekleştir' }));
 
     expect(
-      await screen.findByText(/100\.00 USD -> 3432\.75 \(kur 34\.3275, komisyon 17\.25 TRY\)/),
+      await screen.findByText(/100,00 USD -> 3\.432,75 \(kur 34,3275, komisyon 17,25 TRY\)/),
     ).toBeInTheDocument();
   });
 
-  it('desteklenmeyen yon hatasi kullaniciya errorCode ile birlikte gosterilir', async () => {
+  it('desteklenmeyen yön hatası kullanıcıya errorCode ile birlikte gösterilir', async () => {
     renderPage({
       status: 422,
       body: problemDetails(
         422,
         'ledger.fx.unsupported_direction',
-        'Cevrim yalnizca TRY ile yabanci para birimi arasinda desteklenir.',
+        'Çevrim yalnızca TRY ile yabancı para birimi arasında desteklenir.',
       ),
     });
     render(<TellerPage />);
 
     const user = await selectConvertAccounts();
     await user.type(screen.getByLabelText('Tutar'), '100');
-    await user.type(screen.getByLabelText('Aciklama'), 'Test cevrimi');
-    await user.click(screen.getByRole('button', { name: 'Islemi gerceklestir' }));
+    await user.type(screen.getByLabelText('Açıklama'), 'Test çevrimi');
+    await user.click(screen.getByRole('button', { name: 'İşlemi gerçekleştir' }));
 
     expect(
       await screen.findByText(
-        /Cevrim yalnizca TRY ile yabanci para birimi arasinda desteklenir\. \(ledger\.fx\.unsupported_direction\)/,
+        /Çevrim yalnızca TRY ile yabancı para birimi arasında desteklenir\. \(ledger\.fx\.unsupported_direction\)/,
       ),
     ).toBeInTheDocument();
   });

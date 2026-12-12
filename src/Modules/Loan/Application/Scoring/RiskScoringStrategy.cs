@@ -54,18 +54,18 @@ public sealed class RuleBasedRiskScoringStrategy : IRiskScoringStrategy
         {
             case > 0.60m:
                 score -= 45;
-                reasons.Add($"Borc/gelir orani cok yuksek (%{dti * 100:F0}): -45 puan.");
+                reasons.Add($"Borç/gelir oranı çok yüksek (%{dti * 100:F0}): -45 puan.");
                 break;
             case > 0.45m:
                 score -= 30;
-                reasons.Add($"Borc/gelir orani yuksek (%{dti * 100:F0}): -30 puan.");
+                reasons.Add($"Borç/gelir oranı yüksek (%{dti * 100:F0}): -30 puan.");
                 break;
             case > 0.30m:
                 score -= 15;
-                reasons.Add($"Borc/gelir orani orta seviyede (%{dti * 100:F0}): -15 puan.");
+                reasons.Add($"Borç/gelir oranı orta seviyede (%{dti * 100:F0}): -15 puan.");
                 break;
             default:
-                reasons.Add($"Borc/gelir orani saglikli (%{dti * 100:F0}): puan dusumu yok.");
+                reasons.Add($"Borç/gelir oranı sağlıklı (%{dti * 100:F0}): puan düşümü yok.");
                 break;
         }
 
@@ -75,11 +75,11 @@ public sealed class RuleBasedRiskScoringStrategy : IRiskScoringStrategy
         {
             case > 24m:
                 score -= 20;
-                reasons.Add($"Talep edilen tutar aylik gelirin {incomeMultiple:F1} katı: -20 puan.");
+                reasons.Add($"Talep edilen tutar aylık gelirin {incomeMultiple:F1} katı: -20 puan.");
                 break;
             case > 12m:
                 score -= 10;
-                reasons.Add($"Talep edilen tutar aylik gelirin {incomeMultiple:F1} katı: -10 puan.");
+                reasons.Add($"Talep edilen tutar aylık gelirin {incomeMultiple:F1} katı: -10 puan.");
                 break;
         }
 
@@ -99,20 +99,20 @@ public sealed class RuleBasedRiskScoringStrategy : IRiskScoringStrategy
         if (input.MonthlyIncome < 25_000m)
         {
             score -= 10;
-            reasons.Add($"Aylik gelir dusuk bantta ({input.MonthlyIncome:N0} TL): -10 puan.");
+            reasons.Add($"Aylık gelir düşük bantta ({input.MonthlyIncome:N0} TL): -10 puan.");
         }
 
         // 5) Mevcut borcu olmayan musteriye kucuk bir pozitif ayrisma.
         if (input.ExistingMonthlyDebt == 0m)
         {
             score += 5;
-            reasons.Add("Kayitli mevcut borc yok: +5 puan.");
+            reasons.Add("Kayıtlı mevcut borç yok: +5 puan.");
         }
 
         var assessment = RiskAssessment.Create(score, Name, reasons, dti);
 
-        reasons.Add($"Sonuc: {assessment.Score} puan, {assessment.Grade} notu" +
-                    (assessment.IsAutoReject ? " — otomatik red esiginin altinda." : "."));
+        reasons.Add($"Sonuç: {assessment.Score} puan, {assessment.Grade} notu" +
+                    (assessment.IsAutoReject ? " — otomatik red eşiğinin altında." : "."));
 
         return RiskAssessment.Create(score, Name, reasons, dti);
     }

@@ -40,7 +40,7 @@ public sealed class OutboxDeadLetterAlarmTests(BankOpsApiFactory factory)
 
         await Eventually.TrueAsync(
             async () => await _outbox.FindAsync(messageId) is { Status: OutboxMessageStatus.Abandoned },
-            $"mesaj {messageId} dead letter'a dusmedi");
+            $"mesaj {messageId} dead letter'a düşmedi");
 
         return messageId;
     }
@@ -59,7 +59,7 @@ public sealed class OutboxDeadLetterAlarmTests(BankOpsApiFactory factory)
                 var latest = AlarmItems(inbox).FirstOrDefault();
                 return latest.ValueKind == JsonValueKind.Undefined ? (string?)null : latest.ToString();
             },
-            "dead letter alarmi BackOffice gelen kutusuna dusmedi");
+            "dead letter alarmı BackOffice gelen kutusuna düşmedi");
 
         using var document = JsonDocument.Parse(item);
         var notification = document.RootElement;
@@ -99,7 +99,7 @@ public sealed class OutboxDeadLetterAlarmTests(BankOpsApiFactory factory)
 
         await Eventually.TrueAsync(
             async () => AlarmItems(await backOffice.GetAsync("/notifications?take=200")).Any(),
-            "ilk alarm hic dusmedi");
+            "ilk alarm hiç düşmedi");
 
         var countAfterFirst = AlarmItems(await backOffice.GetAsync("/notifications?take=200")).Count();
 
@@ -110,6 +110,6 @@ public sealed class OutboxDeadLetterAlarmTests(BankOpsApiFactory factory)
         await Task.Delay(TimeSpan.FromSeconds(1));
 
         AlarmItems(await backOffice.GetAsync("/notifications?take=200")).Count().Should().Be(
-            countAfterFirst, "ayni 5 dakikalik pencerede ikinci mesaj ikinci bir alarm uretmemeli");
+            countAfterFirst, "aynı 5 dakikalık pencerede ikinci mesaj ikinci bir alarm üretmemeli");
     }
 }

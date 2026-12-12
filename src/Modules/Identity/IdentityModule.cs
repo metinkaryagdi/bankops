@@ -68,10 +68,10 @@ public sealed class IdentityModule : IModule
     private static void RegisterAuthentication(IServiceCollection services, IConfiguration configuration)
     {
         var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
-                  ?? throw new InvalidOperationException("Jwt bolumu appsettings icinde tanimli degil.");
+                  ?? throw new InvalidOperationException("Jwt bölümü appsettings içinde tanımlı değil.");
 
         if (string.IsNullOrWhiteSpace(jwt.SigningKey) || jwt.SigningKey.Length < 32)
-            throw new InvalidOperationException("Jwt:SigningKey en az 32 karakter olmalidir.");
+            throw new InvalidOperationException("Jwt:SigningKey en az 32 karakter olmalıdır.");
 
         services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

@@ -27,7 +27,7 @@ public sealed class OpenAccountCommandValidator : AbstractValidator<OpenAccountC
         RuleFor(x => x.AnnualInterestRatePercent).InclusiveBetween(0m, 100m);
         RuleFor(x => x.Kind)
             .Must(kind => kind is AccountKind.CustomerCurrent or AccountKind.CustomerSavings)
-            .WithMessage("Bu uctan yalnizca musteri hesabi acilabilir. GL hesaplari seed ile olusturulur.");
+            .WithMessage("Bu uçtan yalnızca müşteri hesabı açılabilir. GL hesapları seed ile oluşturulur.");
     }
 }
 
@@ -47,7 +47,7 @@ internal sealed class OpenAccountCommandHandler(
         if (branchId is null)
         {
             return Result.Failure<OpenAccountResponse>(Error.Validation(
-                "ledger.account.branch_required", "Hesap acilacak sube belirtilmelidir."));
+                "ledger.account.branch_required", "Hesap açılacak şube belirtilmelidir."));
         }
 
         var access = LedgerAuthorization.EnsureBranchAccess(currentUser, branchId.Value);

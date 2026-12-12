@@ -16,14 +16,14 @@ export function ApprovalsPage() {
     const comment = comments[request.approvalRequestId] ?? '';
 
     if (!approve && comment.trim().length === 0) {
-      window.alert('Red kararinda gerekce zorunludur.');
+      window.alert('Red kararında gerekçe zorunludur.');
       return;
     }
 
     const action = approve ? 'approve' : 'reject';
     await command.run(
       () => api.post<void>(`/approvals/${request.approvalRequestId}/${action}`, { comment }),
-      approve ? 'Islem onaylandi.' : 'Islem reddedildi.',
+      approve ? 'İşlem onaylandı.' : 'İşlem reddedildi.',
     );
 
     pending.reload();
@@ -36,13 +36,13 @@ export function ApprovalsPage() {
     const comment = comments[request.approvalRequestId] ?? '';
 
     if (comment.trim().length === 0) {
-      window.alert('Geri cekme gerekcesi zorunludur.');
+      window.alert('Geri çekme gerekçesi zorunludur.');
       return;
     }
 
     await command.run(
       () => api.post<void>(`/approvals/${request.approvalRequestId}/withdraw`, { comment }),
-      'Talep geri cekildi; bloke edilen tutar serbest birakiliyor.',
+      'Talep geri çekildi; bloke edilen tutar serbest bırakılıyor.',
     );
 
     pending.reload();
@@ -52,8 +52,8 @@ export function ApprovalsPage() {
   return (
     <>
       <Card
-        title="Onay bekleyen islemler"
-        subtitle="Gorevler ayriligi: kendi baslattiginiz islemi onaylayamazsiniz — bu kural aggregate icinde zorlanir."
+        title="Onay bekleyen işlemler"
+        subtitle="Görevler ayrılığı: kendi başlattığınız işlemi onaylayamazsınız — bu kural aggregate içinde zorlanır."
         actions={<button type="button" className="ghost small" onClick={pending.reload}>Yenile</button>}
       >
         {command.error && <Alert tone="danger">{command.error}</Alert>}
@@ -67,10 +67,10 @@ export function ApprovalsPage() {
           <DataTable
             rows={pending.data ?? []}
             rowKey={(row) => row.approvalRequestId}
-            empty="Onay bekleyen islem yok."
+            empty="Onay bekleyen işlem yok."
             columns={[
               { header: 'Tip', render: (row) => <Badge tone="info">{row.requestType}</Badge> },
-              { header: 'Ozet', render: (row) => row.summary },
+              { header: 'Özet', render: (row) => row.summary },
               {
                 header: 'Tutar',
                 align: 'right',
@@ -78,14 +78,14 @@ export function ApprovalsPage() {
               },
               { header: 'Kural', render: (row) => <span className="mono">{row.matchedRuleCode ?? '—'}</span> },
               { header: 'Gereken rol', render: (row) => <Badge>{row.requiredRole}</Badge> },
-              { header: 'Olusturma', render: (row) => formatDateTime(row.createdAtUtc) },
+              { header: 'Oluşturma', render: (row) => formatDateTime(row.createdAtUtc) },
               {
                 header: 'Karar',
                 render: (row) =>
                   row.canCurrentUserDecide ? (
                     <div className="row">
                       <input
-                        placeholder="Gerekce / not"
+                        placeholder="Gerekçe / not"
                         value={comments[row.approvalRequestId] ?? ''}
                         onChange={(e) =>
                           setComments((current) => ({ ...current, [row.approvalRequestId]: e.target.value }))
@@ -112,7 +112,7 @@ export function ApprovalsPage() {
                   ) : row.canCurrentUserWithdraw ? (
                     <div className="row">
                       <input
-                        placeholder="Geri cekme gerekcesi"
+                        placeholder="Geri çekme gerekçesi"
                         value={comments[row.approvalRequestId] ?? ''}
                         onChange={(e) =>
                           setComments((current) => ({ ...current, [row.approvalRequestId]: e.target.value }))
@@ -126,7 +126,7 @@ export function ApprovalsPage() {
                         title={row.blockedReason ?? undefined}
                         onClick={() => withdraw(row)}
                       >
-                        Talebi geri cek
+                        Talebi geri çek
                       </button>
                     </div>
                   ) : (
@@ -140,17 +140,17 @@ export function ApprovalsPage() {
         )}
       </Card>
 
-      <div className="grid grid--2">
-        <Card title="Karar gecmisi">
+      <div className="grid">
+        <Card title="Karar geçmişi">
           {history.loading ? (
             <Spinner />
           ) : (
             <DataTable
               rows={history.data ?? []}
               rowKey={(row) => row.approvalRequestId}
-              empty="Henuz karara baglanmis talep yok."
+              empty="Henüz karara bağlanmış talep yok."
               columns={[
-                { header: 'Ozet', render: (row) => row.summary },
+                { header: 'Özet', render: (row) => row.summary },
                 { header: 'Durum', render: (row) => <StatusBadge status={row.status} /> },
                 { header: 'Karar', render: (row) => formatDateTime(row.decidedAtUtc) },
                 { header: 'Not', render: (row) => row.decisionComment ?? '—' },
@@ -160,8 +160,8 @@ export function ApprovalsPage() {
         </Card>
 
         <Card
-          title="Onay esikleri"
-          subtitle="Kurallar veritabaninda tutulur; degistirmek icin deploy gerekmez."
+          title="Onay eşikleri"
+          subtitle="Kurallar veritabanında tutulur; değiştirmek için deploy gerekmez."
         >
           {rules.loading ? (
             <Spinner />
@@ -171,14 +171,14 @@ export function ApprovalsPage() {
               rowKey={(row) => row.ruleId}
               columns={[
                 { header: 'Kod', render: (row) => <span className="mono">{row.code}</span> },
-                { header: 'Islem tipi', render: (row) => row.requestType },
+                { header: 'İşlem tipi', render: (row) => row.requestType },
                 {
-                  header: 'Esik',
+                  header: 'Eşik',
                   align: 'right',
                   render: (row) => <Money amount={row.minAmount} currency={row.currency} />,
                 },
                 { header: 'Onaylayan', render: (row) => <Badge>{row.requiredRole}</Badge> },
-                { header: 'Oncelik', align: 'right', render: (row) => row.priority },
+                { header: 'Öncelik', align: 'right', render: (row) => row.priority },
                 {
                   header: 'Durum',
                   render: (row) => <StatusBadge status={row.isActive ? 'Active' : 'Passive'} />,

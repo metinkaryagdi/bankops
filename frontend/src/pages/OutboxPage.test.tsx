@@ -25,7 +25,7 @@ function deadLetter(overrides: Partial<OutboxDeadLetterItem> = {}): OutboxDeadLe
     correlationId: '0HN9TEST0001',
     occurredAtUtc: '2026-03-15T10:00:00Z',
     attemptCount: 8,
-    lastError: 'InvalidOperationException: Hedef hesap bulunamadi.',
+    lastError: 'InvalidOperationException: Hedef hesap bulunamadı.',
     payload: '{"approvalRequestId":"11111111-1111-1111-1111-111111111111"}',
     ...overrides,
   };
@@ -53,7 +53,7 @@ function stubRoutes(listBody: OutboxDeadLetterPage, requeue?: { status: number; 
         eventType: 'BankOps.Shared.Contracts.Approval.ApprovalGrantedIntegrationEvent',
         sourceModule: 'Approval',
         previousAttemptCount: 8,
-        previousError: 'InvalidOperationException: Hedef hesap bulunamadi.',
+        previousError: 'InvalidOperationException: Hedef hesap bulunamadı.',
         requeuedAtUtc: '2026-03-15T11:00:00Z',
       },
     },
@@ -61,8 +61,8 @@ function stubRoutes(listBody: OutboxDeadLetterPage, requeue?: { status: number; 
   });
 }
 
-describe('OutboxPage — dead letter gorunurlugu', () => {
-  it('dusen mesaj kaynak modulu, deneme sayisi ve son hatasiyla listelenir', async () => {
+describe('OutboxPage — dead letter görünürlüğü', () => {
+  it('düşen mesaj kaynak modülü, deneme sayısı ve son hatasıyla listelenir', async () => {
     stubRoutes(page());
 
     render(<OutboxPage />);
@@ -70,10 +70,10 @@ describe('OutboxPage — dead letter gorunurlugu', () => {
     expect(await screen.findByText('ApprovalGrantedIntegrationEvent')).toBeInTheDocument();
     expect(screen.getByText('Approval')).toBeInTheDocument();
     expect(screen.getByText('8')).toBeInTheDocument();
-    expect(screen.getByText(/Hedef hesap bulunamadi/)).toBeInTheDocument();
+    expect(screen.getByText(/Hedef hesap bulunamadı/)).toBeInTheDocument();
   });
 
-  it('detay acildiginda korelasyon kimligi ve payload gosterilir', async () => {
+  it('detay açıldığında korelasyon kimliği ve payload gösterilir', async () => {
     stubRoutes(page());
 
     render(<OutboxPage />);
@@ -86,20 +86,20 @@ describe('OutboxPage — dead letter gorunurlugu', () => {
     expect(screen.getByText(/11111111-1111-1111-1111-111111111111/)).toBeInTheDocument();
   });
 
-  it('kuyruk temizken bekleyen sayaci da gosterilir ve bos durum bildirilir', async () => {
+  it('kuyruk temizken bekleyen sayacı da gösterilir ve boş durum bildirilir', async () => {
     stubRoutes(page({ totalCount: 0, pendingCount: 0, items: [] }));
 
     render(<OutboxPage />);
 
     expect(
-      await screen.findByText('Teslim edilemeyen olay yok — modul iletisimi saglikli.'),
+      await screen.findByText('Teslim edilemeyen olay yok — modül iletişimi sağlıklı.'),
     ).toBeInTheDocument();
     expect(screen.getByText('Kuyrukta bekleyen')).toBeInTheDocument();
   });
 });
 
-describe('OutboxPage — yeniden teslime acma', () => {
-  it('dogru uca POST atar ve teslimin ASENKRON oldugunu soyler', async () => {
+describe('OutboxPage — yeniden teslime açma', () => {
+  it('doğru uca POST atar ve teslimin ASENKRON olduğunu söyler', async () => {
     const { calls } = stubRoutes(page());
 
     render(<OutboxPage />);
@@ -118,18 +118,18 @@ describe('OutboxPage — yeniden teslime acma', () => {
     );
 
     // "Teslim edildi" demek yalan olurdu: mesaj yalnizca kuyruga geri konur.
-    const notice = await screen.findByText(/yeniden teslime acildi/);
-    expect(notice).toHaveTextContent('Teslim birkac saniye icinde denenir');
+    const notice = await screen.findByText(/yeniden teslime açıldı/);
+    expect(notice).toHaveTextContent('Teslim birkaç saniye içinde denenir');
     expect(screen.queryByText(/teslim edildi/i)).not.toBeInTheDocument();
   });
 
-  it('zaten teslim edilmis mesajda sunucu hatasi kodu ile gosterilir', async () => {
+  it('zaten teslim edilmiş mesajda sunucu hatası kodu ile gösterilir', async () => {
     stubRoutes(page(), {
       status: 409,
       body: problemDetails(
         409,
         'batch.outbox.not_dead_lettered',
-        'Yalnizca teslim edilemeyen (dead letter) mesajlar yeniden teslime acilabilir.',
+        'Yalnızca teslim edilemeyen (dead letter) mesajlar yeniden teslime açılabilir.',
       ),
     });
 
@@ -139,8 +139,8 @@ describe('OutboxPage — yeniden teslime acma', () => {
     await user.click(await screen.findByRole('button', { name: 'Yeniden teslime ac' }));
 
     expect(
-      await screen.findByText(/Yalnizca teslim edilemeyen .* \(batch\.outbox\.not_dead_lettered\)/),
+      await screen.findByText(/Yalnızca teslim edilemeyen .* \(batch\.outbox\.not_dead_lettered\)/),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/yeniden teslime acildi/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/yeniden teslime açıldı/)).not.toBeInTheDocument();
   });
 });

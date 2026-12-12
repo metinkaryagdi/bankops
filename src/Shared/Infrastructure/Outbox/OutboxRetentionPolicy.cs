@@ -27,7 +27,7 @@ internal sealed class OutboxRetentionPolicy(
         CancellationToken cancellationToken = default)
     {
         if (RetentionDays <= 0)
-            return RetentionOutcome.Skipped(Name, "Saklama suresi 0 veya negatif: temizlik kapali.");
+            return RetentionOutcome.Skipped(Name, "Saklama süresi 0 veya negatif: temizlik kapalı.");
 
         var cutoff = nowUtc.AddDays(-RetentionDays);
 
@@ -43,7 +43,7 @@ internal sealed class OutboxRetentionPolicy(
         return new RetentionOutcome(
             Name,
             removed,
-            $"{removed} islenmis mesaj silindi ({RetentionDays} gunden eski). " +
+            $"{removed} işlenmiş mesaj silindi ({RetentionDays} günden eski). " +
             $"Teslim edilemeyen {abandoned} mesaj KORUNDU.");
     }
 }

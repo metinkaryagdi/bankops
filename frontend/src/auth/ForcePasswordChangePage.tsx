@@ -35,12 +35,12 @@ export function ForcePasswordChangePage() {
     setLocalError(null);
 
     if (newPassword !== confirmPassword) {
-      setLocalError('Yeni sifre ile tekrari ayni degil.');
+      setLocalError('Yeni şifre ile tekrarı aynı değil.');
       return;
     }
 
     if (newPassword.length < MIN_PASSWORD_LENGTH) {
-      setLocalError(`Yeni sifre en az ${MIN_PASSWORD_LENGTH} karakter olmalidir.`);
+      setLocalError(`Yeni şifre en az ${MIN_PASSWORD_LENGTH} karakter olmalıdır.`);
       return;
     }
 
@@ -56,12 +56,12 @@ export function ForcePasswordChangePage() {
     return (
       <div className="login">
         <div className="login__panel">
-          <h1 className="login__title">Sifre guncellendi</h1>
-          <Alert tone="success" title="Islem tamamlandi">
-            Yeni sifreniz kaydedildi. Devam etmek icin yeniden giris yapin.
+          <h1 className="login__title">Şifre güncellendi</h1>
+          <Alert tone="success" title="İşlem tamamlandı">
+            Yeni şifreniz kaydedildi. Devam etmek için yeniden giriş yapın.
           </Alert>
           <button type="button" style={{ width: '100%' }} onClick={endSessionAfterPasswordChange}>
-            Giris ekranina don
+            Giriş ekranına dön
           </button>
         </div>
       </div>
@@ -71,20 +71,20 @@ export function ForcePasswordChangePage() {
   return (
     <div className="login">
       <div className="login__panel">
-        <h1 className="login__title">Sifreni degistir</h1>
+        <h1 className="login__title">Şifreni değiştir</h1>
         <p className="login__subtitle">
-          {user?.fullName ?? user?.userName} — hesabinin sifresi bir yonetici tarafindan
-          sifirlandi. Devam edebilmek icin once kendi sifreni koymalisin.
+          {user?.fullName ?? user?.userName} — hesabının şifresi bir yönetici tarafından
+          sıfırlandı. Devam edebilmek için önce kendi şifreni koymalısın.
         </p>
 
         {localError && <Alert tone="danger">{localError}</Alert>}
         {command.error && <Alert tone="danger">{command.error}</Alert>}
 
         <form onSubmit={submit}>
-          <Field label="Gecici sifre" hint="Yoneticinin sana ilettigi gecici sifre.">
+          <Field label="Geçici şifre" hint="Yöneticinin sana ilettiği geçici şifre.">
             <input
               type="password"
-              placeholder="Gecici sifreniz"
+              placeholder="Geçici şifreniz"
               autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
@@ -93,10 +93,10 @@ export function ForcePasswordChangePage() {
             />
           </Field>
 
-          <Field label="Yeni sifre" hint={`En az ${MIN_PASSWORD_LENGTH} karakter.`}>
+          <Field label="Yeni şifre" hint={`En az ${MIN_PASSWORD_LENGTH} karakter.`}>
             <input
               type="password"
-              placeholder="Yeni sifre"
+              placeholder="Yeni şifre"
               autoComplete="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
@@ -104,10 +104,10 @@ export function ForcePasswordChangePage() {
             />
           </Field>
 
-          <Field label="Yeni sifre (tekrar)">
+          <Field label="Yeni şifre (tekrar)">
             <input
               type="password"
-              placeholder="Yeni sifre tekrar"
+              placeholder="Yeni şifre tekrar"
               autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -116,7 +116,7 @@ export function ForcePasswordChangePage() {
           </Field>
 
           <button type="submit" disabled={command.busy} style={{ width: '100%' }}>
-            {command.busy ? 'Kaydediliyor...' : 'Sifreyi kaydet'}
+            {command.busy ? 'Kaydediliyor...' : 'Şifreyi kaydet'}
           </button>
         </form>
       </div>

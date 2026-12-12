@@ -45,7 +45,7 @@ internal sealed class LoanApprovalDecisionHandler(
         var payload = BankOpsJson.Deserialize<LoanApprovalPayload>(payloadJson);
         if (payload is null)
         {
-            logger.LogError("Kredi onay payload'i cozulemedi.");
+            logger.LogError("Kredi onay payload'i çözülemedi.");
             return;
         }
 
@@ -54,25 +54,25 @@ internal sealed class LoanApprovalDecisionHandler(
 
         if (application is null)
         {
-            logger.LogError("Onay karari geldi ama basvuru bulunamadi: {ApplicationId}", payload.ApplicationId);
+            logger.LogError("Onay kararı geldi ama başvuru bulunamadı: {ApplicationId}", payload.ApplicationId);
             return;
         }
 
         if (application.Status != LoanApplicationStatus.PendingApproval)
         {
             logger.LogInformation(
-                "Basvuru {ApplicationNumber} zaten '{Status}' durumunda; onay karari atlandi.",
+                "Başvuru {ApplicationNumber} zaten '{Status}' durumunda; onay kararı atlandı.",
                 application.ApplicationNumber, application.Status);
             return;
         }
 
         var result = approved
-            ? application.Approve(checkerUserId, comment ?? "Onaylandi.", clock.UtcNow)
+            ? application.Approve(checkerUserId, comment ?? "Onaylandı.", clock.UtcNow)
             : application.Reject(checkerUserId, comment ?? "Onay reddedildi.", clock.UtcNow);
 
         if (result.IsFailure)
         {
-            logger.LogError("Kredi karari uygulanamadi: {Error}", result.Error);
+            logger.LogError("Kredi kararı uygulanamadı: {Error}", result.Error);
             return;
         }
 
@@ -83,6 +83,6 @@ internal sealed class LoanApprovalDecisionHandler(
         await dbContext.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Kredi basvurusu {ApplicationNumber} -> {Status}", application.ApplicationNumber, application.Status);
+            "Kredi başvurusu {ApplicationNumber} -> {Status}", application.ApplicationNumber, application.Status);
     }
 }

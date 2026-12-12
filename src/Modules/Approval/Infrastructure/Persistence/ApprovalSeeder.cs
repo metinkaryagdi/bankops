@@ -35,7 +35,7 @@ internal sealed class ApprovalSeeder(ApprovalDbContext dbContext, ILogger<Approv
         await dbContext.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Approval kural seti guncellendi: {Count} kural eklendi ({Codes}).",
+            "Approval kural seti güncellendi: {Count} kural eklendi ({Codes}).",
             missing.Count, string.Join(", ", missing.Select(rule => rule.Code)));
     }
 
@@ -49,7 +49,7 @@ internal sealed class ApprovalSeeder(ApprovalDbContext dbContext, ILogger<Approv
                 currency: "TRY",
                 requiredRole: BankOpsRoles.BranchManager,
                 priority: 10,
-                description: "50.000 TL ve uzeri transferler sube muduru onayina duser."),
+                description: "50.000 TL ve üzeri transferler şube müdürü onayına düşer."),
 
             ApprovalRule.Seed(
                 Guid.Parse("e1000000-0000-0000-0000-000000000002"),
@@ -59,7 +59,7 @@ internal sealed class ApprovalSeeder(ApprovalDbContext dbContext, ILogger<Approv
                 currency: "TRY",
                 requiredRole: BankOpsRoles.ComplianceOfficer,
                 priority: 20,
-                description: "500.000 TL ve uzeri transferlerde uyum birimi onayi aranir (daha yuksek oncelik)."),
+                description: "500.000 TL ve üzeri transferlerde uyum birimi onayı aranır (daha yüksek öncelik)."),
 
             // Esik 0: hesap kapatma her zaman cift kontrole tabidir.
             ApprovalRule.Seed(
@@ -70,7 +70,7 @@ internal sealed class ApprovalSeeder(ApprovalDbContext dbContext, ILogger<Approv
                 currency: "TRY",
                 requiredRole: BankOpsRoles.BranchManager,
                 priority: 10,
-                description: "Hesap kapatma her zaman sube muduru onayina duser (esik yok)."),
+                description: "Hesap kapatma her zaman şube müdürü onayına düşer (eşik yok)."),
 
             // Esik 0: ters kayit her tutarda onaya duser. Bir hatanin duzeltilmesi,
             // hatayi yapan kisinin tek basina alabilecegi bir karar degildir.
@@ -82,7 +82,7 @@ internal sealed class ApprovalSeeder(ApprovalDbContext dbContext, ILogger<Approv
                 currency: "TRY",
                 requiredRole: BankOpsRoles.BranchManager,
                 priority: 10,
-                description: "Ters kayit her zaman sube muduru onayina duser (esik yok)."),
+                description: "Ters kayıt her zaman şube müdürü onayına düşer (eşik yok)."),
 
             ApprovalRule.Seed(
                 Guid.Parse("e1000000-0000-0000-0000-000000000003"),
@@ -92,7 +92,7 @@ internal sealed class ApprovalSeeder(ApprovalDbContext dbContext, ILogger<Approv
                 currency: "TRY",
                 requiredRole: BankOpsRoles.BranchManager,
                 priority: 10,
-                description: "100.000 TL ve uzeri kredi basvurulari sube muduru onayina duser."),
+                description: "100.000 TL ve üzeri kredi başvuruları şube müdürü onayına düşer."),
 
             ApprovalRule.Seed(
                 Guid.Parse("e1000000-0000-0000-0000-000000000004"),
@@ -102,6 +102,6 @@ internal sealed class ApprovalSeeder(ApprovalDbContext dbContext, ILogger<Approv
                 currency: "TRY",
                 requiredRole: BankOpsRoles.ComplianceOfficer,
                 priority: 10,
-                description: "Suphe kaydinin kapatilmasi ikinci bir uyum uzmaninin onayini gerektirir.")
+                description: "Şüphe kaydının kapatılması ikinci bir uyum uzmanının onayını gerektirir.")
         ];
 }

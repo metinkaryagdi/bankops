@@ -114,7 +114,7 @@ internal sealed class TransactionScreeningHandler(
         foreach (var @case in newCases)
         {
             logger.LogWarning(
-                "Supheli islem tespit edildi. Kayit={CaseNumber}, Kural={RuleCode}, Hesap={AccountNumber}",
+                "Şüpheli işlem tespit edildi. Kayıt={CaseNumber}, Kural={RuleCode}, Hesap={AccountNumber}",
                 @case.CaseNumber, @case.RuleCode, @case.AccountNumber);
 
             await eventBus.PublishAsync(new SuspiciousActivityDetectedIntegrationEvent(

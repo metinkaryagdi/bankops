@@ -82,11 +82,11 @@ public sealed class MlNetRiskScoringStrategy : IRiskScoringStrategy
 
         var reasons = new List<string>
         {
-            $"Model temerrut olasiligini %{prediction.Probability * 100:F1} olarak tahmin etti.",
-            $"Girdiler: borc/gelir orani %{dti * 100:F0}, gelir carpani {incomeMultiple:F1}x, " +
-            $"vade {input.TermMonths} ay, aylik gelir {input.MonthlyIncome:N0} TL.",
-            "ML.NET modeli puan bazinda gerekce ayristirmaz (SHAP benzeri analiz kapsam disi); " +
-            "bu satir modelin GORDUGU girdileri seffaflik icin ozetler."
+            $"Model temerrüt olasılığını %{prediction.Probability * 100:F1} olarak tahmin etti.",
+            $"Girdiler: borç/gelir oranı %{dti * 100:F0}, gelir çarpanı {incomeMultiple:F1}x, " +
+            $"vade {input.TermMonths} ay, aylık gelir {input.MonthlyIncome:N0} TL.",
+            "ML.NET modeli puan bazında gerekçe ayrıştırmaz (SHAP benzeri analiz kapsam dışı); " +
+            "bu satır modelin GÖRDÜĞÜ girdileri şeffaflık için özetler."
         };
 
         var assessment = RiskAssessment.Create(score, Name, reasons, dti);
@@ -106,7 +106,7 @@ public sealed class MlNetRiskScoringStrategy : IRiskScoringStrategy
         var delta = challenger.Score - championResult.Score;
 
         _logger.LogInformation(
-            "Risk skorlama champion/challenger: sampiyon={ChampionStrategy} skor={ChampionScore} not={ChampionGrade}, " +
+            "Risk skorlama champion/challenger: şampiyon={ChampionStrategy} skor={ChampionScore} not={ChampionGrade}, " +
             "meydan_okuyucu={ChallengerStrategy} skor={ChallengerScore} not={ChallengerGrade}, fark={Delta}",
             championResult.Strategy, championResult.Score, championResult.Grade,
             challenger.Strategy, challenger.Score, challenger.Grade, delta);

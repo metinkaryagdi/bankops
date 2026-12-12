@@ -40,7 +40,7 @@ public sealed class OutboxDeadLetterTests(BankOpsApiFactory factory)
 
         await Eventually.TrueAsync(
             async () => await _outbox.FindAsync(messageId) is { Status: OutboxMessageStatus.Abandoned },
-            $"mesaj {messageId} dead letter'a dusmedi");
+            $"mesaj {messageId} dead letter'a düşmedi");
 
         return messageId;
     }
@@ -65,7 +65,7 @@ public sealed class OutboxDeadLetterTests(BankOpsApiFactory factory)
             .Should().Be(typeof(AccountUnfrozenIntegrationEvent).FullName);
         item.GetProperty("sourceModule").GetString().Should().Be("Ledger");
         item.GetProperty("attemptCount").GetInt32().Should().Be(BankOpsApiFactory.MaxOutboxAttempts);
-        item.GetProperty("lastError").GetString().Should().Contain("Kasitli tuketici hatasi");
+        item.GetProperty("lastError").GetString().Should().Contain("Kasıtlı tüketici hatası");
 
         // Korelasyon kimligi olmadan operator, dusen olayi doguran istegi audit'te bulamaz.
         item.GetProperty("correlationId").GetString().Should().NotBeNullOrWhiteSpace();
@@ -84,7 +84,7 @@ public sealed class OutboxDeadLetterTests(BankOpsApiFactory factory)
 
         response.GetProperty("previousAttemptCount").GetInt32()
             .Should().Be(BankOpsApiFactory.MaxOutboxAttempts);
-        response.GetProperty("previousError").GetString().Should().Contain("Kasitli tuketici hatasi");
+        response.GetProperty("previousError").GetString().Should().Contain("Kasıtlı tüketici hatası");
 
         await _outbox.WaitUntilProcessedAsync(messageId);
 
@@ -92,8 +92,8 @@ public sealed class OutboxDeadLetterTests(BankOpsApiFactory factory)
 
         // Sayac SIFIRLANMASAYDI dispatcher satiri alir almaz "deneme hakki bitmis" der ve
         // ilk hatada tekrar dead letter yapardi; yani dugme tek bir hak bile vermezdi.
-        delivered!.AttemptCount.Should().Be(1, "yeniden teslim taze bir deneme hakkiyla baslar");
-        delivered.LastError.Should().BeNull("basarili teslim onceki hatayi temizler");
+        delivered!.AttemptCount.Should().Be(1, "yeniden teslim taze bir deneme hakkıyla başlar");
+        delivered.LastError.Should().BeNull("başarılı teslim önceki hatayı temizler");
 
         // Ve mesaj listeden dusmus olmali.
         var page = await backOffice.GetAsync($"{DeadLettersPath}?take=200");
@@ -119,9 +119,9 @@ public sealed class OutboxDeadLetterTests(BankOpsApiFactory factory)
                     .Select(row => row.GetProperty("userName").GetString())
                     .FirstOrDefault();
             },
-            "requeue aksiyonu denetim izine yazilmadi");
+            "requeue aksiyonu denetim izine yazılmadı");
 
-        entry.Should().Be(DemoUsers.BackOffice, "denetim izi aksiyonu YAPAN kisiyi tasimalidir");
+        entry.Should().Be(DemoUsers.BackOffice, "denetim izi aksiyonu YAPAN kişiyi taşımalıdır");
 
         await _outbox.WaitUntilProcessedAsync(messageId);
     }
@@ -139,7 +139,7 @@ public sealed class OutboxDeadLetterTests(BankOpsApiFactory factory)
             accountId,
             amount = 250m,
             currency = "TRY",
-            reference = "Dead letter korumasi"
+            reference = "Dead letter koruması"
         });
 
         await _outbox.WaitUntilDrainedAsync();
@@ -153,7 +153,7 @@ public sealed class OutboxDeadLetterTests(BankOpsApiFactory factory)
         (await BankOpsClient.ReadErrorCodeAsync(response)).Should().Be("batch.outbox.not_dead_lettered");
 
         (await _outbox.FindAsync(processed.Id))!.Status
-            .Should().Be(OutboxMessageStatus.Processed, "reddedilen istek satira dokunmamalidir");
+            .Should().Be(OutboxMessageStatus.Processed, "reddedilen istek satıra dokunmamalıdır");
     }
 
     [Fact]

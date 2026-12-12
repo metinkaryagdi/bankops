@@ -33,7 +33,7 @@ internal sealed class LedgerWorkspace(IDocumentSession session, IClock clock, IO
         var account = await session.Events.AggregateStreamAsync<Account>(accountId, token: cancellationToken);
 
         return account is null || !account.Exists
-            ? Result.Failure<Account>(Error.NotFound("ledger.account.not_found", $"Hesap bulunamadi: {accountId}."))
+            ? Result.Failure<Account>(Error.NotFound("ledger.account.not_found", $"Hesap bulunamadı: {accountId}."))
             : Result.Success(account);
     }
 
@@ -43,7 +43,7 @@ internal sealed class LedgerWorkspace(IDocumentSession session, IClock clock, IO
             .FirstOrDefaultAsync(a => a.AccountNumber == accountNumber, cancellationToken);
 
         return summary is null
-            ? Result.Failure<Account>(Error.NotFound("ledger.account.not_found", $"Hesap bulunamadi: {accountNumber}."))
+            ? Result.Failure<Account>(Error.NotFound("ledger.account.not_found", $"Hesap bulunamadı: {accountNumber}."))
             : await LoadAsync(summary.Id, cancellationToken);
     }
 
@@ -67,7 +67,7 @@ internal sealed class LedgerWorkspace(IDocumentSession session, IClock clock, IO
         return summary is null
             ? Result.Failure<Account>(Error.NotFound(
                 "ledger.gl.branch_cash_missing",
-                $"Sube kasa hesabi tanimli degil (branchId={branchId}, currency={currency}). Seed calistirilmis mi?"))
+                $"Şube kasa hesabı tanımlı değil (branchId={branchId}, currency={currency}). Seed çalıştırılmış mi?"))
             : await LoadAsync(summary.Id, cancellationToken);
     }
 
@@ -78,7 +78,7 @@ internal sealed class LedgerWorkspace(IDocumentSession session, IClock clock, IO
             .FirstOrDefaultAsync(a => a.GlCode == glCode, cancellationToken);
 
         return summary is null
-            ? Result.Failure<Account>(Error.NotFound("ledger.gl.not_found", $"GL hesabi bulunamadi: {glCode}."))
+            ? Result.Failure<Account>(Error.NotFound("ledger.gl.not_found", $"GL hesabı bulunamadı: {glCode}."))
             : await LoadAsync(summary.Id, cancellationToken);
     }
 

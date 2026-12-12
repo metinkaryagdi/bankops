@@ -102,7 +102,7 @@ internal sealed class SignalRNotificationDispatcher(
 
         if (newItems.Count == 0)
         {
-            logger.LogDebug("Bildirim zaten teslim edilmis, yeniden yazilmadi. Anahtar={DedupeKey}", dedupeKey);
+            logger.LogDebug("Bildirim zaten teslim edilmiş, yeniden yazılmadı. Anahtar={DedupeKey}", dedupeKey);
             return;
         }
 

@@ -72,14 +72,14 @@ public sealed class JournalEntry
         {
             return Result.Failure<JournalEntry>(Error.Rule(
                 "ledger.journal.too_few_postings",
-                $"Bir yevmiye kaydi en az {MinimumPostings} bacak icermelidir."));
+                $"Bir yevmiye kaydı en az {MinimumPostings} bacak içermelidir."));
         }
 
         if (postings.Any(p => p.Amount <= 0m))
         {
             return Result.Failure<JournalEntry>(Error.Rule(
                 "ledger.journal.non_positive_amount",
-                "Kayit bacaklarinin tutari sifirdan buyuk olmalidir; yon Debit/Credit ile ifade edilir."));
+                "Kayıt bacaklarının tutarı sıfırdan büyük olmalıdır; yön Debit/Credit ile ifade edilir."));
         }
 
         var currencies = postings.Select(p => p.Currency).Distinct(StringComparer.Ordinal).ToList();
@@ -87,7 +87,7 @@ public sealed class JournalEntry
         {
             return Result.Failure<JournalEntry>(Error.Rule(
                 "ledger.journal.mixed_currency",
-                $"Tek yevmiye kaydinda birden fazla para birimi olamaz: {string.Join(", ", currencies)}."));
+                $"Tek yevmiye kaydında birden fazla para birimi olamaz: {string.Join(", ", currencies)}."));
         }
 
         var totalDebits = postings.Where(p => p.Direction == PostingDirection.Debit).Sum(p => p.Amount);
@@ -97,14 +97,14 @@ public sealed class JournalEntry
         {
             return Result.Failure<JournalEntry>(Error.Rule(
                 "ledger.journal.unbalanced",
-                $"Cift tarafli kayit dengesiz: borc {totalDebits:F2} != alacak {totalCredits:F2}."));
+                $"Çift taraflı kayıt dengesiz: borç {totalDebits:F2} != alacak {totalCredits:F2}."));
         }
 
         if (totalDebits == 0m)
         {
             return Result.Failure<JournalEntry>(Error.Rule(
                 "ledger.journal.zero_entry",
-                "Sifir tutarli yevmiye kaydi anlamsizdir."));
+                "Sıfır tutarlı yevmiye kaydı anlamsızdır."));
         }
 
         return Result.Success(new JournalEntry(transactionId, reference, currencies[0], occurredAtUtc, postings));
@@ -119,6 +119,6 @@ public sealed class JournalEntry
         DomainGuard.Against(
             !IsBalanced,
             "ledger.journal.invariant_violated",
-            $"Yevmiye {TransactionId} dengesiz: borc {TotalDebits:F2}, alacak {TotalCredits:F2}.");
+            $"Yevmiye {TransactionId} dengesiz: borç {TotalDebits:F2}, alacak {TotalCredits:F2}.");
     }
 }

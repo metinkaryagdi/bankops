@@ -42,7 +42,7 @@ export function useApiQuery<T>(path: string | null, deps: unknown[] = []): Query
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setError(err instanceof ApiError ? err.message : 'Veri alinamadi.');
+        setError(err instanceof ApiError ? err.message : 'Veri alınamadı.');
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -122,7 +122,7 @@ export function useCursorQuery<TItem, TPage extends { nextCursor?: string | null
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setError(err instanceof ApiError ? err.message : 'Veri alinamadi.');
+        setError(err instanceof ApiError ? err.message : 'Veri alınamadı.');
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -152,7 +152,7 @@ export function useCursorQuery<TItem, TPage extends { nextCursor?: string | null
         nextCursor: result.nextCursor ?? null,
       }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Sonraki sayfa alinamadi.');
+      setError(err instanceof ApiError ? err.message : 'Sonraki sayfa alınamadı.');
     } finally {
       setLoadingMore(false);
     }
@@ -192,7 +192,7 @@ export function useCommand() {
         // destek ekibi log'da aramak icin buna ihtiyac duyar.
         setError(`${err.message} (${err.code})`);
       } else {
-        setError('Beklenmeyen bir hata olustu.');
+        setError('Beklenmeyen bir hata oluştu.');
       }
       return null;
     } finally {

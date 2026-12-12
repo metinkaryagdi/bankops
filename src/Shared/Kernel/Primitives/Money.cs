@@ -30,7 +30,7 @@ public sealed class Money : ValueObject, IComparable<Money>
     public static Money Positive(decimal amount, string currency = DefaultCurrency)
     {
         if (amount <= 0m)
-            throw new ArgumentOutOfRangeException(nameof(amount), amount, "Tutar sifirdan buyuk olmalidir.");
+            throw new ArgumentOutOfRangeException(nameof(amount), amount, "Tutar sıfırdan büyük olmalıdır.");
         return new Money(amount, Normalize(currency));
     }
 
@@ -81,13 +81,13 @@ public sealed class Money : ValueObject, IComparable<Money>
     {
         if (!string.Equals(Currency, other.Currency, StringComparison.Ordinal))
             throw new InvalidOperationException(
-                $"Farkli para birimleri islenemez: {Currency} ile {other.Currency}. FX cevrimi v1 kapsam disi.");
+                $"Farklı para birimleri işlenemez: {Currency} ile {other.Currency}. FX çevrimi v1 kapsam dışı.");
     }
 
     private static string Normalize(string currency)
     {
         if (string.IsNullOrWhiteSpace(currency) || currency.Length != 3)
-            throw new ArgumentException("Para birimi 3 harfli ISO-4217 kodu olmalidir.", nameof(currency));
+            throw new ArgumentException("Para birimi 3 harfli ISO-4217 kodu olmalıdır.", nameof(currency));
         return currency.ToUpperInvariant();
     }
 
@@ -97,5 +97,5 @@ public sealed class Money : ValueObject, IComparable<Money>
         yield return Currency;
     }
 
-    public override string ToString() => $"{Amount.ToString("N2", CultureInfo.InvariantCulture)} {Currency}";
+    public override string ToString() => $"{Amount.ToString("N2", CultureInfo.CurrentCulture)} {Currency}";
 }

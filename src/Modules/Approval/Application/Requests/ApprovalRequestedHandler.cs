@@ -37,7 +37,7 @@ internal sealed class ApprovalRequestedHandler(
         if (alreadyExists)
         {
             logger.LogInformation(
-                "Onay talebi {ApprovalRequestId} zaten mevcut; tekrar teslim atlandi.",
+                "Onay talebi {ApprovalRequestId} zaten mevcut; tekrar teslim atlandı.",
                 notification.ApprovalRequestId);
             return;
         }
@@ -67,7 +67,7 @@ internal sealed class ApprovalRequestedHandler(
         await dbContext.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Onay talebi olusturuldu. Id={ApprovalRequestId}, Tip={RequestType}, Rol={RequiredRole}",
+            "Onay talebi oluşturuldu. Id={ApprovalRequestId}, Tip={RequestType}, Rol={RequiredRole}",
             request.Id, request.RequestType, request.RequiredRole);
     }
 }

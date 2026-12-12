@@ -14,7 +14,7 @@ public sealed class UserLockoutTests
     private static readonly DateTimeOffset Now = new(2026, 3, 15, 10, 0, 0, TimeSpan.Zero);
 
     private static User Teller() => User.Create(
-        "gise.test", "gise@bankops.local", "Gise Test", "hash",
+        "gise.test", "gise@bankops.local", "Gişe Test", "hash",
         BankOpsRoles.Teller, Branch, Now).Value;
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class UserLockoutTests
         var result = user.RecordSuccessfulLogin(afterLockout);
 
         result.IsSuccess.Should().BeTrue();
-        user.LockedUntilUtc.Should().BeNull("basarili giris kilit izini temizler");
+        user.LockedUntilUtc.Should().BeNull("başarılı giriş kilit izini temizler");
         user.LastLoginAtUtc.Should().Be(afterLockout);
     }
 
@@ -92,7 +92,7 @@ public sealed class UserLockoutTests
         var expiry = Now.Add(User.LockoutDuration);
 
         user.IsLockedOut(expiry.AddSeconds(-1)).Should().BeTrue();
-        user.IsLockedOut(expiry).Should().BeFalse("kilit '... saatine kadar' gecerlidir");
+        user.IsLockedOut(expiry).Should().BeFalse("kilit '... saatine kadar' geçerlidir");
     }
 
     [Fact]

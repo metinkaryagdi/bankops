@@ -27,7 +27,7 @@ internal sealed class RunEndOfDayCommandHandler(
         if (businessDate > clock.BusinessDate)
         {
             return Result.Failure<EndOfDayResult>(Error.Validation(
-                "batch.eod.future_date", "Gelecek bir is gunu icin gun sonu calistirilamaz."));
+                "batch.eod.future_date", "Gelecek bir iş günü için gün sonu çalıştırılamaz."));
         }
 
         return await orchestrator.RunAsync(businessDate, currentUser.UserId, isManual: true, cancellationToken);

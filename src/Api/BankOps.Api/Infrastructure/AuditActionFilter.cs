@@ -62,13 +62,13 @@ internal sealed class AuditActionFilter(
                 CorrelationId = currentUser.CorrelationId,
                 IpAddress = currentUser.IpAddress,
                 Summary = $"{method} {context.HttpContext.Request.Path} -> {statusCode} " +
-                          $"({(succeeded ? "basarili" : "reddedildi")}) [{actionName}]"
+                          $"({(succeeded ? "başarılı" : "reddedildi")}) [{ShortActionName(actionName)}]"
             });
         }
         catch (Exception ex)
         {
             // Audit yazimi istegi BASARISIZ YAPMAZ.
-            logger.LogError(ex, "Aksiyon audit kaydi yazilamadi.");
+            logger.LogError(ex, "Aksiyon audit kaydı yazılamadı.");
         }
     }
 
@@ -161,8 +161,20 @@ internal sealed class AuditActionFilter(
         }
         catch
         {
-            return "<okunamadi>";
+            return "<okunamadı>";
         }
+    }
+
+    /// <summary>
+    /// <c>BankOps.Modules.Ledger.Api.AccountsController.Get (BankOps.Modules.Ledger)</c> ->
+    /// <c>AccountsController.Get</c>. Ozet satiri denetim ekraninda okunur; tam nitelikli ad
+    /// orada gurultudur. Modul zaten ayri bir sutunda durur.
+    /// </summary>
+    private static string ShortActionName(string displayName)
+    {
+        var withoutAssembly = displayName.Split(" (", 2)[0];
+        var parts = withoutAssembly.Split('.');
+        return parts.Length >= 2 ? $"{parts[^2]}.{parts[^1]}" : withoutAssembly;
     }
 
     /// <summary><c>BankOps.Modules.Ledger.Api.AccountsController.Get</c> -> <c>Ledger</c>.</summary>

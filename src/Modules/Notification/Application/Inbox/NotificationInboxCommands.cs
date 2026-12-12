@@ -33,7 +33,7 @@ internal sealed class MarkNotificationReadCommandHandler(
         if (item is null)
         {
             return Result.Failure(Error.NotFound(
-                "notification.not_found", "Bildirim bulunamadi."));
+                "notification.not_found", "Bildirim bulunamadı."));
         }
 
         // Tekrarlanan istek hata degildir: ilk okuma zamani korunur.

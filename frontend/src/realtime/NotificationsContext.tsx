@@ -95,8 +95,14 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     };
   }, [user, nonce]);
 
+  // Baglanti nesneye degil KIMLIGE baglidir: giriste profil iki kez yuklenir (login akisi
+  // ve token degisimini izleyen effect) ve her seferinde yeni bir `user` nesnesi gelir.
+  // Nesneye baglansaydi ilk baglanti "negotiate" sirasinda kapatilip yeniden acilir,
+  // konsola her giriste bir hata duserdi.
+  const userId = user?.userId ?? null;
+
   useEffect(() => {
-    if (!token || !user) {
+    if (!token || !userId) {
       setConnected(false);
       return;
     }
@@ -138,7 +144,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       disposed = true;
       void connection.stop();
     };
-  }, [token, user, scheduleReload]);
+  }, [token, userId, scheduleReload]);
 
   useEffect(
     () => () => {
@@ -218,6 +224,6 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
 export function useNotifications(): NotificationsState {
   const context = useContext(NotificationsContext);
-  if (!context) throw new Error('useNotifications yalnizca NotificationsProvider icinde kullanilabilir.');
+  if (!context) throw new Error('useNotifications yalnızca NotificationsProvider içinde kullanılabilir.');
   return context;
 }

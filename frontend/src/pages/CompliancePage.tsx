@@ -10,19 +10,19 @@ export function CompliancePage() {
   const [notes, setNotes] = useState<Record<string, string>>({});
 
   async function startReview(caseId: string) {
-    await command.run(() => api.post<void>(`/compliance/cases/${caseId}/start-review`), 'Kayit incelemeye alindi.');
+    await command.run(() => api.post<void>(`/compliance/cases/${caseId}/start-review`), 'Kayıt incelemeye alındı.');
     cases.reload();
   }
 
   async function requestRelease(caseId: string) {
     const note = notes[caseId] ?? '';
     if (note.trim().length < 10) {
-      window.alert('Serbest birakma gerekcesi en az 10 karakter olmalidir.');
+      window.alert('Serbest bırakma gerekçesi en az 10 karakter olmalıdır.');
       return;
     }
     await command.run(
       () => api.post<unknown>(`/compliance/cases/${caseId}/request-release`, { notes: note }),
-      'Kapatma talebi ikinci bir uyum uzmaninin onayina sunuldu.',
+      'Kapatma talebi ikinci bir uyum uzmanının onayına sunuldu.',
     );
     cases.reload();
   }
@@ -30,14 +30,14 @@ export function CompliancePage() {
   async function escalate(caseId: string) {
     const note = notes[caseId] ?? '';
     if (note.trim().length < 10) {
-      window.alert('Yukseltme gerekcesi en az 10 karakter olmalidir.');
+      window.alert('Yükseltme gerekçesi en az 10 karakter olmalıdır.');
       return;
     }
-    if (!window.confirm('Bu islem musterinin hesabini BLOKE eder. Devam edilsin mi?')) return;
+    if (!window.confirm('Bu işlem müşterinin hesabını BLOKE eder. Devam edilsin mi?')) return;
 
     await command.run(
       () => api.post<void>(`/compliance/cases/${caseId}/escalate`, { notes: note }),
-      'Kayit yukseltildi ve hesap bloke edildi.',
+      'Kayıt yükseltildi ve hesap bloke edildi.',
     );
     cases.reload();
   }
@@ -50,8 +50,8 @@ export function CompliancePage() {
   return (
     <>
       <Card
-        title="Inceleme kuyrugu"
-        subtitle="Kayitlar Ledger event'lerinin AML kural motorundan gecmesiyle otomatik olusur."
+        title="İnceleme kuyruğu"
+        subtitle="Kayıtlar Ledger event'lerinin AML kural motorundan geçmesiyle otomatik oluşur."
         actions={<button type="button" className="ghost small" onClick={cases.reload}>Yenile</button>}
       >
         {command.error && <Alert tone="danger">{command.error}</Alert>}
@@ -65,12 +65,12 @@ export function CompliancePage() {
           <DataTable
             rows={openCases}
             rowKey={(row) => row.caseId}
-            empty="Acik suphe kaydi yok."
+            empty="Açık şüphe kaydı yok."
             columns={[
-              { header: 'Kayit no', render: (row) => <span className="mono">{row.caseNumber}</span> },
+              { header: 'Kayıt no', render: (row) => <span className="mono">{row.caseNumber}</span> },
               { header: 'Hesap', render: (row) => <span className="mono">{row.accountNumber}</span> },
               { header: 'Kural', render: (row) => <Badge tone="info">{row.ruleCode}</Badge> },
-              { header: 'Siddet', render: (row) => <StatusBadge status={row.severity} /> },
+              { header: 'Şiddet', render: (row) => <StatusBadge status={row.severity} /> },
               { header: 'Bulgu', render: (row) => row.description },
               {
                 header: 'Tutar',
@@ -84,13 +84,13 @@ export function CompliancePage() {
                   <div className="row">
                     {row.status === 'Open' && (
                       <button type="button" className="small" disabled={command.busy} onClick={() => startReview(row.caseId)}>
-                        Incelemeye al
+                        İncelemeye al
                       </button>
                     )}
                     {(row.status === 'Open' || row.status === 'UnderReview') && (
                       <>
                         <input
-                          placeholder="Inceleme notu (min 10 karakter)"
+                          placeholder="İnceleme notu (min 10 karakter)"
                           value={notes[row.caseId] ?? ''}
                           onChange={(e) => setNotes((current) => ({ ...current, [row.caseId]: e.target.value }))}
                           style={{ width: 230 }}
@@ -99,7 +99,7 @@ export function CompliancePage() {
                           Kapatma talebi
                         </button>
                         <button type="button" className="danger small" disabled={command.busy} onClick={() => escalate(row.caseId)}>
-                          Yukselt (bloke)
+                          Yükselt (bloke)
                         </button>
                       </>
                     )}
@@ -112,18 +112,18 @@ export function CompliancePage() {
         )}
       </Card>
 
-      <Card title="Sonuclanmis kayitlar">
+      <Card title="Sonuçlanmış kayıtlar">
         <DataTable
           rows={closedCases}
           rowKey={(row) => row.caseId}
-          empty="Sonuclanmis kayit yok."
+          empty="Sonuçlanmış kayıt yok."
           columns={[
-            { header: 'Kayit no', render: (row) => <span className="mono">{row.caseNumber}</span> },
+            { header: 'Kayıt no', render: (row) => <span className="mono">{row.caseNumber}</span> },
             { header: 'Hesap', render: (row) => <span className="mono">{row.accountNumber}</span> },
             { header: 'Kural', render: (row) => row.ruleName },
-            { header: 'Sonuc', render: (row) => <StatusBadge status={row.status} /> },
+            { header: 'Sonuç', render: (row) => <StatusBadge status={row.status} /> },
             { header: 'Not', render: (row) => row.reviewNotes ?? '—' },
-            { header: 'Guncelleme', render: (row) => formatDateTime(row.updatedAtUtc) },
+            { header: 'Güncelleme', render: (row) => formatDateTime(row.updatedAtUtc) },
           ]}
         />
       </Card>

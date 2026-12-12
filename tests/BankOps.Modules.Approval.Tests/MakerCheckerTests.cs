@@ -42,11 +42,11 @@ public sealed class MakerCheckerTests
     {
         var request = Pending();
 
-        var result = request.Approve(Maker, BankOpsRoles.BranchManager, Branch, "kendim onayliyorum", Now);
+        var result = request.Approve(Maker, BankOpsRoles.BranchManager, Branch, "kendim onaylıyorum", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("approval.segregation_of_duties");
-        request.Status.Should().Be(ApprovalStatus.Pending, "reddedilen karar durumu degistirmemelidir.");
+        request.Status.Should().Be(ApprovalStatus.Pending, "reddedilen karar durumu değiştirmemelidir.");
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class MakerCheckerTests
     {
         var request = Pending();
 
-        var result = request.Reject(Maker, BankOpsRoles.BranchManager, Branch, "vazgectim", Now);
+        var result = request.Reject(Maker, BankOpsRoles.BranchManager, Branch, "vazgeçtim", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("approval.segregation_of_duties");
@@ -90,7 +90,7 @@ public sealed class MakerCheckerTests
     {
         var request = Pending(requiredRole: BankOpsRoles.ComplianceOfficer);
 
-        var result = request.Approve(Checker, BankOpsRoles.Admin, checkerBranchId: null, "yonetici karari", Now);
+        var result = request.Approve(Checker, BankOpsRoles.Admin, checkerBranchId: null, "yönetici kararı", Now);
 
         result.IsSuccess.Should().BeTrue();
     }
@@ -111,7 +111,7 @@ public sealed class MakerCheckerTests
     {
         var request = ApprovalRequest.Create(
             Guid.NewGuid(),
-            ApprovalRequestTypes.ComplianceCaseRelease, Guid.NewGuid(), "Kayit kapatma", "{}",
+            ApprovalRequestTypes.ComplianceCaseRelease, Guid.NewGuid(), "Kayıt kapatma", "{}",
             Maker, BankOpsRoles.ComplianceOfficer, branchId: null, amount: null, currency: "TRY",
             requiredRole: BankOpsRoles.ComplianceOfficer, matchedRuleCode: "COMPLIANCE_RELEASE",
             idempotencyKey: null, createdAtUtc: Now);
@@ -159,7 +159,7 @@ public sealed class MakerCheckerTests
     public void Geri_cekilen_talep_karara_baglanamaz()
     {
         var request = Pending();
-        request.Withdraw(Maker, "Yanlis hesap sectim", Now).IsSuccess.Should().BeTrue();
+        request.Withdraw(Maker, "Yanlış hesap seçtim", Now).IsSuccess.Should().BeTrue();
 
         var result = request.Approve(Checker, BankOpsRoles.BranchManager, Branch, null, Now);
 
@@ -173,12 +173,12 @@ public sealed class MakerCheckerTests
     {
         var request = Pending();
 
-        var result = request.Withdraw(Checker, "ben dusureyim", Now);
+        var result = request.Withdraw(Checker, "ben düşüreyim", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("approval.withdraw_not_maker");
         request.Status.Should().Be(ApprovalStatus.Pending,
-            "baskasinin talebini dusurmek gorevler ayriligini dolanmanin sessiz bir yolu olurdu.");
+            "başkasının talebini düşürmek görevler ayrılığını dolanmanın sessiz bir yolu olurdu.");
     }
 
     [Fact]
@@ -199,7 +199,7 @@ public sealed class MakerCheckerTests
         var request = Pending();
         request.Approve(Checker, BankOpsRoles.BranchManager, Branch, "uygundur", Now);
 
-        var result = request.Withdraw(Maker, "vazgectim", Now);
+        var result = request.Withdraw(Maker, "vazgeçtim", Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("approval.already_decided");
@@ -226,7 +226,7 @@ public sealed class MakerCheckerTests
         var @event = request.DomainEvents.OfType<Domain.Events.ApprovalRequestApprovedDomainEvent>().Single();
 
         @event.PayloadJson.Should().Be("""{"amount":75000}""",
-            "motor payload'i yorumlamaz, oldugu gibi consumer'a geri verir.");
+            "motor payload'i yorumlamaz, olduğu gibi consumer'a geri verir.");
         @event.CheckerUserId.Should().Be(Checker);
         @event.MakerUserId.Should().Be(Maker);
     }

@@ -27,7 +27,7 @@ public sealed class EndOfDayRunTests
         run.Steps.Should().BeEmpty();
         run.BusinessDate.Should().Be(BusinessDate);
         run.IsManual.Should().BeTrue();
-        run.Duration.Should().Be(TimeSpan.Zero, "henuz bitmemis bir calismanin suresi olcumlenemez");
+        run.Duration.Should().Be(TimeSpan.Zero, "henüz bitmemiş bir çalışmanın süresi ölçümlenemez");
     }
 
     [Fact]
@@ -35,9 +35,9 @@ public sealed class EndOfDayRunTests
     {
         var run = Started();
 
-        run.RecordStep("Gunluk faiz tahakkuku", succeeded: false, "Ledger erisilemedi", TimeSpan.FromSeconds(2), Start.AddSeconds(2));
-        run.RecordStep("Mutabakat", succeeded: true, "48 yevmiye kaydi dengede", TimeSpan.FromSeconds(3), Start.AddSeconds(5));
-        run.RecordStep("Gunluk ozet raporu", succeeded: true, "Rapor uretildi", TimeSpan.FromSeconds(1), Start.AddSeconds(6));
+        run.RecordStep("Günlük faiz tahakkuku", succeeded: false, "Ledger erişilemedi", TimeSpan.FromSeconds(2), Start.AddSeconds(2));
+        run.RecordStep("Mutabakat", succeeded: true, "48 yevmiye kaydı dengede", TimeSpan.FromSeconds(3), Start.AddSeconds(5));
+        run.RecordStep("Günlük özet raporu", succeeded: true, "Rapor üretildi", TimeSpan.FromSeconds(1), Start.AddSeconds(6));
 
         run.Steps.Should().HaveCount(3);
         run.Steps.Select(s => s.Sequence).Should().Equal(1, 2, 3);
@@ -53,7 +53,7 @@ public sealed class EndOfDayRunTests
     public void Tum_adimlar_basariliysa_calisma_temiz_tamamlanir()
     {
         var run = Started();
-        run.RecordStep("Gunluk faiz tahakkuku", true, "ok", TimeSpan.FromSeconds(1), Start.AddSeconds(1));
+        run.RecordStep("Günlük faiz tahakkuku", true, "ok", TimeSpan.FromSeconds(1), Start.AddSeconds(1));
         run.RecordStep("Mutabakat", true, "ok", TimeSpan.FromSeconds(1), Start.AddSeconds(2));
 
         run.Complete(Start.AddSeconds(2));
@@ -65,7 +65,7 @@ public sealed class EndOfDayRunTests
     public void Tum_adimlar_patlarsa_calisma_failed_olur()
     {
         var run = Started();
-        run.RecordStep("Gunluk faiz tahakkuku", false, "hata", TimeSpan.FromSeconds(1), Start.AddSeconds(1));
+        run.RecordStep("Günlük faiz tahakkuku", false, "hata", TimeSpan.FromSeconds(1), Start.AddSeconds(1));
         run.RecordStep("Mutabakat", false, "hata", TimeSpan.FromSeconds(1), Start.AddSeconds(2));
 
         run.Complete(Start.AddSeconds(2));
@@ -83,7 +83,7 @@ public sealed class EndOfDayRunTests
 
         second.IsFailure.Should().BeTrue();
         second.Error.Code.Should().Be("batch.eod.already_completed");
-        run.CompletedAtUtc.Should().Be(Start.AddSeconds(5), "ilk sonuclanma zamani korunur");
+        run.CompletedAtUtc.Should().Be(Start.AddSeconds(5), "ilk sonuçlanma zamanı korunur");
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class EndOfDayRunTests
         // Surec cokmesi senaryosu: calisma "Running" kalmis, ertesi tetikleme onu kapatir.
         // Aksi halde tek bir cokme, gun sonunun bir daha hic calismamasina sebep olurdu.
         var run = Started();
-        run.RecordStep("Gunluk faiz tahakkuku", true, "ok", TimeSpan.FromSeconds(1), Start.AddSeconds(1));
+        run.RecordStep("Günlük faiz tahakkuku", true, "ok", TimeSpan.FromSeconds(1), Start.AddSeconds(1));
 
         var closedAt = Start.AddHours(2);
         run.MarkFailed(closedAt);

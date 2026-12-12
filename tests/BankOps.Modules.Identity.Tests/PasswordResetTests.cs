@@ -14,7 +14,7 @@ public sealed class PasswordResetTests
     private static readonly DateTimeOffset Now = new(2026, 3, 15, 10, 0, 0, TimeSpan.Zero);
 
     private static User Teller() => User.Create(
-        "gise.test", "gise@bankops.local", "Gise Test", "original-hash",
+        "gise.test", "gise@bankops.local", "Gişe Test", "original-hash",
         BankOpsRoles.Teller, Branch, Now).Value;
 
     [Fact]
@@ -53,12 +53,12 @@ public sealed class PasswordResetTests
     {
         var user = Teller();
         user.ResetPasswordByAdmin("temporary-hash");
-        user.MustChangePassword.Should().BeTrue("on kosul: sifirlama isareti kaldirmis olmali");
+        user.MustChangePassword.Should().BeTrue("on koşul: sıfırlama işareti kaldırmış olmalı");
 
         user.SetPasswordHash("user-chosen-hash");
 
         user.MustChangePassword.Should().BeFalse(
-            "gecici sifreyi kendi secimiyle degistiren kullanici artik zorunlu degisim akisinda degildir");
+            "geçici şifreyi kendi seçimiyle değiştiren kullanıcı artık zorunlu değişim akışında değildir");
         user.PasswordHash.Should().Be("user-chosen-hash");
     }
 }

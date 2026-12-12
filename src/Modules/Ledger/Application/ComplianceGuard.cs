@@ -46,7 +46,7 @@ internal sealed class ComplianceGuard(IComplianceGateway gateway, ILogger<Compli
             // KARAR NOTU: Uyum sorgusu erisilemezse islem DURDURULMAZ (fail-open).
             // Bu kontrol ikincil bir savunma hattidir; birincil tedbir hesap blokesidir.
             // Uyum altyapisindaki bir arizanin tum giseleri durdurmasi daha buyuk bir zarardir.
-            logger.LogError(ex, "Uyum kisiti sorgulanamadi: {AccountNumber}", accountNumber);
+            logger.LogError(ex, "Uyum kısıtı sorgulanamadı: {AccountNumber}", accountNumber);
             return Result.Success();
         }
 
@@ -54,18 +54,18 @@ internal sealed class ComplianceGuard(IComplianceGateway gateway, ILogger<Compli
             return Result.Success();
 
         logger.LogWarning(
-            "Cikis islemi uyum kisiti nedeniyle reddedildi. Hesap={AccountNumber}, AcikKayit={OpenCaseCount}",
+            "Çıkış işlemi uyum kısıtı nedeniyle reddedildi. Hesap={AccountNumber}, AcikKayit={OpenCaseCount}",
             accountNumber, restriction.OpenCaseCount);
 
         return Result.Failure(Error.Rule(
             RestrictedErrorCode,
-            $"{accountNumber} hesabinda acik ve kritik seviyede bir uyum kaydi var; " +
-            "cikis islemi uyum birimi karar verene kadar yapilamaz."));
+            $"{accountNumber} hesabında açık ve kritik seviyede bir uyum kaydı var; " +
+            "çıkış işlemi uyum birimi karar verene kadar yapılamaz."));
     }
 
     private Result Allow(string accountNumber, string reason)
     {
-        logger.LogWarning("Uyum kisiti okunamadi ({Reason}); islem devam ediyor: {AccountNumber}", reason, accountNumber);
+        logger.LogWarning("Uyum kısıtı okunamadı ({Reason}); işlem devam ediyor: {AccountNumber}", reason, accountNumber);
         return Result.Success();
     }
 }

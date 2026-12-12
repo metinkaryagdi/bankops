@@ -12,9 +12,9 @@ public sealed class LoanStateMachineTests
 
     private static LoanApplication Draft(decimal amount = 120_000m, int termMonths = 36) =>
         LoanApplication.Create(
-            "KRD-2026-00001", "Test Musteri", "12345678901", amount, "TRY", termMonths,
+            "KRD-2026-00001", "Test Müşteri", "12345678901", amount, "TRY", termMonths,
             annualInterestRatePercent: 42m, monthlyIncome: 90_000m, existingMonthlyDebt: 5_000m,
-            purpose: "Ihtiyac", branchId: Branch, loanOfficerId: Officer, nowUtc: Now).Value;
+            purpose: "İhtiyaç", branchId: Branch, loanOfficerId: Officer, nowUtc: Now).Value;
 
     [Theory]
     [InlineData(LoanApplicationStatus.Draft, LoanApplicationStatus.UnderReview, true)]
@@ -129,7 +129,7 @@ public sealed class LoanStateMachineTests
         var installment = LoanApplication.CalculateInstallment(100_000m, 42m, 12);
 
         installment.Should().BeApproximately(10_348m, 5m);
-        (installment * 12).Should().BeGreaterThan(100_000m, "faizli geri odeme anaparadan buyuktur.");
+        (installment * 12).Should().BeGreaterThan(100_000m, "faizli geri ödeme anaparadan büyüktür.");
     }
 
     [Fact]

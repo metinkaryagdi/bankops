@@ -77,7 +77,7 @@ internal sealed class ConvertCurrencyCommandHandler(
         if (request.SourceAccountId == request.TargetAccountId)
         {
             return Result.Failure<ConvertCurrencyResponse>(Error.Rule(
-                "ledger.fx.same_account", "Kaynak ve hedef hesap ayni olamaz."));
+                "ledger.fx.same_account", "Kaynak ve hedef hesap aynı olamaz."));
         }
 
         var sourceResult = await workspace.LoadAsync(request.SourceAccountId, cancellationToken);
@@ -101,7 +101,7 @@ internal sealed class ConvertCurrencyCommandHandler(
         {
             return Result.Failure<ConvertCurrencyResponse>(Error.Rule(
                 "ledger.fx.unsupported_direction",
-                $"Cevrim yalnizca TRY ile yabanci para birimi arasinda desteklenir. " +
+                $"Çevrim yalnızca TRY ile yabancı para birimi arasında desteklenir. " +
                 $"Kaynak: {source.Currency}, hedef: {target.Currency}."));
         }
 
@@ -118,7 +118,7 @@ internal sealed class ConvertCurrencyCommandHandler(
         if (rate is null)
         {
             return Result.Failure<ConvertCurrencyResponse>(Error.NotFound(
-                "ledger.fx.rate_not_found", $"{foreignCurrency} icin tanimli bir kur bulunamadi."));
+                "ledger.fx.rate_not_found", $"{foreignCurrency} için tanımlı bir kur bulunamadı."));
         }
 
         var sourceCashResult = await workspace.LoadBranchCashAsync(
@@ -157,11 +157,11 @@ internal sealed class ConvertCurrencyCommandHandler(
         var quote = FxQuote.ForForeignToTry(request.Amount, rate.MidRate, rate.SpreadPercent);
 
         var sourceReference =
-            $"{request.Reference} (doviz cevrimi: {request.Amount:F2} {source.Currency} -> " +
+            $"{request.Reference} (döviz çevrimi: {request.Amount:F2} {source.Currency} -> " +
             $"{quote.ConvertedAmount:F2} TRY, kur {quote.CustomerRate:F4})";
 
         var targetReference =
-            $"{request.Reference} (doviz cevrimi: {request.Amount:F2} {source.Currency} hesabindan)";
+            $"{request.Reference} (döviz çevrimi: {request.Amount:F2} {source.Currency} hesabından)";
 
         // 1) KAYNAK bacak (yabanci para birimi) — Withdraw ile AYNI desen, ikinci bir para
         //    birimine hic karismaz (bkz. ForCurrencyConversionCredit KARAR NOTU).
@@ -177,7 +177,7 @@ internal sealed class ConvertCurrencyCommandHandler(
 
         var sourceCashLeg = sourceCash.PostGeneralLedgerLeg(
             sourceTransactionId, request.RequestId, PostingDirection.Credit, request.Amount, source.Currency,
-            $"Doviz cevrimi karsi bacagi ({source.AccountNumber})", source.Ref, currentUser.UserId, now);
+            $"Döviz çevrimi karşı bacağı ({source.AccountNumber})", source.Ref, currentUser.UserId, now);
         if (sourceCashLeg.IsFailure) return Result.Failure<ConvertCurrencyResponse>(sourceCashLeg.Error);
 
         // 2) HEDEF bacak (TRY) — kasa (mid kur degeri) borc, musteri (musteri kuru) alacak,
@@ -195,7 +195,7 @@ internal sealed class ConvertCurrencyCommandHandler(
         var targetCashLeg = targetCash.PostGeneralLedgerLeg(
             targetTransactionId, request.RequestId, PostingDirection.Debit,
             quote.ConvertedAmount + quote.SpreadIncome, Money.DefaultCurrency,
-            $"Doviz cevrimi karsi bacagi ({target.AccountNumber})", target.Ref, currentUser.UserId, now);
+            $"Döviz çevrimi karşı bacağı ({target.AccountNumber})", target.Ref, currentUser.UserId, now);
         if (targetCashLeg.IsFailure) return Result.Failure<ConvertCurrencyResponse>(targetCashLeg.Error);
 
         Result<GeneralLedgerPosted>? spreadLeg = null;
@@ -203,7 +203,7 @@ internal sealed class ConvertCurrencyCommandHandler(
         {
             var spreadLegResult = spreadIncome.PostGeneralLedgerLeg(
                 targetTransactionId, request.RequestId, PostingDirection.Credit, quote.SpreadIncome,
-                Money.DefaultCurrency, $"Doviz cevrim komisyonu ({source.AccountNumber})", target.Ref,
+                Money.DefaultCurrency, $"Döviz çevrim komisyonu ({source.AccountNumber})", target.Ref,
                 currentUser.UserId, now);
             if (spreadLegResult.IsFailure) return Result.Failure<ConvertCurrencyResponse>(spreadLegResult.Error);
             spreadLeg = spreadLegResult;
@@ -258,11 +258,11 @@ internal sealed class ConvertCurrencyCommandHandler(
         var quote = FxQuote.ForTryToForeign(request.Amount, rate.MidRate, rate.SpreadPercent);
 
         var sourceReference =
-            $"{request.Reference} (doviz cevrimi: {request.Amount:F2} TRY -> " +
+            $"{request.Reference} (döviz çevrimi: {request.Amount:F2} TRY -> " +
             $"{quote.ConvertedAmount:F2} {target.Currency}, kur {quote.CustomerRate:F4})";
 
         var targetReference =
-            $"{request.Reference} (doviz cevrimi: {request.Amount:F2} TRY hesabindan)";
+            $"{request.Reference} (döviz çevrimi: {request.Amount:F2} TRY hesabından)";
 
         // 1) KAYNAK bacak (TRY) — musteri TAM tutarla borclanir, kasa NET (tam - komisyon)
         //    tutarla alacaklanir, fark (varsa) komisyon gelirine alacak.
@@ -279,7 +279,7 @@ internal sealed class ConvertCurrencyCommandHandler(
         var sourceCashLeg = sourceCash.PostGeneralLedgerLeg(
             sourceTransactionId, request.RequestId, PostingDirection.Credit,
             request.Amount - quote.SpreadIncome, Money.DefaultCurrency,
-            $"Doviz cevrimi karsi bacagi ({source.AccountNumber})", source.Ref, currentUser.UserId, now);
+            $"Döviz çevrimi karşı bacağı ({source.AccountNumber})", source.Ref, currentUser.UserId, now);
         if (sourceCashLeg.IsFailure) return Result.Failure<ConvertCurrencyResponse>(sourceCashLeg.Error);
 
         Result<GeneralLedgerPosted>? spreadLeg = null;
@@ -287,7 +287,7 @@ internal sealed class ConvertCurrencyCommandHandler(
         {
             var spreadLegResult = spreadIncome.PostGeneralLedgerLeg(
                 sourceTransactionId, request.RequestId, PostingDirection.Credit, quote.SpreadIncome,
-                Money.DefaultCurrency, $"Doviz cevrim komisyonu ({source.AccountNumber})", source.Ref,
+                Money.DefaultCurrency, $"Döviz çevrim komisyonu ({source.AccountNumber})", source.Ref,
                 currentUser.UserId, now);
             if (spreadLegResult.IsFailure) return Result.Failure<ConvertCurrencyResponse>(spreadLegResult.Error);
             spreadLeg = spreadLegResult;
@@ -307,7 +307,7 @@ internal sealed class ConvertCurrencyCommandHandler(
 
         var targetCashLeg = targetCash.PostGeneralLedgerLeg(
             targetTransactionId, request.RequestId, PostingDirection.Debit, quote.ConvertedAmount, target.Currency,
-            $"Doviz cevrimi karsi bacagi ({target.AccountNumber})", target.Ref, currentUser.UserId, now);
+            $"Döviz çevrimi karşı bacağı ({target.AccountNumber})", target.Ref, currentUser.UserId, now);
         if (targetCashLeg.IsFailure) return Result.Failure<ConvertCurrencyResponse>(targetCashLeg.Error);
 
         // 3) Tek transaction: iki AYRI (her biri kendi icinde dengeli) yevmiye kaydi +

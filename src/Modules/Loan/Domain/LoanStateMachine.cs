@@ -44,6 +44,6 @@ public static class LoanStateMachine
 
         return Result.Failure(Error.Conflict(
             "loan.invalid_transition",
-            $"'{from}' durumundan '{to}' durumuna gecilemez. Izin verilen gecisler: {allowedText}."));
+            $"'{from}' durumundan '{to}' durumuna geçilemez. İzin verilen geçişler: {allowedText}."));
     }
 }

@@ -25,13 +25,13 @@ internal sealed class EndOfDayJob(
         // Gun sonu, KAPANAN gunu isler: gece 23:00'te calisiyorsa bugunu kapatir.
         var businessDate = clock.BusinessDate;
 
-        logger.LogInformation("Zamanlanmis gun sonu tetiklendi. Tarih={BusinessDate}", businessDate);
+        logger.LogInformation("Zamanlanmış gün sonu tetiklendi. Tarih={BusinessDate}", businessDate);
 
         var result = await orchestrator.RunAsync(
             businessDate, SystemUser.SystemUserId, isManual: false, context.CancellationToken);
 
         if (result.IsFailure)
-            logger.LogError("Zamanlanmis gun sonu basarisiz: {Error}", result.Error);
+            logger.LogError("Zamanlanmış gün sonu başarısız: {Error}", result.Error);
     }
 }
 
@@ -57,7 +57,7 @@ internal sealed class DailyInterestAccrualJob(
 
         if (result.IsFailure)
         {
-            logger.LogError("Faiz tahakkuku basarisiz: {Error}", result.Error);
+            logger.LogError("Faiz tahakkuku başarısız: {Error}", result.Error);
             return;
         }
 
@@ -87,7 +87,7 @@ internal sealed class RetentionJob(
         var result = await orchestrator.RunAsync(context.CancellationToken);
 
         logger.LogInformation(
-            "Saklama calismasi bitti. Toplam silinen={Total}, politika={Count}, basarisiz={Failed}",
+            "Saklama çalışması bitti. Toplam silinen={Total}, politika={Count}, başarısız={Failed}",
             result.TotalRemoved, result.Policies.Count, result.Policies.Count(p => !p.Succeeded));
     }
 }
@@ -108,7 +108,7 @@ internal sealed class ReconciliationJob(
 
         if (result.IsFailure)
         {
-            logger.LogError("Mutabakat calistirilamadi: {Error}", result.Error);
+            logger.LogError("Mutabakat çalıştırılamadı: {Error}", result.Error);
             return;
         }
 
@@ -117,7 +117,7 @@ internal sealed class ReconciliationJob(
         if (report.IsClean)
         {
             logger.LogInformation(
-                "Mutabakat temiz. {Entries} yevmiye, borc {Debits} = alacak {Credits}.",
+                "Mutabakat temiz. {Entries} yevmiye, borç {Debits} = alacak {Credits}.",
                 report.JournalEntriesChecked, report.TotalDebits, report.TotalCredits);
         }
         else

@@ -29,7 +29,7 @@ internal sealed class NotificationRetentionPolicy(
         CancellationToken cancellationToken = default)
     {
         if (RetentionDays <= 0)
-            return RetentionOutcome.Skipped(Name, "Saklama suresi 0 veya negatif: temizlik kapali.");
+            return RetentionOutcome.Skipped(Name, "Saklama süresi 0 veya negatif: temizlik kapalı.");
 
         var cutoff = nowUtc.AddDays(-RetentionDays);
 
@@ -42,7 +42,7 @@ internal sealed class NotificationRetentionPolicy(
         return new RetentionOutcome(
             Name,
             removed,
-            $"{removed} okunmus bildirim silindi ({RetentionDays} gunden once okunanlar). " +
-            $"Okunmamis {unread} bildirim yasindan bagimsiz olarak KORUNDU.");
+            $"{removed} okunmuş bildirim silindi ({RetentionDays} günden önce okunanlar). " +
+            $"Okunmamış {unread} bildirim yaşından bağımsız olarak KORUNDU.");
     }
 }

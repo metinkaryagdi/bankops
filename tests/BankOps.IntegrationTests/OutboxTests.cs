@@ -41,7 +41,7 @@ public sealed class OutboxTests(BankOpsApiFactory factory)
                 var rows = await _outbox.ForEventTypeAsync(typeof(MoneyMovementRecordedIntegrationEvent));
                 return rows.Count > before ? rows : null;
             },
-            "para hareketi olayi outbox'a yazilmadi");
+            "para hareketi olayı outbox'a yazılmadı");
 
         var written = messages[^1];
         written.SourceModule.Should().Be("Ledger");
@@ -68,14 +68,14 @@ public sealed class OutboxTests(BankOpsApiFactory factory)
                 var message = await _outbox.FindAsync(messageId);
                 return message is { Status: OutboxMessageStatus.Pending, AttemptCount: > 0 } ? message : null;
             },
-            "basarisiz mesaj yeniden deneme icin isaretlenmedi");
+            "başarısız mesaj yeniden deneme için işaretlenmedi");
 
-        retried.LastError.Should().Contain("Kasitli tuketici hatasi");
+        retried.LastError.Should().Contain("Kasıtlı tüketici hatası");
 
         // Ucuncu denemede tuketici basarili olur.
         await _outbox.WaitUntilProcessedAsync(messageId);
 
-        FlakyConsumer.Attempts.Should().Be(3, "iki basarisiz deneme + bir basarili teslim beklenir");
+        FlakyConsumer.Attempts.Should().Be(3, "iki başarısız deneme + bir başarılı teslim beklenir");
 
         var processed = await _outbox.FindAsync(messageId);
         processed!.AttemptCount.Should().Be(3);
@@ -92,11 +92,11 @@ public sealed class OutboxTests(BankOpsApiFactory factory)
 
         await Eventually.TrueAsync(
             async () => await _outbox.FindAsync(messageId) is { Status: OutboxMessageStatus.Abandoned },
-            "cozulemeyen tip dead letter'a dusmedi");
+            "çözülemeyen tip dead letter'a düşmedi");
 
         var abandoned = await _outbox.FindAsync(messageId);
-        abandoned!.LastError.Should().Contain("cozulemedi");
-        abandoned.AttemptCount.Should().Be(1, "tipi cozulemeyen mesaji yeniden denemek anlamsizdir.");
+        abandoned!.LastError.Should().Contain("çözülemedi");
+        abandoned.AttemptCount.Should().Be(1, "tipi çözülemeyen mesajı yeniden denemek anlamsızdır.");
     }
 
     /// <summary>
@@ -125,10 +125,10 @@ public sealed class OutboxTests(BankOpsApiFactory factory)
         await _outbox.WaitUntilProcessedAsync(granted.Id);
 
         (await TransferScenario.BalanceAsync(teller, transfer.SourceAccountId))
-            .Should().Be(sourceAfterFirst, "ikinci teslim yeni bir borc kaydi uretmemelidir.");
+            .Should().Be(sourceAfterFirst, "ikinci teslim yeni bir borç kaydı üretmemelidir.");
 
         (await TransferScenario.BalanceAsync(teller, transfer.TargetAccountId))
-            .Should().Be(targetAfterFirst, "ikinci teslim yeni bir alacak kaydi uretmemelidir.");
+            .Should().Be(targetAfterFirst, "ikinci teslim yeni bir alacak kaydı üretmemelidir.");
     }
 
     [Fact]

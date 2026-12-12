@@ -18,7 +18,7 @@ public static class Eventually
         var result = await TryAsync(probe, timeout);
 
         return result ?? throw new TimeoutException(
-            $"Beklenen duruma ulasilamadi ({timeout ?? DefaultTimeout}): {description}");
+            $"Beklenen duruma ulaşılamadı ({timeout ?? DefaultTimeout}): {description}");
     }
 
     public static async Task TrueAsync(
@@ -35,7 +35,7 @@ public static class Eventually
         }
 
         throw new TimeoutException(
-            $"Beklenen duruma ulasilamadi ({timeout ?? DefaultTimeout}): {description}");
+            $"Beklenen duruma ulaşılamadı ({timeout ?? DefaultTimeout}): {description}");
     }
 
     private static async Task<T?> TryAsync<T>(Func<Task<T?>> probe, TimeSpan? timeout)

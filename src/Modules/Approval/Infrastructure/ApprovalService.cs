@@ -84,7 +84,7 @@ internal sealed class ApprovalService(
             .FirstOrDefaultAsync(r => r.Id == approvalRequestId, cancellationToken);
 
         return request is null
-            ? Result.Failure<ApprovalStatusInfo>(Error.NotFound("approval.not_found", "Onay talebi bulunamadi."))
+            ? Result.Failure<ApprovalStatusInfo>(Error.NotFound("approval.not_found", "Onay talebi bulunamadı."))
             : Result.Success(new ApprovalStatusInfo(
                 request.Id, request.RequestType, request.ReferenceId, request.Status, request.MakerUserId,
                 request.CheckerUserId, request.RequiredRole, request.CreatedAtUtc, request.DecidedAtUtc,

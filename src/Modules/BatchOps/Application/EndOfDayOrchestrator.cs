@@ -55,9 +55,9 @@ internal sealed class EndOfDayOrchestrator(
     IEventBus eventBus,
     ILogger<EndOfDayOrchestrator> logger)
 {
-    public const string InterestAccrualStep = "Gunluk faiz tahakkuku";
+    public const string InterestAccrualStep = "Günlük faiz tahakkuku";
     public const string ReconciliationStep = "Mutabakat";
-    public const string DailySummaryStep = "Gunluk ozet raporu";
+    public const string DailySummaryStep = "Günlük özet raporu";
 
     public async Task<Result<EndOfDayResult>> RunAsync(
         DateOnly businessDate,
@@ -75,7 +75,7 @@ internal sealed class EndOfDayOrchestrator(
         if (alreadyRunning)
         {
             return Result.Failure<EndOfDayResult>(Error.Conflict(
-                "batch.eod.already_running", $"{businessDate:yyyy-MM-dd} icin bir gun sonu calismasi zaten devam ediyor."));
+                "batch.eod.already_running", $"{businessDate:yyyy-MM-dd} için bir gün sonu çalışması zaten devam ediyor."));
         }
 
         var run = EndOfDayRun.Start(businessDate, triggeredByUserId, isManual, clock.UtcNow);
@@ -83,7 +83,7 @@ internal sealed class EndOfDayOrchestrator(
         await dbContext.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Gun sonu basladi. Tarih={BusinessDate}, Calisma={RunId}, Elle={IsManual}",
+            "Gün sonu başladı. Tarih={BusinessDate}, Çalışma={RunId}, Elle={IsManual}",
             businessDate, run.Id, isManual);
 
         try
@@ -94,13 +94,13 @@ internal sealed class EndOfDayOrchestrator(
         {
             // Calisma kaydi ASLA "Running" olarak asili kalmamali; aksi halde
             // sonraki gun sonu denemeleri "zaten calisiyor" diye reddedilir.
-            logger.LogError(ex, "Gun sonu beklenmedik sekilde sonlandi. Calisma={RunId}", run.Id);
+            logger.LogError(ex, "Gün sonu beklenmedik şekilde sonlandı. Çalışma={RunId}", run.Id);
 
             run.MarkFailed(clock.UtcNow);
             await dbContext.SaveChangesAsync(CancellationToken.None);
 
             return Result.Failure<EndOfDayResult>(Error.Unexpected(
-                "batch.eod.failed", $"Gun sonu tamamlanamadi: {ex.Message}"));
+                "batch.eod.failed", $"Gün sonu tamamlanamadı: {ex.Message}"));
         }
     }
 
@@ -121,8 +121,8 @@ internal sealed class EndOfDayOrchestrator(
 
                 var summary = result.Value;
                 var outcome = summary.WasIdempotentReplay
-                    ? "Bu is gunu icin faiz zaten tahakkuk ettirilmis (idempotent atlama)."
-                    : $"{summary.AccountsProcessed} hesaba toplam {summary.TotalAccrued:N2} {summary.Currency} faiz islendi.";
+                    ? "Bu iş günü için faiz zaten tahakkuk ettirilmiş (idempotent atlama)."
+                    : $"{summary.AccountsProcessed} hesaba toplam {summary.TotalAccrued:N2} {summary.Currency} faiz işlendi.";
 
                 return (true, outcome, summary);
             }, cancellationToken);
@@ -136,9 +136,9 @@ internal sealed class EndOfDayOrchestrator(
 
                 var report = result.Value;
                 var outcome = report.IsClean
-                    ? $"{report.JournalEntriesChecked} yevmiye kaydi dengede " +
-                      $"(borc {report.TotalDebits:N2} = alacak {report.TotalCredits:N2}), " +
-                      $"{report.AccountsChecked} hesabin projeksiyonu replay ile birebir."
+                    ? $"{report.JournalEntriesChecked} yevmiye kaydı dengede " +
+                      $"(borç {report.TotalDebits:N2} = alacak {report.TotalCredits:N2}), " +
+                      $"{report.AccountsChecked} hesabın projeksiyonu replay ile birebir."
                     : $"SAPMA: dengeli={report.IsBalanced}, {report.Mismatches.Count} hesapta fark. " +
                       string.Join(" | ", report.Mismatches.Take(5).Select(m => m.Description));
 
@@ -152,7 +152,7 @@ internal sealed class EndOfDayOrchestrator(
         var (summaryOk, summaryOutcome, _) = await RunStepAsync(run, DailySummaryStep, async () =>
         {
             if (reconciliationReport is null)
-                return (false, "Mutabakat sonucu olmadigi icin ozet uretilemedi.", (object?)null);
+                return (false, "Mutabakat sonucu olmadığı için özet üretilemedi.", (object?)null);
 
             snapshot = new DailySummarySnapshot(
                 businessDate,
@@ -177,7 +177,7 @@ internal sealed class EndOfDayOrchestrator(
             dbContext.Reports.Add(report);
             await dbContext.SaveChangesAsync(cancellationToken);
 
-            return (true, $"Rapor uretildi. Temiz mi: {snapshot.IsClean}.", (object?)null);
+            return (true, $"Rapor üretildi. Temiz mi: {(snapshot.IsClean ? "Evet" : "Hayır")}.", (object?)null);
         }, cancellationToken);
 
         run.Complete(clock.UtcNow);
@@ -203,7 +203,7 @@ internal sealed class EndOfDayOrchestrator(
         await dbContext.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Gun sonu bitti. Durum={Status}, Sure={Duration}, Faiz={InterestOk}, Mutabakat={ReconOk}, Ozet={SummaryOk}",
+            "Gün sonu bitti. Durum={Status}, Süre={Duration}, Faiz={InterestOk}, Mutabakat={ReconOk}, Özet={SummaryOk}",
             run.Status, run.Duration, interestOk, reconciliationOk, summaryOk);
 
         _ = interestOutcome;
@@ -234,7 +234,7 @@ internal sealed class EndOfDayOrchestrator(
         catch (Exception ex)
         {
             stopwatch.Stop();
-            logger.LogError(ex, "Gun sonu adimi basarisiz: {StepName}", stepName);
+            logger.LogError(ex, "Gün sonu adımı başarısız: {StepName}", stepName);
 
             await PersistStepAsync(
                 run, stepName, false, $"Beklenmeyen hata: {ex.Message}", stopwatch.Elapsed, cancellationToken);
@@ -279,7 +279,7 @@ internal sealed class EndOfDayOrchestrator(
         {
             stale.MarkFailed(clock.UtcNow);
             logger.LogWarning(
-                "Takilip kalmis gun sonu calismasi kapatildi: {RunId} (baslangic {StartedAt})",
+                "Takılıp kalmış gün sonu çalışması kapatıldı: {RunId} (başlangıç {StartedAt})",
                 stale.Id, stale.StartedAtUtc);
         }
 

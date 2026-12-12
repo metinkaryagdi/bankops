@@ -15,7 +15,7 @@ public sealed class UserRoleAndBranchTests
     private static readonly DateTimeOffset Now = new(2026, 3, 15, 10, 0, 0, TimeSpan.Zero);
 
     private static User Teller() => User.Create(
-        "gise.test", "gise@bankops.local", "Gise Test", "hash",
+        "gise.test", "gise@bankops.local", "Gişe Test", "hash",
         BankOpsRoles.Teller, Branch, Now).Value;
 
     [Theory]
@@ -26,7 +26,7 @@ public sealed class UserRoleAndBranchTests
     [InlineData(BankOpsRoles.BackOffice)]
     public void Admin_disindaki_roller_icin_sube_zorunludur(string role)
     {
-        var result = User.Create("kullanici", "k@bankops.local", "Kullanici", "hash", role, branchId: null, Now);
+        var result = User.Create("kullanıcı", "k@bankops.local", "Kullanıcı", "hash", role, branchId: null, Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("identity.user.branch_required");
@@ -36,7 +36,7 @@ public sealed class UserRoleAndBranchTests
     public void Admin_sube_bagimsiz_olusturulabilir()
     {
         var result = User.Create(
-            "admin2", "admin2@bankops.local", "Admin Iki", "hash", BankOpsRoles.Admin, branchId: null, Now);
+            "admin2", "admin2@bankops.local", "Admin İki", "hash", BankOpsRoles.Admin, branchId: null, Now);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.BranchId.Should().BeNull();
@@ -65,13 +65,13 @@ public sealed class UserRoleAndBranchTests
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("identity.user.invalid_role");
-        user.Role.Should().Be(BankOpsRoles.Teller, "basarisiz degisiklik durumu bozmamalidir");
+        user.Role.Should().Be(BankOpsRoles.Teller, "başarısız değişiklik durumu bozmamalıdır");
     }
 
     [Fact]
     public void Bilinmeyen_rol_reddedilir()
     {
-        var result = User.Create("kullanici", "k@bankops.local", "Kullanici", "hash", "SuperAdmin", Branch, Now);
+        var result = User.Create("kullanıcı", "k@bankops.local", "Kullanıcı", "hash", "SuperAdmin", Branch, Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("identity.user.invalid_role");
@@ -124,7 +124,7 @@ public sealed class UserRoleAndBranchTests
     [InlineData("ab")]
     public void Cok_kisa_kullanici_adi_reddedilir(string userName)
     {
-        var result = User.Create(userName, "k@bankops.local", "Kullanici", "hash", BankOpsRoles.Teller, Branch, Now);
+        var result = User.Create(userName, "k@bankops.local", "Kullanıcı", "hash", BankOpsRoles.Teller, Branch, Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("identity.user.invalid_username");
@@ -134,12 +134,12 @@ public sealed class UserRoleAndBranchTests
     public void Kullanici_adi_ve_eposta_normallestirilir()
     {
         var result = User.Create(
-            "  GISE.Kadikoy ", " GISE@BankOps.Local ", "  Ayse Yilmaz ", "hash", BankOpsRoles.Teller, Branch, Now);
+            "  GISE.Kadikoy ", " GISE@BankOps.Local ", "  Ayşe Yılmaz ", "hash", BankOpsRoles.Teller, Branch, Now);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.UserName.Should().Be("gise.kadikoy");
         result.Value.Email.Should().Be("gise@bankops.local");
-        result.Value.FullName.Should().Be("Ayse Yilmaz");
+        result.Value.FullName.Should().Be("Ayşe Yılmaz");
     }
 
     [Fact]

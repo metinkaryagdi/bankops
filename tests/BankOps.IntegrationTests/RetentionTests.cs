@@ -94,7 +94,7 @@ public sealed class RetentionTests(BankOpsApiFactory factory)
                     Status = OutboxMessageStatus.Abandoned,
                     ProcessedAtUtc = longAgo,
                     AttemptCount = 8,
-                    LastError = "Kasitli dead letter",
+                    LastError = "Kasıtlı dead letter",
                     NextAttemptAtUtc = longAgo
                 });
 
@@ -109,12 +109,12 @@ public sealed class RetentionTests(BankOpsApiFactory factory)
         var outbox = verifyScope.ServiceProvider.GetRequiredService<OutboxDbContext>();
 
         (await outbox.Messages.AnyAsync(m => m.Id == processedId))
-            .Should().BeFalse("islenmis ve suresi dolmus mesaj gurultudur");
+            .Should().BeFalse("işlenmiş ve süresi dolmuş mesaj gürültüdür");
 
         // Teslim edilememis bir olayin temizlik yuzunden yok olmasi, outbox'in butun
         // varlik sebebini cokertirdi.
         (await outbox.Messages.AnyAsync(m => m.Id == deadLetterId))
-            .Should().BeTrue("dead letter elle mudahale bekler, silinemez");
+            .Should().BeTrue("dead letter elle müdahale bekler, silinemez");
 
         // Test artigini birak: dead letter smoke test/outbox saglik kontrolunu bozmasin.
         await outbox.Messages.Where(m => m.Id == deadLetterId).ExecuteDeleteAsync();
@@ -134,12 +134,12 @@ public sealed class RetentionTests(BankOpsApiFactory factory)
 
             var read = NotificationInboxItem.For(
                 userId, $"retention-read-{Guid.NewGuid():N}",
-                new NotificationMessage("test.read", "Okunmus", "govde", NotificationSeverity.Info), longAgo);
+                new NotificationMessage("test.read", "Okunmuş", "gövde", NotificationSeverity.Info), longAgo);
             read.MarkRead(longAgo);
 
             var unread = NotificationInboxItem.For(
                 userId, $"retention-unread-{Guid.NewGuid():N}",
-                new NotificationMessage("test.unread", "Okunmamis", "govde", NotificationSeverity.Info), longAgo);
+                new NotificationMessage("test.unread", "Okunmamış", "gövde", NotificationSeverity.Info), longAgo);
 
             dbContext.Inbox.AddRange(read, unread);
             await dbContext.SaveChangesAsync();
@@ -179,7 +179,7 @@ public sealed class RetentionTests(BankOpsApiFactory factory)
         var compliance = PolicyFor(result, "compliance.transaction_observations");
 
         compliance.GetProperty("removedCount").GetInt32()
-            .Should().Be(0, "365 gunluk saklama suresi icindeki gozlemler silinmez");
+            .Should().Be(0, "365 günlük saklama süresi içindeki gözlemler silinmez");
 
         // Kural motorunun gecmis penceresi saklama suresinin ALT SINIRIDIR.
         compliance.GetProperty("retentionDays").GetInt32().Should().BeGreaterThanOrEqualTo(30);

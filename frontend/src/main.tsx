@@ -7,7 +7,7 @@ import { NotificationsProvider } from './realtime/NotificationsContext';
 import './styles.css';
 
 const container = document.getElementById('root');
-if (!container) throw new Error('#root elementi bulunamadi.');
+if (!container) throw new Error('#root elementi bulunamadı.');
 
 createRoot(container).render(
   <StrictMode>

@@ -26,7 +26,7 @@ public sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCom
         RuleFor(x => x.FullName).NotEmpty().MaximumLength(200);
         RuleFor(x => x.Password).NotEmpty().MinimumLength(8).MaximumLength(128);
         RuleFor(x => x.Role).NotEmpty().Must(BankOpsRoles.IsAssignable)
-            .WithMessage("Gecersiz rol. Atanabilir roller: " + string.Join(", ", BankOpsRoles.All));
+            .WithMessage("Geçersiz rol. Atanabilir roller: " + string.Join(", ", BankOpsRoles.All));
     }
 }
 
@@ -41,12 +41,12 @@ internal sealed class CreateUserCommandHandler(
         var userName = request.UserName.Trim().ToLowerInvariant();
 
         if (await dbContext.Users.AnyAsync(u => u.UserName == userName, cancellationToken))
-            return Result.Failure<Guid>(Error.Conflict("identity.user.duplicate", "Bu kullanici adi zaten kayitli."));
+            return Result.Failure<Guid>(Error.Conflict("identity.user.duplicate", "Bu kullanıcı adı zaten kayıtlı."));
 
         if (request.BranchId is not null &&
             !await dbContext.Branches.AnyAsync(b => b.Id == request.BranchId && b.IsActive, cancellationToken))
         {
-            return Result.Failure<Guid>(Error.NotFound("identity.branch.not_found", "Sube bulunamadi veya pasif."));
+            return Result.Failure<Guid>(Error.NotFound("identity.branch.not_found", "Şube bulunamadı veya pasif."));
         }
 
         var createResult = User.Create(
@@ -76,7 +76,7 @@ internal sealed class ChangeUserRoleCommandHandler(IdentityDbContext dbContext)
     {
         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken);
         if (user is null)
-            return Result.Failure(Error.NotFound("identity.user.not_found", "Kullanici bulunamadi."));
+            return Result.Failure(Error.NotFound("identity.user.not_found", "Kullanıcı bulunamadı."));
 
         var result = user.ChangeRole(request.NewRole, request.NewBranchId);
         if (result.IsFailure) return result;
@@ -94,11 +94,11 @@ internal sealed class DeactivateUserCommandHandler(IdentityDbContext dbContext, 
     public async Task<Result> Handle(DeactivateUserCommand request, CancellationToken cancellationToken)
     {
         if (request.UserId == currentUser.UserId)
-            return Result.Failure(Error.Rule("identity.user.self_deactivate", "Kullanici kendi hesabini pasiflestiremez."));
+            return Result.Failure(Error.Rule("identity.user.self_deactivate", "Kullanıcı kendi hesabını pasifleştiremez."));
 
         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken);
         if (user is null)
-            return Result.Failure(Error.NotFound("identity.user.not_found", "Kullanici bulunamadi."));
+            return Result.Failure(Error.NotFound("identity.user.not_found", "Kullanıcı bulunamadı."));
 
         user.Deactivate();
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -136,11 +136,11 @@ internal sealed class ResetUserPasswordCommandHandler(
         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken);
         if (user is null)
             return Result.Failure<ResetUserPasswordResult>(
-                Error.NotFound("identity.user.not_found", "Kullanici bulunamadi."));
+                Error.NotFound("identity.user.not_found", "Kullanıcı bulunamadı."));
 
         if (!user.IsActive)
             return Result.Failure<ResetUserPasswordResult>(Error.Rule(
-                "identity.user.inactive", "Pasif kullanicinin sifresi sifirlanamaz."));
+                "identity.user.inactive", "Pasif kullanıcının şifresi sıfırlanamaz."));
 
         var now = clock.UtcNow;
         var temporaryPassword = temporaryPasswordGenerator.Generate();

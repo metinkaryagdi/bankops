@@ -31,7 +31,7 @@ public sealed class RejectRequestCommandValidator : AbstractValidator<RejectRequ
     {
         RuleFor(x => x.ApprovalRequestId).NotEmpty();
         RuleFor(x => x.Comment).NotEmpty().MaximumLength(1000)
-            .WithMessage("Red kararinda gerekce zorunludur.");
+            .WithMessage("Red kararında gerekçe zorunludur.");
     }
 }
 
@@ -48,7 +48,7 @@ internal sealed class ApproveRequestCommandHandler(
             .FirstOrDefaultAsync(r => r.Id == request.ApprovalRequestId, cancellationToken);
 
         if (approvalRequest is null)
-            return Result.Failure(Error.NotFound("approval.not_found", "Onay talebi bulunamadi."));
+            return Result.Failure(Error.NotFound("approval.not_found", "Onay talebi bulunamadı."));
 
         // Maker != checker kontrolu aggregate'in icindedir; burada sadece cagriliyor.
         var decision = approvalRequest.Approve(
@@ -72,7 +72,7 @@ internal sealed class ApproveRequestCommandHandler(
         {
             return Result.Failure(Error.Conflict(
                 "approval.concurrent_decision",
-                "Bu talep siz bakarken baska bir kullanici tarafindan karara baglandi. Sayfayi yenileyin."));
+                "Bu talep siz bakarken başka bir kullanıcı tarafından karara bağlandı. Sayfayı yenileyin."));
         }
 
         return Result.Success();
@@ -92,7 +92,7 @@ internal sealed class RejectRequestCommandHandler(
             .FirstOrDefaultAsync(r => r.Id == request.ApprovalRequestId, cancellationToken);
 
         if (approvalRequest is null)
-            return Result.Failure(Error.NotFound("approval.not_found", "Onay talebi bulunamadi."));
+            return Result.Failure(Error.NotFound("approval.not_found", "Onay talebi bulunamadı."));
 
         var decision = approvalRequest.Reject(
             currentUser.UserId, currentUser.Role, currentUser.BranchId, request.Comment, clock.UtcNow);
@@ -112,7 +112,7 @@ internal sealed class RejectRequestCommandHandler(
         {
             return Result.Failure(Error.Conflict(
                 "approval.concurrent_decision",
-                "Bu talep siz bakarken baska bir kullanici tarafindan karara baglandi. Sayfayi yenileyin."));
+                "Bu talep siz bakarken başka bir kullanıcı tarafından karara bağlandı. Sayfayı yenileyin."));
         }
 
         return Result.Success();
@@ -136,7 +136,7 @@ internal sealed class WithdrawRequestCommandHandler(
             .FirstOrDefaultAsync(r => r.Id == request.ApprovalRequestId, cancellationToken);
 
         if (approvalRequest is null)
-            return Result.Failure(Error.NotFound("approval.not_found", "Onay talebi bulunamadi."));
+            return Result.Failure(Error.NotFound("approval.not_found", "Onay talebi bulunamadı."));
 
         // "Yalnizca maker geri cekebilir" kurali aggregate'in icindedir.
         var withdrawal = approvalRequest.Withdraw(currentUser.UserId, request.Reason, clock.UtcNow);
@@ -154,7 +154,7 @@ internal sealed class WithdrawRequestCommandHandler(
         {
             return Result.Failure(Error.Conflict(
                 "approval.concurrent_decision",
-                "Bu talep siz bakarken karara baglandi; artik geri cekilemez."));
+                "Bu talep siz bakarken karara bağlandı; artık geri çekilemez."));
         }
 
         return Result.Success();

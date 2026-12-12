@@ -19,15 +19,15 @@ import { problemDetails, stubFetch, stubFetchRoutes } from '../test/setup';
 async function failing(promise: Promise<unknown>): Promise<ApiError> {
   try {
     await promise;
-    throw new Error('Istek basarisiz olmaliydi ama basarili dondu.');
+    throw new Error('İstek başarısız olmalıydı ama başarılı döndü.');
   } catch (caught) {
     expect(caught).toBeInstanceOf(ApiError);
     return caught as ApiError;
   }
 }
 
-describe('ApiError sozlesmesi', () => {
-  it('ProblemDetails icindeki errorCode alanini okur', async () => {
+describe('ApiError sözleşmesi', () => {
+  it('ProblemDetails içindeki errorCode alanını okur', async () => {
     stubFetch({ status: 422, body: problemDetails(422, 'ledger.insufficient_funds', 'Bakiye yetersiz.') });
 
     const error = await failing(api.post('/ledger/transactions/withdraw', { amount: 1 }));
@@ -38,15 +38,15 @@ describe('ApiError sozlesmesi', () => {
     expect(error.problem.correlationId).toBe('0HN9TEST');
   });
 
-  it('errorCode yoksa title alanina duser', async () => {
-    stubFetch({ status: 500, body: { status: 500, title: 'Internal Server Error', detail: 'patladi' } });
+  it('errorCode yoksa title alanına düşer', async () => {
+    stubFetch({ status: 500, body: { status: 500, title: 'Internal Server Error', detail: 'patladı' } });
 
     const error = await failing(api.get('/ledger/accounts'));
 
     expect(error.code).toBe('Internal Server Error');
   });
 
-  it('govdesiz hata yanitinda bile ApiError uretir', async () => {
+  it('gövdesiz hata yanıtında bile ApiError üretir', async () => {
     stubFetch({ status: 503 });
 
     const error = await failing(api.get('/ledger/accounts'));
@@ -55,10 +55,10 @@ describe('ApiError sozlesmesi', () => {
     expect(error.code).toBe('error');
   });
 
-  it('403 gorevler ayriligi kodunu oldugu gibi tasir', async () => {
+  it('403 görevler ayrılığı kodunu olduğu gibi taşır', async () => {
     stubFetch({
       status: 403,
-      body: problemDetails(403, 'approval.segregation_of_duties', 'Kendi talebinizi onaylayamazsiniz.'),
+      body: problemDetails(403, 'approval.segregation_of_duties', 'Kendi talebinizi onaylayamazsınız.'),
     });
 
     const error = await failing(api.post('/approvals/1/approve'));
@@ -69,7 +69,7 @@ describe('ApiError sozlesmesi', () => {
 });
 
 describe('istek kurulumu', () => {
-  it('token varsa Authorization basligi eklenir', async () => {
+  it('token varsa Authorization başlığı eklenir', async () => {
     setToken('jwt-123');
     const { calls } = stubFetch({ status: 200, body: [] });
 
@@ -81,7 +81,7 @@ describe('istek kurulumu', () => {
     expect(headers.get('Content-Type')).toBeNull();
   });
 
-  it('govde varsa Content-Type eklenir', async () => {
+  it('gövde varsa Content-Type eklenir', async () => {
     const { calls } = stubFetch({ status: 200, body: {} });
 
     await api.post('/ledger/transactions/deposit', { amount: 100 });
@@ -91,15 +91,15 @@ describe('istek kurulumu', () => {
     expect(calls[0].init.body).toBe(JSON.stringify({ amount: 100 }));
   });
 
-  it('204 yanitinda govde ayristirmaya calisilmaz', async () => {
+  it('204 yanıtında gövde ayrıştırmaya çalışılmaz', async () => {
     stubFetch({ status: 204 });
 
-    await expect(api.post('/approvals/1/withdraw', { comment: 'vazgectim' })).resolves.toBeUndefined();
+    await expect(api.post('/approvals/1/withdraw', { comment: 'vazgeçtim' })).resolves.toBeUndefined();
   });
 });
 
-describe('401 davranisi', () => {
-  it('oturum dusunce token temizlenir ve olay yayinlanir', async () => {
+describe('401 davranışı', () => {
+  it('oturum düşünce token temizlenir ve olay yayınlanır', async () => {
     setToken('suresi-dolmus');
 
     let notified = 0;
@@ -107,7 +107,7 @@ describe('401 davranisi', () => {
       notified += 1;
     });
 
-    stubFetch({ status: 401, body: problemDetails(401, 'identity.unauthorized', 'Oturum suresi doldu.') });
+    stubFetch({ status: 401, body: problemDetails(401, 'identity.unauthorized', 'Oturum süresi doldu.') });
 
     const error = await failing(api.get('/approvals/pending'));
 
@@ -119,15 +119,15 @@ describe('401 davranisi', () => {
     expect(notified).toBe(1);
   });
 
-  it('token zaten yokken bosuna olay yayinlanmaz', async () => {
+  it('token zaten yokken boşuna olay yayınlanmaz', async () => {
     let notified = 0;
     window.addEventListener(UNAUTHORIZED_EVENT, () => {
       notified += 1;
     });
 
-    stubFetch({ status: 401, body: problemDetails(401, 'identity.invalid_credentials', 'Hatali sifre.') });
+    stubFetch({ status: 401, body: problemDetails(401, 'identity.invalid_credentials', 'Hatalı şifre.') });
 
-    await api.post('/auth/login', { userName: 'gise', password: 'yanlis' }).catch(() => undefined);
+    await api.post('/auth/login', { userName: 'gişe', password: 'yanlış' }).catch(() => undefined);
 
     // Basarisiz GIRIS denemesi bir oturum dususu degildir; giris ekrani kendi hatasini gosterir.
     expect(notified).toBe(0);
@@ -149,7 +149,7 @@ describe('sessiz yenileme', () => {
     refreshToken: 'yeni-refresh-token',
   };
 
-  it('401 alan istek yenilenip TEKRARLANIR, oturum dusmez', async () => {
+  it('401 alan istek yenilenip TEKRARLANIR, oturum düşmez', async () => {
     setToken('suresi-dolmus');
     setRefreshToken('gecerli-bilet');
 
@@ -160,7 +160,7 @@ describe('sessiz yenileme', () => {
 
     // 1) ilk istek 401, 2) yenileme basarili, 3) tekrar basarili.
     const { calls } = stubFetch(
-      { status: 401, body: problemDetails(401, 'identity.unauthorized', 'Token suresi doldu.') },
+      { status: 401, body: problemDetails(401, 'identity.unauthorized', 'Token süresi doldu.') },
       { status: 200, body: newSession },
       { status: 200, body: [{ approvalRequestId: '1' }] },
     );
@@ -185,7 +185,7 @@ describe('sessiz yenileme', () => {
     expect(notified).toBe(0);
   });
 
-  it('yenileme de basarisizsa oturum dusurulur', async () => {
+  it('yenileme de başarısızsa oturum düşürülür', async () => {
     setToken('suresi-dolmus');
     setRefreshToken('suresi-dolmus-bilet');
 
@@ -197,11 +197,11 @@ describe('sessiz yenileme', () => {
     stubFetchRoutes({
       '/auth/refresh': {
         status: 403,
-        body: problemDetails(403, 'identity.refresh_token.invalid', 'Bilet gecersiz.'),
+        body: problemDetails(403, 'identity.refresh_token.invalid', 'Bilet geçersiz.'),
       },
       '/approvals/pending': {
         status: 401,
-        body: problemDetails(401, 'identity.unauthorized', 'Token suresi doldu.'),
+        body: problemDetails(401, 'identity.unauthorized', 'Token süresi doldu.'),
       },
     });
 
@@ -218,7 +218,7 @@ describe('sessiz yenileme', () => {
 
     const { calls } = stubFetch({
       status: 401,
-      body: problemDetails(401, 'identity.unauthorized', 'Token suresi doldu.'),
+      body: problemDetails(401, 'identity.unauthorized', 'Token süresi doldu.'),
     });
 
     await failing(api.get('/approvals/pending'));
@@ -226,7 +226,7 @@ describe('sessiz yenileme', () => {
     expect(calls.map((c) => c.url)).toEqual(['/api/v1/approvals/pending']);
   });
 
-  it('es zamanli 401 alan istekler TEK bir yenileme yapar', async () => {
+  it('es zamanlı 401 alan istekler TEK bir yenileme yapar', async () => {
     setToken('suresi-dolmus');
     setRefreshToken('gecerli-bilet');
 
@@ -272,8 +272,8 @@ describe('sessiz yenileme', () => {
   });
 });
 
-describe('429 davranisi', () => {
-  it('hiz sinirinda oturum DUSURULMEZ, yalnizca istek reddedilir', async () => {
+describe('429 davranışı', () => {
+  it('hız sınırında oturum DÜŞÜRÜLMEZ, yalnızca istek reddedilir', async () => {
     setToken('gecerli-token');
 
     let notified = 0;
@@ -283,7 +283,7 @@ describe('429 davranisi', () => {
 
     stubFetch({
       status: 429,
-      body: problemDetails(429, 'api.rate_limit.exceeded', 'Cok fazla istek gonderildi. 60 saniye sonra tekrar deneyin.'),
+      body: problemDetails(429, 'api.rate_limit.exceeded', 'Çok fazla istek gönderildi. 60 saniye sonra tekrar deneyin.'),
     });
 
     const error = await failing(api.post('/ledger/transactions/deposit', {}));
@@ -299,7 +299,7 @@ describe('429 davranisi', () => {
 });
 
 describe('token deposu', () => {
-  it('null verildiginde anahtar silinir', () => {
+  it('null verildiğinde anahtar silinir', () => {
     setToken('abc');
     expect(getToken()).toBe('abc');
 

@@ -31,7 +31,7 @@ public static class TransferScenario
             .Select(a => a.GetProperty("accountId").GetGuid())
             .ToList();
 
-        customerAccounts.Should().HaveCountGreaterThanOrEqualTo(2, "demo seed en az iki musteri hesabi olusturur.");
+        customerAccounts.Should().HaveCountGreaterThanOrEqualTo(2, "demo seed en az iki müşteri hesabı oluşturur.");
 
         return (customerAccounts[0], customerAccounts[1]);
     }
@@ -43,7 +43,7 @@ public static class TransferScenario
     /// paylasilan hesapta ayni anda onlarca baska testin urettigi gurultu bu tur kesin
     /// sayimlari flaky yapardi.
     /// </summary>
-    public static async Task<Guid> OpenFreshAccountAsync(BankOpsClient teller, string ownerName = "Test Hesabi")
+    public static async Task<Guid> OpenFreshAccountAsync(BankOpsClient teller, string ownerName = "Test Hesabı")
     {
         var response = await teller.PostAsync("/ledger/accounts", new
         {
@@ -83,7 +83,7 @@ public static class TransferScenario
             accountId = source,
             amount = amount * 2,
             currency = "TRY",
-            reference = "Senaryo fonlamasi"
+            reference = "Senaryo fonlaması"
         });
 
         var sourceBalanceBefore = await BalanceAsync(teller, source);
@@ -116,7 +116,7 @@ public static class TransferScenario
     public static Task WaitUntilPendingAsync(BankOpsClient checker, Guid approvalRequestId) =>
         Eventually.TrueAsync(
             async () => await IsPendingAsync(checker, approvalRequestId),
-            $"onay talebi {approvalRequestId} karar kuyruguna dusmedi");
+            $"onay talebi {approvalRequestId} karar kuyruğuna düşmedi");
 
     public static async Task<bool> IsPendingAsync(BankOpsClient checker, Guid approvalRequestId)
     {
@@ -138,6 +138,6 @@ public static class TransferScenario
             async () => await HeldAmountAsync(reader, transfer.SourceAccountId) == transfer.SourceHeldBefore
                         && await BalanceAsync(reader, transfer.SourceAccountId)
                            == transfer.SourceBalanceBefore - transfer.Amount,
-            "onay sonrasi transfer defterde islenmedi");
+            "onay sonrası transfer defterde işlenmedi");
     }
 }

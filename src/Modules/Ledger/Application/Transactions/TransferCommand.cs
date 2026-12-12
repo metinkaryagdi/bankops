@@ -64,7 +64,7 @@ public sealed class TransferCommandValidator : AbstractValidator<TransferCommand
         RuleFor(x => x.RequestId).NotEmpty().MaximumLength(128);
         RuleFor(x => x.FromAccountId).NotEmpty();
         RuleFor(x => x.ToAccountId).NotEmpty()
-            .NotEqual(x => x.FromAccountId).WithMessage("Kaynak ve hedef hesap ayni olamaz.");
+            .NotEqual(x => x.FromAccountId).WithMessage("Kaynak ve hedef hesap aynı olamaz.");
         RuleFor(x => x.Amount).GreaterThan(0m).LessThanOrEqualTo(10_000_000m);
         RuleFor(x => x.Currency).NotEmpty().Length(3);
         RuleFor(x => x.Reference).NotEmpty().MaximumLength(200);
@@ -234,7 +234,7 @@ internal sealed class TransferCommandHandler(
         await workspace.CommitAsync(cancellationToken);
 
         logger.LogInformation(
-            "Transfer onaya dustu. TransactionId={TransactionId}, Talep={ApprovalRequestId}, Rol={RequiredRole}",
+            "Transfer onaya düştü. TransactionId={TransactionId}, Talep={ApprovalRequestId}, Rol={RequiredRole}",
             transactionId, approvalRequestId, routing.Value.RequiredRole);
 
         return Result.Success(new TransferResponse(

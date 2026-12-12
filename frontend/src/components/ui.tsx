@@ -14,6 +14,14 @@ export function formatMoney(amount: number, currency = 'TRY'): string {
   return `${currencyFormatter.format(amount)} ${currency}`;
 }
 
+/** Kur gibi para birimi tasimayan sayilar icin: `formatNumber(34.3275, 4)` -> "34,3275". */
+export function formatNumber(value: number, fractionDigits = 2): string {
+  return value.toLocaleString('tr-TR', {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  });
+}
+
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
   const parsed = new Date(iso);
@@ -133,7 +141,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
   return <p className="empty">{children}</p>;
 }
 
-export function Spinner({ label = 'Yukleniyor...' }: { label?: string }) {
+export function Spinner({ label = 'Yükleniyor...' }: { label?: string }) {
   return (
     <p className="spinner" role="status">
       {label}
@@ -144,7 +152,7 @@ export function Spinner({ label = 'Yukleniyor...' }: { label?: string }) {
 export function DataTable<T>({
   rows,
   columns,
-  empty = 'Kayit bulunamadi.',
+  empty = 'Kayıt bulunamadı.',
   rowKey,
 }: {
   rows: T[];

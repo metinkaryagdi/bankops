@@ -19,12 +19,12 @@ public sealed class EndOfDayTests(BankOpsApiFactory factory)
         first.GetProperty("status").GetString().Should().Be("Completed");
 
         var firstSteps = first.GetProperty("steps").EnumerateArray().ToList();
-        firstSteps.Should().HaveCount(3, "faiz tahakkuku, mutabakat ve ozet raporu.");
+        firstSteps.Should().HaveCount(3, "faiz tahakkuku, mutabakat ve özet raporu.");
         firstSteps.Should().OnlyContain(step => step.GetProperty("succeeded").GetBoolean(),
-            "bir adim patlasa bile digerleri calisir; burada hepsi basarili olmalidir.");
+            "bir adım patlasa bile diğerleri çalışır; burada hepsi başarılı olmalıdır.");
 
         first.GetProperty("summary").GetProperty("isBalanced").GetBoolean()
-            .Should().BeTrue("gunun toplam borcu toplam alacagina esit olmalidir.");
+            .Should().BeTrue("günün toplam borcu toplam alacağına eşit olmalıdır.");
 
         // Ikinci calistirma: faiz AYNI is gunu icin tekrar tahakkuk ETTIRILMEZ.
         var second = await backOffice.PostAsync("/operations/end-of-day/run", new { });
@@ -36,7 +36,7 @@ public sealed class EndOfDayTests(BankOpsApiFactory factory)
 
         interestStep.GetProperty("succeeded").GetBoolean().Should().BeTrue();
         interestStep.GetProperty("outcome").GetString()
-            .Should().Contain("idempotent", "ikinci calistirma faizi atlamalidir.");
+            .Should().Contain("idempotent", "ikinci çalıştırma faizi atlamalıdır.");
 
         // Mutabakat her calistirmada YENIDEN yapilir — rapor almak idempotent atlamaya tabi degildir.
         second.GetProperty("summary").GetProperty("isBalanced").GetBoolean().Should().BeTrue();
@@ -54,6 +54,6 @@ public sealed class EndOfDayTests(BankOpsApiFactory factory)
         runs.EnumerateArray().Should().NotBeEmpty();
         runs.EnumerateArray().Should().OnlyContain(
             run => run.GetProperty("status").GetString() != "Running",
-            "tamamlanan calismalar 'Running' olarak asili kalmamalidir.");
+            "tamamlanan çalışmalar 'Running' olarak asılı kalmamalıdır.");
     }
 }

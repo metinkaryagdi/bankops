@@ -36,7 +36,7 @@ public sealed class KeysetPaginationTests(BankOpsApiFactory factory)
             .Select(row => row.GetProperty("id").GetInt64())
             .ToList();
 
-        reference.Should().HaveCount(30, "demo akisi 30'dan fazla denetim kaydi uretir");
+        reference.Should().HaveCount(30, "demo akışı 30'dan fazla denetim kaydı üretir");
 
         var walked = new List<long>();
         string? cursor = null;
@@ -48,10 +48,10 @@ public sealed class KeysetPaginationTests(BankOpsApiFactory factory)
 
             walked.AddRange(ItemsOf(response).Select(row => row.GetProperty("id").GetInt64()));
             cursor = NextCursorOf(response);
-            cursor.Should().NotBeNull("30+ kayit varken 3 sayfa sonrasi hala devam etmelidir");
+            cursor.Should().NotBeNull("30+ kayıt varken 3 sayfa sonrası hâlâ devam etmelidir");
         }
 
-        walked.Should().Equal(reference, "imlecle yurumek tek seferde okumakla ayni diziyi vermelidir");
+        walked.Should().Equal(reference, "imleçle yürümek tek seferde okumakla aynı diziyi vermelidir");
         walked.Should().OnlyHaveUniqueItems();
     }
 
@@ -118,7 +118,7 @@ public sealed class KeysetPaginationTests(BankOpsApiFactory factory)
             cursor = NextCursorOf(response);
         }
 
-        lines.Should().HaveCountGreaterThanOrEqualTo(9, "3'er satirlik 3+ sayfa gezildi");
+        lines.Should().HaveCountGreaterThanOrEqualTo(9, "3'er satırlık 3+ sayfa gezildi");
 
         // Ustteki satir kapanis bakiyesini gostermeli: ekstre basligiyla ilk satir ayrilamaz.
         lines[0].GetProperty("runningBalance").GetDecimal().Should().Be(closingBalance!.Value);
@@ -133,7 +133,7 @@ public sealed class KeysetPaginationTests(BankOpsApiFactory factory)
             (current.GetProperty("runningBalance").GetDecimal()
              - current.GetProperty("balanceImpact").GetDecimal())
                 .Should().Be(older.GetProperty("runningBalance").GetDecimal(),
-                    $"{i}. satir ile {i + 1}. satir arasinda yuruyen bakiye zinciri kopmus");
+                    $"{i}. satır ile {i + 1}. satır arasında yürüyen bakiye zinciri kopmuş");
         }
 
         // Ayni satirlar tek sayfada istendiginde de birebir ayni olmali.
@@ -177,7 +177,7 @@ public sealed class KeysetPaginationTests(BankOpsApiFactory factory)
             .Select(row => row.GetProperty("notificationId").GetGuid())
             .ToList();
 
-        reference.Should().HaveCountGreaterThanOrEqualTo(4, "senaryo mudure birden fazla bildirim dusurur");
+        reference.Should().HaveCountGreaterThanOrEqualTo(4, "senaryo müdüre birden fazla bildirim düşürür");
 
         var walked = new List<Guid>();
         var unreadCounts = new List<int>();
@@ -195,7 +195,7 @@ public sealed class KeysetPaginationTests(BankOpsApiFactory factory)
             if (cursor is null) break;
         }
 
-        walked.Should().OnlyHaveUniqueItems("ayni bildirim iki sayfada gorunmemeli");
+        walked.Should().OnlyHaveUniqueItems("aynı bildirim iki sayfada görünmemeli");
         walked.Take(reference.Count).Should().Equal(reference);
 
         // Rozet bir SAYFA bilgisi degil kutu bilgisidir: sayfa degistikce degismemelidir.
@@ -208,7 +208,7 @@ public sealed class KeysetPaginationTests(BankOpsApiFactory factory)
         var manager = await BankOpsClient.SignInAsync(factory, DemoUsers.ManagerKadikoy);
 
         var response = await manager.Http.GetAsync(
-            $"{BankOpsClient.ApiRoot}/notifications?cursor=gecersiz");
+            $"{BankOpsClient.ApiRoot}/notifications?cursor=geçersiz");
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await BankOpsClient.ReadErrorCodeAsync(response)).Should().Be("api.cursor.invalid");

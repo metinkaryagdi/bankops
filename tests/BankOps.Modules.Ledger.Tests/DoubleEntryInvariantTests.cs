@@ -24,7 +24,7 @@ public sealed class DoubleEntryInvariantTests
     public void Para_yatirma_kaydi_daima_dengededir(decimal amount)
     {
         var entry = DoubleEntryBookkeeper.ForDeposit(
-            Guid.NewGuid(), Customer, Cash, amount, "TRY", "Nakit yatirma", Now);
+            Guid.NewGuid(), Customer, Cash, amount, "TRY", "Nakit yatırma", Now);
 
         AssertBalanced(entry, amount);
     }
@@ -34,7 +34,7 @@ public sealed class DoubleEntryInvariantTests
     public void Para_cekme_kaydi_daima_dengededir(decimal amount)
     {
         var entry = DoubleEntryBookkeeper.ForWithdrawal(
-            Guid.NewGuid(), Customer, Cash, amount, "TRY", "Nakit cekme", Now);
+            Guid.NewGuid(), Customer, Cash, amount, "TRY", "Nakit çekme", Now);
 
         AssertBalanced(entry, amount);
     }
@@ -54,7 +54,7 @@ public sealed class DoubleEntryInvariantTests
     public void Faiz_tahakkuku_kaydi_daima_dengededir(decimal amount)
     {
         var entry = DoubleEntryBookkeeper.ForInterestAccrual(
-            Guid.NewGuid(), Customer, InterestExpense, amount, "TRY", "Gunluk faiz", Now);
+            Guid.NewGuid(), Customer, InterestExpense, amount, "TRY", "Günlük faiz", Now);
 
         AssertBalanced(entry, amount);
     }
@@ -64,7 +64,7 @@ public sealed class DoubleEntryInvariantTests
     public void Dis_kaynakli_alacak_kaydi_daima_dengededir(decimal amount)
     {
         var entry = DoubleEntryBookkeeper.ForExternalCredit(
-            Guid.NewGuid(), InterestExpense, Customer, amount, "TRY", "Kredi kullandirimi", Now);
+            Guid.NewGuid(), InterestExpense, Customer, amount, "TRY", "Kredi kullandırımı", Now);
 
         AssertBalanced(entry, amount);
     }
@@ -81,28 +81,28 @@ public sealed class DoubleEntryInvariantTests
     public void Doviz_cevrim_hedef_kaydi_daima_dengededir(decimal convertedAmount, decimal spreadIncome)
     {
         var entry = DoubleEntryBookkeeper.ForCurrencyConversionCredit(
-            Guid.NewGuid(), Cash, Customer, InterestExpense, convertedAmount, spreadIncome, "Doviz cevrimi", Now);
+            Guid.NewGuid(), Cash, Customer, InterestExpense, convertedAmount, spreadIncome, "Döviz çevrimi", Now);
 
         entry.IsSuccess.Should().BeTrue();
         entry.Value.IsBalanced.Should().BeTrue();
         entry.Value.SignedSum.Should().Be(0m);
         entry.Value.TotalDebits.Should().Be(convertedAmount + spreadIncome);
         entry.Value.Postings.Should().HaveCount(spreadIncome > 0m ? 3 : 2,
-            "komisyon sifirsa bacagin kendisi hic olusmamali — sifir tutarli bacak JournalEntry.Create tarafindan reddedilir");
+            "komisyon sıfırsa bacağın kendisi hiç oluşmamalı — sıfır tutarlı bacak JournalEntry.Create tarafından reddedilir");
     }
 
     [Fact]
     public void Doviz_cevrim_hedef_kaydinda_kur_farki_musteri_kuruyla_referans_kuru_arasindaki_farktir()
     {
         var entry = DoubleEntryBookkeeper.ForCurrencyConversionCredit(
-            Guid.NewGuid(), Cash, Customer, InterestExpense, 1_000m, 5m, "Doviz cevrimi", Now).Value;
+            Guid.NewGuid(), Cash, Customer, InterestExpense, 1_000m, 5m, "Döviz çevrimi", Now).Value;
 
         var cashLeg = entry.Postings.Single(p => p.AccountId == Cash.Id);
         var customerLeg = entry.Postings.Single(p => p.AccountId == Customer.Id);
         var spreadLeg = entry.Postings.Single(p => p.AccountId == InterestExpense.Id);
 
         cashLeg.Direction.Should().Be(PostingDirection.Debit);
-        cashLeg.Amount.Should().Be(1_005m, "kasa REFERANS kurla (musteri + komisyon) borclanmali");
+        cashLeg.Amount.Should().Be(1_005m, "kasa REFERANS kurla (müşteri + komisyon) borçlanmalı");
         customerLeg.Direction.Should().Be(PostingDirection.Credit);
         customerLeg.Amount.Should().Be(1_000m);
         spreadLeg.Direction.Should().Be(PostingDirection.Credit);
@@ -114,30 +114,30 @@ public sealed class DoubleEntryInvariantTests
     public void Doviz_cevrim_kaynak_kaydi_daima_dengededir(decimal customerAmount, decimal spreadIncome)
     {
         var entry = DoubleEntryBookkeeper.ForCurrencyConversionDebit(
-            Guid.NewGuid(), Customer, Cash, InterestExpense, customerAmount, spreadIncome, "Doviz cevrimi", Now);
+            Guid.NewGuid(), Customer, Cash, InterestExpense, customerAmount, spreadIncome, "Döviz çevrimi", Now);
 
         entry.IsSuccess.Should().BeTrue();
         entry.Value.IsBalanced.Should().BeTrue();
         entry.Value.SignedSum.Should().Be(0m);
         entry.Value.TotalDebits.Should().Be(customerAmount);
         entry.Value.Postings.Should().HaveCount(spreadIncome > 0m ? 3 : 2,
-            "komisyon sifirsa bacagin kendisi hic olusmamali — sifir tutarli bacak JournalEntry.Create tarafindan reddedilir");
+            "komisyon sıfırsa bacağın kendisi hiç oluşmamalı — sıfır tutarlı bacak JournalEntry.Create tarafından reddedilir");
     }
 
     [Fact]
     public void Doviz_cevrim_kaynak_kaydinda_musteri_tam_kasa_net_komisyon_farki_alir()
     {
         var entry = DoubleEntryBookkeeper.ForCurrencyConversionDebit(
-            Guid.NewGuid(), Customer, Cash, InterestExpense, 1_000m, 5m, "Doviz cevrimi", Now).Value;
+            Guid.NewGuid(), Customer, Cash, InterestExpense, 1_000m, 5m, "Döviz çevrimi", Now).Value;
 
         var customerLeg = entry.Postings.Single(p => p.AccountId == Customer.Id);
         var cashLeg = entry.Postings.Single(p => p.AccountId == Cash.Id);
         var spreadLeg = entry.Postings.Single(p => p.AccountId == InterestExpense.Id);
 
         customerLeg.Direction.Should().Be(PostingDirection.Debit);
-        customerLeg.Amount.Should().Be(1_000m, "musteri TAM tutarla borclanir — komisyon musterinin verdiginden kesilir");
+        customerLeg.Amount.Should().Be(1_000m, "müşteri TAM tutarla borçlanır — komisyon müşterinin verdiğinden kesilir");
         cashLeg.Direction.Should().Be(PostingDirection.Credit);
-        cashLeg.Amount.Should().Be(995m, "kasa NET (musteri - komisyon) tutarla alacaklanir");
+        cashLeg.Amount.Should().Be(995m, "kasa NET (müşteri - komisyon) tutarla alacaklanır");
         spreadLeg.Direction.Should().Be(PostingDirection.Credit);
         spreadLeg.Amount.Should().Be(5m);
     }
@@ -163,13 +163,13 @@ public sealed class DoubleEntryInvariantTests
             runningTotal += entry.Value.SignedSum;
         }
 
-        runningTotal.Should().Be(0m, "her islem kendi icinde dengeli oldugundan toplam da sifir kalmalidir.");
+        runningTotal.Should().Be(0m, "her işlem kendi içinde dengeli olduğundan toplam da sıfır kalmalıdır.");
     }
 
     [Fact]
     public void Dengesiz_kayit_olusturulamaz()
     {
-        var result = JournalEntry.Create(Guid.NewGuid(), "hatali", Now,
+        var result = JournalEntry.Create(Guid.NewGuid(), "hatalı", Now,
         [
             new Posting(Customer.Id, Customer.Number, PostingDirection.Debit, 100m, "TRY"),
             new Posting(Cash.Id, Cash.Number, PostingDirection.Credit, 90m, "TRY")
@@ -195,7 +195,7 @@ public sealed class DoubleEntryInvariantTests
     [Fact]
     public void Farkli_para_birimleri_ayni_kayitta_bulunamaz()
     {
-        var result = JournalEntry.Create(Guid.NewGuid(), "karisik", Now,
+        var result = JournalEntry.Create(Guid.NewGuid(), "karışık", Now,
         [
             new Posting(Customer.Id, Customer.Number, PostingDirection.Debit, 100m, "TRY"),
             new Posting(Cash.Id, Cash.Number, PostingDirection.Credit, 100m, "USD")
@@ -221,7 +221,7 @@ public sealed class DoubleEntryInvariantTests
     [Fact]
     public void Sifir_tutarli_kayit_anlamsizdir()
     {
-        var result = JournalEntry.Create(Guid.NewGuid(), "sifir", Now,
+        var result = JournalEntry.Create(Guid.NewGuid(), "sıfır", Now,
         [
             new Posting(Customer.Id, Customer.Number, PostingDirection.Debit, 0m, "TRY"),
             new Posting(Cash.Id, Cash.Number, PostingDirection.Credit, 0m, "TRY")
@@ -244,7 +244,7 @@ public sealed class DoubleEntryInvariantTests
     public void Cok_bacakli_kayit_da_dengede_olabilir()
     {
         // Ornek: bir odemenin masraf ve anapara olarak iki hesaba bolunmesi.
-        var result = JournalEntry.Create(Guid.NewGuid(), "cok bacakli", Now,
+        var result = JournalEntry.Create(Guid.NewGuid(), "çok bacaklı", Now,
         [
             new Posting(Customer.Id, Customer.Number, PostingDirection.Debit, 1_000m, "TRY"),
             new Posting(Counterparty.Id, Counterparty.Number, PostingDirection.Credit, 950m, "TRY"),
@@ -261,7 +261,7 @@ public sealed class DoubleEntryInvariantTests
     {
         // Bu senaryoya ancak yansima ile ulasilabilir; amac son savunma hattinin
         // gercekten calistigini gostermek. Normal akista buraya asla dusulmez.
-        var entry = JournalEntry.Create(Guid.NewGuid(), "gecerli", Now,
+        var entry = JournalEntry.Create(Guid.NewGuid(), "geçerli", Now,
         [
             new Posting(Customer.Id, Customer.Number, PostingDirection.Debit, 100m, "TRY"),
             new Posting(Cash.Id, Cash.Number, PostingDirection.Credit, 100m, "TRY")
@@ -285,8 +285,8 @@ public sealed class DoubleEntryInvariantTests
         ]);
 
         unbalanced.IsFailure.Should().BeTrue(
-            "dengesiz kayit hic olusturulamadigi icin EnsureBalanced'a giden yol kapalidir; " +
-            $"{nameof(DomainRuleViolationException)} yalnizca kod hatasinda devreye girer.");
+            "dengesiz kayıt hiç oluşturulamadığı için EnsureBalanced'a giden yol kapalıdır; " +
+            $"{nameof(DomainRuleViolationException)} yalnızca kod hatasında devreye girer.");
     }
 
     private static void AssertBalanced(BankOps.Shared.Kernel.Results.Result<JournalEntry> result, decimal amount)

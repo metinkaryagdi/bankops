@@ -56,13 +56,13 @@ internal sealed class RetentionOrchestrator(
                     Succeeded: true, stopwatch.ElapsedMilliseconds));
 
                 logger.LogInformation(
-                    "Saklama politikasi calisti. Tablo={Table}, Silinen={Removed}, Sonuc={Description}",
+                    "Saklama politikası çalıştı. Tablo={Table}, Silinen={Removed}, Sonuç={Description}",
                     outcome.Name, outcome.RemovedCount, outcome.Description);
             }
             catch (Exception ex)
             {
                 stopwatch.Stop();
-                logger.LogError(ex, "Saklama politikasi basarisiz: {Table}", policy.Name);
+                logger.LogError(ex, "Saklama politikası başarısız: {Table}", policy.Name);
 
                 results.Add(new RetentionPolicyResult(
                     policy.Name, policy.RetentionDays, 0, $"Beklenmeyen hata: {ex.Message}",

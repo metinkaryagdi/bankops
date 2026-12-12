@@ -94,19 +94,19 @@ public sealed class Account
         DateTimeOffset nowUtc)
     {
         if (string.IsNullOrWhiteSpace(accountNumber))
-            return Fail<AccountOpened>("ledger.account.invalid_number", "Hesap numarasi zorunludur.", ErrorType.Validation);
+            return Fail<AccountOpened>("ledger.account.invalid_number", "Hesap numarası zorunludur.", ErrorType.Validation);
 
         if (string.IsNullOrWhiteSpace(ownerName))
             return Fail<AccountOpened>("ledger.account.invalid_owner", "Hesap sahibi zorunludur.", ErrorType.Validation);
 
         if (kind.IsGeneralLedger() && string.IsNullOrWhiteSpace(glCode))
-            return Fail<AccountOpened>("ledger.account.gl_code_required", "GL hesabi icin GL kodu zorunludur.", ErrorType.Validation);
+            return Fail<AccountOpened>("ledger.account.gl_code_required", "GL hesabı için GL kodu zorunludur.", ErrorType.Validation);
 
         if (kind.IsCustomerAccount() && !string.IsNullOrWhiteSpace(glCode))
-            return Fail<AccountOpened>("ledger.account.gl_code_not_allowed", "Musteri hesabina GL kodu atanamaz.", ErrorType.Validation);
+            return Fail<AccountOpened>("ledger.account.gl_code_not_allowed", "Müşteri hesabına GL kodu atanamaz.", ErrorType.Validation);
 
         if (annualInterestRatePercent is < 0m or > 100m)
-            return Fail<AccountOpened>("ledger.account.invalid_rate", "Faiz orani 0-100 araliginda olmalidir.", ErrorType.Validation);
+            return Fail<AccountOpened>("ledger.account.invalid_rate", "Faiz oranı 0-100 aralığında olmalıdır.", ErrorType.Validation);
 
         return Result.Success(new AccountOpened(
             accountId, accountNumber, ownerName, kind, currency.ToUpperInvariant(),
@@ -163,7 +163,7 @@ public sealed class Account
         DateTimeOffset nowUtc)
     {
         if (destination.Id == Id)
-            return Fail<TransferInitiated>("ledger.transfer.same_account", "Kaynak ve hedef hesap ayni olamaz.");
+            return Fail<TransferInitiated>("ledger.transfer.same_account", "Kaynak ve hedef hesap aynı olamaz.");
 
         var check = EnsureCanPostMovement(amount, currency);
         if (check.IsFailure) return Result.Failure<TransferInitiated>(check.Error);
@@ -190,13 +190,13 @@ public sealed class Account
         DateTimeOffset nowUtc)
     {
         if (Status == AccountStatus.Closed)
-            return Fail<TransferInitiated>("ledger.account.closed", "Hesap kapali.");
+            return Fail<TransferInitiated>("ledger.account.closed", "Hesap kapalı.");
 
         if (Balance < amount)
         {
             return Fail<TransferInitiated>(
                 "ledger.insufficient_funds",
-                $"Onay sonrasi bakiye yetersiz. Bakiye: {Balance:F2}, gereken: {amount:F2}.");
+                $"Onay sonrası bakiye yetersiz. Bakiye: {Balance:F2}, gereken: {amount:F2}.");
         }
 
         return Result.Success(new TransferInitiated(
@@ -234,7 +234,7 @@ public sealed class Account
         DateTimeOffset nowUtc)
     {
         if (destination.Id == Id)
-            return Fail<TransferHeldForApproval>("ledger.transfer.same_account", "Kaynak ve hedef hesap ayni olamaz.");
+            return Fail<TransferHeldForApproval>("ledger.transfer.same_account", "Kaynak ve hedef hesap aynı olamaz.");
 
         var check = EnsureCanPostMovement(amount, currency);
         if (check.IsFailure) return Result.Failure<TransferHeldForApproval>(check.Error);
@@ -259,7 +259,7 @@ public sealed class Account
         {
             return Fail<TransferRejected>(
                 "ledger.hold.not_found",
-                "Serbest birakilacak bloke tutar bulunamadi (islem zaten sonuclanmis olabilir).",
+                "Serbest bırakılacak bloke tutar bulunamadı (işlem zaten sonuçlanmış olabilir).",
                 ErrorType.Conflict);
         }
 
@@ -276,19 +276,19 @@ public sealed class Account
         DateTimeOffset nowUtc)
     {
         if (Status != AccountStatus.Active)
-            return Fail<InterestAccrued>("ledger.account.not_active", "Hesap aktif degil.");
+            return Fail<InterestAccrued>("ledger.account.not_active", "Hesap aktif değil.");
 
         if (AnnualInterestRatePercent <= 0m)
-            return Fail<InterestAccrued>("ledger.interest.no_rate", "Hesapta faiz orani tanimli degil.");
+            return Fail<InterestAccrued>("ledger.interest.no_rate", "Hesapta faiz oranı tanımlı değil.");
 
         if (Balance <= 0m)
-            return Fail<InterestAccrued>("ledger.interest.no_balance", "Faiz islenecek bakiye yok.");
+            return Fail<InterestAccrued>("ledger.interest.no_balance", "Faiz işlenecek bakiye yok.");
 
         if (LastInterestAccrualDate is not null && LastInterestAccrualDate >= businessDate)
         {
             return Fail<InterestAccrued>(
                 "ledger.interest.already_accrued",
-                $"{businessDate:yyyy-MM-dd} icin faiz zaten tahakkuk ettirilmis.",
+                $"{businessDate:yyyy-MM-dd} için faiz zaten tahakkuk ettirilmiş.",
                 ErrorType.Conflict);
         }
 
@@ -297,7 +297,7 @@ public sealed class Account
             Balance * (AnnualInterestRatePercent / 100m) / 365m, 2, MidpointRounding.AwayFromZero);
 
         if (dailyInterest <= 0m)
-            return Fail<InterestAccrued>("ledger.interest.negligible", "Hesaplanan faiz sifira yuvarlandi.");
+            return Fail<InterestAccrued>("ledger.interest.negligible", "Hesaplanan faiz sıfıra yuvarlandı.");
 
         return Result.Success(new InterestAccrued(
             Id, AccountNumber, BranchId, transactionId, requestId, dailyInterest, Currency,
@@ -336,13 +336,13 @@ public sealed class Account
         DateTimeOffset nowUtc)
     {
         if (!Exists)
-            return Fail<GeneralLedgerPosted>("ledger.account.not_found", "GL hesabi bulunamadi.", ErrorType.NotFound);
+            return Fail<GeneralLedgerPosted>("ledger.account.not_found", "GL hesabı bulunamadı.", ErrorType.NotFound);
 
         if (!Kind.IsGeneralLedger())
         {
             return Fail<GeneralLedgerPosted>(
                 "ledger.gl.not_a_gl_account",
-                $"{AccountNumber} bir genel muhasebe hesabi degil.");
+                $"{AccountNumber} bir genel muhasebe hesabı değil.");
         }
 
         var check = EnsureCanPostMovement(amount, currency, customerAccountOnly: false);
@@ -372,29 +372,29 @@ public sealed class Account
         DateTimeOffset nowUtc)
     {
         if (!Exists)
-            return Fail<TransactionReversed>("ledger.account.not_found", "Hesap bulunamadi.", ErrorType.NotFound);
+            return Fail<TransactionReversed>("ledger.account.not_found", "Hesap bulunamadı.", ErrorType.NotFound);
 
         if (Kind.IsGeneralLedger())
         {
             return Fail<TransactionReversed>(
                 "ledger.gl.direct_operation_denied",
-                $"{AccountNumber} bir genel muhasebe hesabi; ters kaydin musteri bacagi olamaz.");
+                $"{AccountNumber} bir genel muhasebe hesabı; ters kaydın müşteri bacağı olamaz.");
         }
 
         if (Status == AccountStatus.Closed)
-            return Fail<TransactionReversed>("ledger.account.closed", "Kapali hesapta ters kayit yapilamaz.");
+            return Fail<TransactionReversed>("ledger.account.closed", "Kapalı hesapta ters kayıt yapılamaz.");
 
         if (string.IsNullOrWhiteSpace(reason))
         {
             return Fail<TransactionReversed>(
-                "ledger.reversal.reason_required", "Ters kayit gerekcesi zorunludur.", ErrorType.Validation);
+                "ledger.reversal.reason_required", "Ters kayıt gerekçesi zorunludur.", ErrorType.Validation);
         }
 
         if (!_movements.TryGetValue(originalTransactionId, out var original))
         {
             return Fail<TransactionReversed>(
                 "ledger.reversal.transaction_not_on_account",
-                $"{originalTransactionId} islemi bu hesaba ait degil; baska bir hesabin islemi ters kaydedilemez.",
+                $"{originalTransactionId} işlemi bu hesaba ait değil; başka bir hesabın işlemi ters kaydedilemez.",
                 ErrorType.NotFound);
         }
 
@@ -402,7 +402,7 @@ public sealed class Account
         {
             return Fail<TransactionReversed>(
                 "ledger.reversal.already_reversed",
-                $"{originalTransactionId} islemi zaten ters kaydedilmis.",
+                $"{originalTransactionId} işlemi zaten ters kaydedilmiş.",
                 ErrorType.Conflict);
         }
 
@@ -427,10 +427,10 @@ public sealed class Account
 
     public Result<AccountFrozen> Freeze(string reason, Guid frozenByUserId, string requestedByModule, DateTimeOffset nowUtc)
     {
-        if (!Exists) return Fail<AccountFrozen>("ledger.account.not_found", "Hesap bulunamadi.", ErrorType.NotFound);
+        if (!Exists) return Fail<AccountFrozen>("ledger.account.not_found", "Hesap bulunamadı.", ErrorType.NotFound);
 
         if (Status == AccountStatus.Closed)
-            return Fail<AccountFrozen>("ledger.account.closed", "Kapali hesap bloke edilemez.");
+            return Fail<AccountFrozen>("ledger.account.closed", "Kapalı hesap bloke edilemez.");
 
         if (Status == AccountStatus.Frozen)
             return Fail<AccountFrozen>("ledger.account.already_frozen", "Hesap zaten bloke.", ErrorType.Conflict);
@@ -441,27 +441,27 @@ public sealed class Account
     public Result<AccountUnfrozen> Unfreeze(string reason, Guid unfrozenByUserId, DateTimeOffset nowUtc)
     {
         if (Status != AccountStatus.Frozen)
-            return Fail<AccountUnfrozen>("ledger.account.not_frozen", "Hesap bloke degil.", ErrorType.Conflict);
+            return Fail<AccountUnfrozen>("ledger.account.not_frozen", "Hesap bloke değil.", ErrorType.Conflict);
 
         return Result.Success(new AccountUnfrozen(Id, AccountNumber, reason, unfrozenByUserId, nowUtc));
     }
 
     public Result<AccountClosed> Close(string reason, Guid closedByUserId, DateTimeOffset nowUtc)
     {
-        if (!Exists) return Fail<AccountClosed>("ledger.account.not_found", "Hesap bulunamadi.", ErrorType.NotFound);
+        if (!Exists) return Fail<AccountClosed>("ledger.account.not_found", "Hesap bulunamadı.", ErrorType.NotFound);
 
         if (Status == AccountStatus.Closed)
-            return Fail<AccountClosed>("ledger.account.already_closed", "Hesap zaten kapali.", ErrorType.Conflict);
+            return Fail<AccountClosed>("ledger.account.already_closed", "Hesap zaten kapalı.", ErrorType.Conflict);
 
         if (Balance != 0m)
         {
             return Fail<AccountClosed>(
                 "ledger.account.non_zero_balance",
-                $"Bakiyesi sifir olmayan hesap kapatilamaz. Mevcut bakiye: {Balance:F2} {Currency}.");
+                $"Bakiyesi sıfır olmayan hesap kapatılamaz. Mevcut bakiye: {Balance:F2} {Currency}.");
         }
 
         if (HeldAmount != 0m)
-            return Fail<AccountClosed>("ledger.account.has_holds", "Bloke tutari olan hesap kapatilamaz.");
+            return Fail<AccountClosed>("ledger.account.has_holds", "Bloke tutarı olan hesap kapatılamaz.");
 
         return Result.Success(new AccountClosed(Id, AccountNumber, reason, closedByUserId, nowUtc));
     }
@@ -469,7 +469,7 @@ public sealed class Account
     private Result EnsureCanPostMovement(decimal amount, string currency, bool customerAccountOnly = true)
     {
         if (!Exists)
-            return Result.Failure(Error.NotFound("ledger.account.not_found", "Hesap bulunamadi."));
+            return Result.Failure(Error.NotFound("ledger.account.not_found", "Hesap bulunamadı."));
 
         // Anlamsal event'ler (yatirma/cekme/transfer/faiz) SADECE musteri hesaplarina duser.
         // GL bacaklari GeneralLedgerPosted ile islenir. Bu ayrim sayesinde okuma modeli
@@ -478,23 +478,23 @@ public sealed class Account
         {
             return Result.Failure(Error.Rule(
                 "ledger.gl.direct_operation_denied",
-                $"{AccountNumber} bir genel muhasebe hesabi; uzerinde dogrudan musteri islemi yapilamaz."));
+                $"{AccountNumber} bir genel muhasebe hesabı; üzerinde doğrudan müşteri işlemi yapılamaz."));
         }
 
         if (Status == AccountStatus.Closed)
-            return Result.Failure(Error.Rule("ledger.account.closed", "Hesap kapali; islem yapilamaz."));
+            return Result.Failure(Error.Rule("ledger.account.closed", "Hesap kapalı; işlem yapılamaz."));
 
         if (Status == AccountStatus.Frozen)
-            return Result.Failure(Error.Rule("ledger.account.frozen", "Hesap bloke; islem yapilamaz."));
+            return Result.Failure(Error.Rule("ledger.account.frozen", "Hesap bloke; işlem yapılamaz."));
 
         if (amount <= 0m)
-            return Result.Failure(Error.Validation("ledger.amount.non_positive", "Tutar sifirdan buyuk olmalidir."));
+            return Result.Failure(Error.Validation("ledger.amount.non_positive", "Tutar sıfırdan büyük olmalıdır."));
 
         if (!string.Equals(Currency, currency, StringComparison.OrdinalIgnoreCase))
         {
             return Result.Failure(Error.Rule(
                 "ledger.currency_mismatch",
-                $"Para birimi uyusmuyor. Hesap: {Currency}, islem: {currency}."));
+                $"Para birimi uyuşmuyor. Hesap: {Currency}, işlem: {currency}."));
         }
 
         return Result.Success();
@@ -510,7 +510,7 @@ public sealed class Account
         {
             return Result.Failure(Error.Rule(
                 "ledger.insufficient_funds",
-                $"Kullanilabilir bakiye yetersiz. Kullanilabilir: {AvailableBalance:F2} {Currency}, " +
+                $"Kullanılabilir bakiye yetersiz. Kullanılabilir: {AvailableBalance:F2} {Currency}, " +
                 $"istenen: {amount:F2} {Currency}" +
                 (HeldAmount > 0m ? $" (bloke: {HeldAmount:F2})" : string.Empty) + "."));
         }

@@ -113,7 +113,7 @@ public sealed class SuspiciousActivityCase : AggregateRoot<Guid>
         if (Status != ComplianceCaseStatus.Open)
         {
             return Result.Failure(Error.Conflict(
-                "compliance.case.not_open", $"Yalnizca acik kayitlar incelemeye alinabilir (mevcut: {Status})."));
+                "compliance.case.not_open", $"Yalnızca açık kayıtlar incelemeye alınabilir (mevcut: {Status})."));
         }
 
         Status = ComplianceCaseStatus.UnderReview;
@@ -128,11 +128,11 @@ public sealed class SuspiciousActivityCase : AggregateRoot<Guid>
         if (Status is not (ComplianceCaseStatus.Open or ComplianceCaseStatus.UnderReview))
         {
             return Result.Failure(Error.Conflict(
-                "compliance.case.not_reviewable", $"Bu kayit serbest birakma icin uygun degil (mevcut: {Status})."));
+                "compliance.case.not_reviewable", $"Bu kayıt serbest bırakma için uygun değil (mevcut: {Status})."));
         }
 
         if (string.IsNullOrWhiteSpace(notes))
-            return Result.Failure(Error.Validation("compliance.case.notes_required", "Inceleme notu zorunludur."));
+            return Result.Failure(Error.Validation("compliance.case.notes_required", "İnceleme notu zorunludur."));
 
         Status = ComplianceCaseStatus.PendingRelease;
         ReleaseApprovalRequestId = approvalRequestId;
@@ -146,7 +146,7 @@ public sealed class SuspiciousActivityCase : AggregateRoot<Guid>
         if (!IsOpen)
         {
             return Result.Failure(Error.Conflict(
-                "compliance.case.already_closed", $"Kayit zaten sonuclanmis: {Status}."));
+                "compliance.case.already_closed", $"Kayıt zaten sonuçlanmış: {Status}."));
         }
 
         Status = ComplianceCaseStatus.Cleared;
@@ -167,11 +167,11 @@ public sealed class SuspiciousActivityCase : AggregateRoot<Guid>
         if (!IsOpen)
         {
             return Result.Failure(Error.Conflict(
-                "compliance.case.already_closed", $"Kayit zaten sonuclanmis: {Status}."));
+                "compliance.case.already_closed", $"Kayıt zaten sonuçlanmış: {Status}."));
         }
 
         if (string.IsNullOrWhiteSpace(notes))
-            return Result.Failure(Error.Validation("compliance.case.notes_required", "Yukseltme gerekcesi zorunludur."));
+            return Result.Failure(Error.Validation("compliance.case.notes_required", "Yükseltme gerekçesi zorunludur."));
 
         Status = ComplianceCaseStatus.Escalated;
         DecidedByUserId = decidedByUserId;

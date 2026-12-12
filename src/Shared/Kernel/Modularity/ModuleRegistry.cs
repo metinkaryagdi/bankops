@@ -16,7 +16,7 @@ public sealed class ModuleRegistry
     public ModuleRegistry Add(IModule module)
     {
         if (_modules.Any(m => string.Equals(m.Name, module.Name, StringComparison.Ordinal)))
-            throw new InvalidOperationException($"'{module.Name}' modulu zaten kayitli.");
+            throw new InvalidOperationException($"'{module.Name}' modülü zaten kayıtlı.");
 
         _modules.Add(module);
         return this;

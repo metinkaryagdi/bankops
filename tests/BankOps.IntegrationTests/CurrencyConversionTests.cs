@@ -17,7 +17,7 @@ namespace BankOps.IntegrationTests;
 [Collection(BankOpsCollection.Name)]
 public sealed class CurrencyConversionTests(BankOpsApiFactory factory)
 {
-    private const string Reference = "Test doviz cevrimi";
+    private const string Reference = "Test döviz çevrimi";
 
     [Fact]
     public async Task Fx_rate_tablosu_musteri_kurunu_referans_kurdan_ayrica_gosterir()
@@ -79,7 +79,7 @@ public sealed class CurrencyConversionTests(BankOpsApiFactory factory)
         replay.GetProperty("wasIdempotentReplay").GetBoolean().Should().BeTrue();
 
         (await TransferScenario.BalanceAsync(teller, usdAccountId)).Should().Be(
-            usdAfterFirst, "tekrar gonderim ikinci kez para cekmemeli");
+            usdAfterFirst, "tekrar gönderim ikinci kez para çekmemeli");
     }
 
     /// <summary>ASIL KANIT: iki ayri para biriminde iki ayri yevmiye kaydi varken gun sonu mutabakati hala dengeli.</summary>
@@ -102,7 +102,7 @@ public sealed class CurrencyConversionTests(BankOpsApiFactory factory)
         var endOfDay = await backOffice.PostAsync("/operations/end-of-day/run", new { });
 
         endOfDay.GetProperty("summary").GetProperty("isBalanced").GetBoolean().Should().BeTrue(
-            "cevrimin ikinci (TRY) bacagindaki komisyon bacagi dahil, her yevmiye kaydi KENDI icinde dengeli olmalidir");
+            "çevrimin ikinci (TRY) bacağındaki komisyon bacağı dahil, her yevmiye kaydı KENDI içinde dengeli olmalıdır");
     }
 
     /// <summary>
@@ -159,7 +159,7 @@ public sealed class CurrencyConversionTests(BankOpsApiFactory factory)
         replay.GetProperty("wasIdempotentReplay").GetBoolean().Should().BeTrue();
 
         (await TransferScenario.BalanceAsync(teller, tryAccountId)).Should().Be(
-            tryAfterFirst, "tekrar gonderim ikinci kez para cekmemeli");
+            tryAfterFirst, "tekrar gönderim ikinci kez para çekmemeli");
     }
 
     /// <summary>ASIL KANIT (ters yon): TRY bacagi artik KAYNAK'ken de gun sonu mutabakati hala dengeli.</summary>
@@ -182,7 +182,7 @@ public sealed class CurrencyConversionTests(BankOpsApiFactory factory)
         var endOfDay = await backOffice.PostAsync("/operations/end-of-day/run", new { });
 
         endOfDay.GetProperty("summary").GetProperty("isBalanced").GetBoolean().Should().BeTrue(
-            "cevrimin ilk (TRY) bacagindaki komisyon bacagi dahil, her yevmiye kaydi KENDI icinde dengeli olmalidir");
+            "çevrimin ilk (TRY) bacağındaki komisyon bacağı dahil, her yevmiye kaydı KENDI içinde dengeli olmalıdır");
     }
 
     /// <summary>Ikisi de TRY ya da ikisi de yabanci ise (yon belirsiz) hala reddedilir.</summary>
@@ -234,7 +234,7 @@ public sealed class CurrencyConversionTests(BankOpsApiFactory factory)
     /// <summary>Seed'deki Ayse Yilmaz'in doviz (USD) ve TRY hesaplarini doner.</summary>
     private static async Task<(Guid UsdAccountId, Guid TryAccountId)> AccountsAsync(BankOpsClient teller)
     {
-        var accounts = await teller.GetAsync("/ledger/accounts?search=Ayse");
+        var accounts = await teller.GetAsync("/ledger/accounts?search=Ayşe");
         var list = accounts.EnumerateArray().ToList();
 
         var usd = list.Single(a => a.GetProperty("currency").GetString() == "USD").GetProperty("accountId").GetGuid();

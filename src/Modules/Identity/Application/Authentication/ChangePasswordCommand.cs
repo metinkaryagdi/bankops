@@ -36,12 +36,12 @@ public sealed class ChangePasswordCommandValidator : AbstractValidator<ChangePas
         RuleFor(x => x.NewPassword)
             .NotEmpty()
             .MinimumLength(MinimumLength)
-            .WithMessage($"Yeni sifre en az {MinimumLength} karakter olmalidir.")
+            .WithMessage($"Yeni şifre en az {MinimumLength} karakter olmalıdır.")
             .MaximumLength(256);
 
         RuleFor(x => x.NewPassword)
             .NotEqual(x => x.CurrentPassword)
-            .WithMessage("Yeni sifre mevcut sifreyle ayni olamaz.");
+            .WithMessage("Yeni şifre mevcut şifreyle aynı olamaz.");
     }
 }
 
@@ -62,14 +62,14 @@ internal sealed class ChangePasswordCommandHandler(
 
         if (user is null)
             return Result.Failure<ChangePasswordResponse>(
-                Error.NotFound("identity.user.not_found", "Kullanici bulunamadi."));
+                Error.NotFound("identity.user.not_found", "Kullanıcı bulunamadı."));
 
         // Mevcut sifre SORULUR: acik birakilmis bir oturumu ele geciren birinin
         // hesabi kalicilastirmasini engelleyen tek kontrol budur.
         if (!passwordHasher.Verify(request.CurrentPassword, user.PasswordHash))
         {
             return Result.Failure<ChangePasswordResponse>(Error.Forbidden(
-                "identity.password.current_mismatch", "Mevcut sifre hatali."));
+                "identity.password.current_mismatch", "Mevcut şifre hatalı."));
         }
 
         var now = clock.UtcNow;

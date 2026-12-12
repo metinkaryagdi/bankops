@@ -24,21 +24,21 @@ public sealed class ReversalTests
 
         var depositTransactionId = Guid.NewGuid();
         var deposited = account.Deposit(
-            depositTransactionId, "req-1", 2_500m, "TRY", cash.Ref, "Yanlis giris", TestAccounts.TellerId, TestAccounts.Now);
+            depositTransactionId, "req-1", 2_500m, "TRY", cash.Ref, "Yanlış giriş", TestAccounts.TellerId, TestAccounts.Now);
 
         account.Evolve(deposited.Value);
         account.Balance.Should().Be(balanceBefore + 2_500m);
 
         var reversed = account.ReverseMovement(
-            Guid.NewGuid(), "req-1-rev", depositTransactionId, "Hatali tutar girildi",
+            Guid.NewGuid(), "req-1-rev", depositTransactionId, "Hatalı tutar girildi",
             ApprovalRequestId, Checker, TestAccounts.Now);
 
         reversed.IsSuccess.Should().BeTrue(reversed.IsFailure ? reversed.Error.Message : string.Empty);
-        reversed.Value.Amount.Should().Be(2_500m, "tutar cagirandan degil aggregate'in gecmisinden okunur.");
-        reversed.Value.Side.Should().Be(PostingSide.Debit, "bir alacagin tersi borctur.");
+        reversed.Value.Amount.Should().Be(2_500m, "tutar çağırandan değil aggregate'in geçmişinden okunur.");
+        reversed.Value.Side.Should().Be(PostingSide.Debit, "bir alacağın tersi borçtur.");
 
         account.Evolve(reversed.Value);
-        account.Balance.Should().Be(balanceBefore, "ters kayit orijinal islemin etkisini tam olarak notrler.");
+        account.Balance.Should().Be(balanceBefore, "ters kayıt orijinal işlemin etkisini tam olarak nötrler.");
     }
 
     [Fact]
@@ -50,16 +50,16 @@ public sealed class ReversalTests
 
         var withdrawalId = Guid.NewGuid();
         var withdrawn = account.Withdraw(
-            withdrawalId, "req-2", 4_000m, "TRY", cash.Ref, "Yanlis cekme", TestAccounts.TellerId, TestAccounts.Now);
+            withdrawalId, "req-2", 4_000m, "TRY", cash.Ref, "Yanlış çekme", TestAccounts.TellerId, TestAccounts.Now);
 
         account.Evolve(withdrawn.Value);
         account.Balance.Should().Be(balanceBefore - 4_000m);
 
         var reversed = account.ReverseMovement(
-            Guid.NewGuid(), "req-2-rev", withdrawalId, "Musteri talebi disi cekme",
+            Guid.NewGuid(), "req-2-rev", withdrawalId, "Müşteri talebi dışı çekme",
             ApprovalRequestId, Checker, TestAccounts.Now);
 
-        reversed.Value.Side.Should().Be(PostingSide.Credit, "bir borcun tersi alacaktir.");
+        reversed.Value.Side.Should().Be(PostingSide.Credit, "bir borcun tersi alacaktır.");
 
         account.Evolve(reversed.Value);
         account.Balance.Should().Be(balanceBefore);
@@ -73,16 +73,16 @@ public sealed class ReversalTests
 
         var transactionId = Guid.NewGuid();
         var deposited = account.Deposit(
-            transactionId, "req-3", 1_000m, "TRY", cash.Ref, "Giris", TestAccounts.TellerId, TestAccounts.Now);
+            transactionId, "req-3", 1_000m, "TRY", cash.Ref, "Giriş", TestAccounts.TellerId, TestAccounts.Now);
         account.Evolve(deposited.Value);
 
         var first = account.ReverseMovement(
-            Guid.NewGuid(), "req-3-rev", transactionId, "Duzeltme", ApprovalRequestId, Checker, TestAccounts.Now);
+            Guid.NewGuid(), "req-3-rev", transactionId, "Düzeltme", ApprovalRequestId, Checker, TestAccounts.Now);
         first.IsSuccess.Should().BeTrue();
         account.Evolve(first.Value);
 
         var second = account.ReverseMovement(
-            Guid.NewGuid(), "req-3-rev-2", transactionId, "Tekrar duzeltme", ApprovalRequestId, Checker, TestAccounts.Now);
+            Guid.NewGuid(), "req-3-rev-2", transactionId, "Tekrar düzeltme", ApprovalRequestId, Checker, TestAccounts.Now);
 
         second.IsFailure.Should().BeTrue();
         second.Error.Code.Should().Be("ledger.reversal.already_reversed");
@@ -94,7 +94,7 @@ public sealed class ReversalTests
         var account = TestAccounts.Customer(openingBalance: 5_000m);
 
         var result = account.ReverseMovement(
-            Guid.NewGuid(), "req-4", Guid.NewGuid(), "Baska hesabin islemi",
+            Guid.NewGuid(), "req-4", Guid.NewGuid(), "Başka hesabın işlemi",
             ApprovalRequestId, Checker, TestAccounts.Now);
 
         result.IsFailure.Should().BeTrue();
@@ -109,15 +109,15 @@ public sealed class ReversalTests
 
         var transactionId = Guid.NewGuid();
         var withdrawn = account.Withdraw(
-            transactionId, "req-5", 3_000m, "TRY", cash.Ref, "Bakiye sifirlandi", TestAccounts.TellerId, TestAccounts.Now);
+            transactionId, "req-5", 3_000m, "TRY", cash.Ref, "Bakiye sıfırlandı", TestAccounts.TellerId, TestAccounts.Now);
         account.Evolve(withdrawn.Value);
 
-        var closed = account.Close("Musteri talebi", TestAccounts.TellerId, TestAccounts.Now);
+        var closed = account.Close("Müşteri talebi", TestAccounts.TellerId, TestAccounts.Now);
         closed.IsSuccess.Should().BeTrue(closed.IsFailure ? closed.Error.Message : string.Empty);
         account.Evolve(closed.Value);
 
         var result = account.ReverseMovement(
-            Guid.NewGuid(), "req-5-rev", transactionId, "Gec kalan duzeltme",
+            Guid.NewGuid(), "req-5-rev", transactionId, "Geç kalan düzeltme",
             ApprovalRequestId, Checker, TestAccounts.Now);
 
         result.IsFailure.Should().BeTrue();
@@ -133,18 +133,18 @@ public sealed class ReversalTests
         // Yanlislikla 5.000 yatirildi, sonra musteri parayi cekti.
         var depositId = Guid.NewGuid();
         var deposited = account.Deposit(
-            depositId, "req-6", 5_000m, "TRY", cash.Ref, "Hatali yatirma", TestAccounts.TellerId, TestAccounts.Now);
+            depositId, "req-6", 5_000m, "TRY", cash.Ref, "Hatalı yatırma", TestAccounts.TellerId, TestAccounts.Now);
         account.Evolve(deposited.Value);
 
         var withdrawn = account.Withdraw(
-            Guid.NewGuid(), "req-6b", 5_000m, "TRY", cash.Ref, "Musteri cekti", TestAccounts.TellerId, TestAccounts.Now);
+            Guid.NewGuid(), "req-6b", 5_000m, "TRY", cash.Ref, "Müşteri çekti", TestAccounts.TellerId, TestAccounts.Now);
         account.Evolve(withdrawn.Value);
 
         var result = account.ReverseMovement(
-            Guid.NewGuid(), "req-6-rev", depositId, "Hatali yatirmanin geri alinmasi",
+            Guid.NewGuid(), "req-6-rev", depositId, "Hatalı yatırmanın geri alınması",
             ApprovalRequestId, Checker, TestAccounts.Now);
 
-        result.IsFailure.Should().BeTrue("cikis yonlu ters kaydin da karsiligi olmalidir.");
+        result.IsFailure.Should().BeTrue("çıkış yönlü ters kaydın da karşılığı olmalıdır.");
         result.Error.Code.Should().Be("ledger.insufficient_funds");
     }
 
@@ -156,7 +156,7 @@ public sealed class ReversalTests
 
         var transactionId = Guid.NewGuid();
         var deposited = account.Deposit(
-            transactionId, "req-7", 500m, "TRY", cash.Ref, "Giris", TestAccounts.TellerId, TestAccounts.Now);
+            transactionId, "req-7", 500m, "TRY", cash.Ref, "Giriş", TestAccounts.TellerId, TestAccounts.Now);
         account.Evolve(deposited.Value);
 
         var result = account.ReverseMovement(
@@ -176,13 +176,13 @@ public sealed class ReversalTests
         var originalId = Guid.NewGuid();
 
         var original = DoubleEntryBookkeeper.ForDeposit(
-            originalId, customer, cash, 7_500m, "TRY", "Hatali yatirma", TestAccounts.Now);
+            originalId, customer, cash, 7_500m, "TRY", "Hatalı yatırma", TestAccounts.Now);
 
         var reversal = DoubleEntryBookkeeper.ForReversal(
-            Guid.NewGuid(), original.Value.Postings, "Ters kayit", TestAccounts.Now);
+            Guid.NewGuid(), original.Value.Postings, "Ters kayıt", TestAccounts.Now);
 
         reversal.IsSuccess.Should().BeTrue(reversal.IsFailure ? reversal.Error.Message : string.Empty);
-        reversal.Value.IsBalanced.Should().BeTrue("ters kayit da JournalEntry.Create'ten gecer.");
+        reversal.Value.IsBalanced.Should().BeTrue("ters kayıt da JournalEntry.Create'ten geçer.");
         reversal.Value.TotalDebits.Should().Be(original.Value.TotalCredits);
         reversal.Value.TotalCredits.Should().Be(original.Value.TotalDebits);
 
@@ -206,23 +206,23 @@ public sealed class ReversalTests
         var to = new AccountRef(Guid.NewGuid(), "TR1000000000002");
 
         var original = DoubleEntryBookkeeper.ForTransfer(
-            Guid.NewGuid(), from, to, 12_345.67m, "TRY", "Yanlis alici", TestAccounts.Now);
+            Guid.NewGuid(), from, to, 12_345.67m, "TRY", "Yanlış alıcı", TestAccounts.Now);
 
         var reversal = DoubleEntryBookkeeper.ForReversal(
-            Guid.NewGuid(), original.Value.Postings, "Ters kayit", TestAccounts.Now);
+            Guid.NewGuid(), original.Value.Postings, "Ters kayıt", TestAccounts.Now);
 
         reversal.Value.IsBalanced.Should().BeTrue();
         reversal.Value.Postings.Single(p => p.AccountId == from.Id).Direction
-            .Should().Be(PostingDirection.Credit, "kaynak hesap para iade alir.");
+            .Should().Be(PostingDirection.Credit, "kaynak hesap para iade alır.");
         reversal.Value.Postings.Single(p => p.AccountId == to.Id).Direction
-            .Should().Be(PostingDirection.Debit, "hedef hesaptan para geri alinir.");
+            .Should().Be(PostingDirection.Debit, "hedef hesaptan para geri alınır.");
     }
 
     [Fact]
     public void Bacaksiz_ters_kayit_uretilemez()
     {
         var result = DoubleEntryBookkeeper.ForReversal(
-            Guid.NewGuid(), [], "Ters kayit", TestAccounts.Now);
+            Guid.NewGuid(), [], "Ters kayıt", TestAccounts.Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("ledger.reversal.no_original_postings");

@@ -31,7 +31,7 @@ internal sealed class LedgerService(
         var summary = await session.LoadAsync<AccountSummary>(accountId, cancellationToken);
 
         return summary is null
-            ? Result.Failure<AccountSnapshot>(Error.NotFound("ledger.account.not_found", "Hesap bulunamadi."))
+            ? Result.Failure<AccountSnapshot>(Error.NotFound("ledger.account.not_found", "Hesap bulunamadı."))
             : Result.Success(ToSnapshot(summary));
     }
 
@@ -43,7 +43,7 @@ internal sealed class LedgerService(
             .FirstOrDefaultAsync(a => a.AccountNumber == accountNumber, cancellationToken);
 
         return summary is null
-            ? Result.Failure<AccountSnapshot>(Error.NotFound("ledger.account.not_found", "Hesap bulunamadi."))
+            ? Result.Failure<AccountSnapshot>(Error.NotFound("ledger.account.not_found", "Hesap bulunamadı."))
             : Result.Success(ToSnapshot(summary));
     }
 
@@ -206,7 +206,7 @@ internal sealed class LedgerService(
             if (accrued.IsFailure)
             {
                 logger.LogDebug(
-                    "Faiz atlandi {AccountNumber}: {Error}", account.AccountNumber, accrued.Error.Message);
+                    "Faiz atlandı {AccountNumber}: {Error}", account.AccountNumber, accrued.Error.Message);
                 continue;
             }
 
@@ -214,7 +214,7 @@ internal sealed class LedgerService(
 
             var journal = DoubleEntryBookkeeper.ForInterestAccrual(
                 transactionId, account.Ref, interestGl.Ref, amount, account.Currency,
-                $"Gunluk faiz tahakkuku {businessDate:yyyy-MM-dd}", now);
+                $"Günlük faiz tahakkuku {businessDate:yyyy-MM-dd}", now);
             if (journal.IsFailure) continue;
 
             var glLeg = interestGl.PostGeneralLedgerLeg(
@@ -252,7 +252,7 @@ internal sealed class LedgerService(
         await workspace.CommitAsync(cancellationToken);
 
         logger.LogInformation(
-            "Faiz tahakkuku tamamlandi. Tarih={BusinessDate}, Hesap={Count}, Toplam={Total}",
+            "Faiz tahakkuku tamamlandı. Tarih={BusinessDate}, Hesap={Count}, Toplam={Total}",
             businessDate, processedCount, totalAccrued);
 
         return Result.Success(new InterestAccrualSummary(
@@ -276,7 +276,7 @@ internal sealed class LedgerService(
         {
             mismatches.Add(new ReconciliationMismatch(
                 Guid.Empty, entry.Reference, entry.TotalDebits, entry.TotalCredits,
-                $"Yevmiye {entry.Id} dengesiz: borc {entry.TotalDebits:F2} != alacak {entry.TotalCredits:F2}."));
+                $"Yevmiye {entry.Id} dengesiz: borç {entry.TotalDebits:F2} != alacak {entry.TotalCredits:F2}."));
         }
 
         // (2) Projeksiyon tarafi: her hesabin okuma modeli event replay ile ayni mi?
@@ -289,7 +289,7 @@ internal sealed class LedgerService(
             {
                 mismatches.Add(new ReconciliationMismatch(
                     summary.Id, summary.AccountNumber, summary.Balance, 0m,
-                    "Projeksiyon kaydi var ama event stream bulunamadi."));
+                    "Projeksiyon kaydı var ama event stream bulunamadı."));
                 continue;
             }
 
@@ -297,7 +297,7 @@ internal sealed class LedgerService(
             {
                 mismatches.Add(new ReconciliationMismatch(
                     summary.Id, summary.AccountNumber, summary.Balance, replayed.Balance,
-                    "Projeksiyon bakiyesi event replay sonucundan farkli."));
+                    "Projeksiyon bakiyesi event replay sonucundan farklı."));
             }
         }
 
@@ -313,7 +313,7 @@ internal sealed class LedgerService(
         if (!report.IsClean)
         {
             logger.LogWarning(
-                "Mutabakat temiz degil. Tarih={BusinessDate}, Dengeli={IsBalanced}, Sapma={MismatchCount}",
+                "Mutabakat temiz değil. Tarih={BusinessDate}, Dengeli={IsBalanced}, Sapma={MismatchCount}",
                 businessDate, report.IsBalanced, mismatches.Count);
         }
 

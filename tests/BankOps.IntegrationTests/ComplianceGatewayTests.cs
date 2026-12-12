@@ -24,7 +24,7 @@ public sealed class ComplianceGatewayTests(BankOpsApiFactory factory)
         var cases = await complianceOfficer.GetAsync("/compliance/cases?status=Open&take=50");
         var rows = cases.EnumerateArray().ToList();
 
-        rows.Should().NotBeEmpty("demo acildiginda uyum kuyrugu bos olmamalidir.");
+        rows.Should().NotBeEmpty("demo açıldığında uyum kuyruğu boş olmamalıdır.");
 
         var severities = rows.Select(row => row.GetProperty("severity").GetString()).ToList();
 
@@ -38,7 +38,7 @@ public sealed class ComplianceGatewayTests(BankOpsApiFactory factory)
 
         var observations = await complianceOfficer.GetAsync($"/compliance/accounts/{accountId}/observations");
         observations.EnumerateArray().Should().NotBeEmpty(
-            "gozlemsiz bir suphe kaydi 'nereden cikti bu' sorusunu cevapsiz birakirdi.");
+            "gözlemsiz bir şüphe kaydı 'nereden çıktı bu' sorusunu cevapsız bırakırdı.");
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class ComplianceGatewayTests(BankOpsApiFactory factory)
             accountId = restrictedAccountId,
             amount = 100m,
             currency = "TRY",
-            reference = "Kritik uyum kaydi olan hesaptan cekim"
+            reference = "Kritik uyum kaydı olan hesaptan çekim"
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
@@ -76,7 +76,7 @@ public sealed class ComplianceGatewayTests(BankOpsApiFactory factory)
             accountId = restrictedAccountId,
             amount = 250m,
             currency = "TRY",
-            reference = "Kisitli hesaba giris"
+            reference = "Kısıtlı hesaba giriş"
         });
 
         (await TransferScenario.BalanceAsync(teller, restrictedAccountId)).Should().Be(before + 250m);
@@ -96,7 +96,7 @@ public sealed class ComplianceGatewayTests(BankOpsApiFactory factory)
             accountId,
             amount = 1_000m,
             currency = "TRY",
-            reference = "Cekim icin fon"
+            reference = "Çekim için fon"
         });
 
         var response = await teller.PostRawAsync("/ledger/transactions/withdraw", new
@@ -105,12 +105,12 @@ public sealed class ComplianceGatewayTests(BankOpsApiFactory factory)
             accountId,
             amount = 100m,
             currency = "TRY",
-            reference = "Medium seviyeli kayit engellemez"
+            reference = "Medium seviyeli kayıt engellemez"
         });
 
         response.IsSuccessStatusCode.Should().BeTrue(
-            "yalnizca acik ve KRITIK kayitlar cikis islemini durdurur; " +
-            $"yanit: {await response.Content.ReadAsStringAsync()}");
+            "yalnızca açık ve KRITIK kayıtlar çıkış işlemini durdurur; " +
+            $"yanıt: {await response.Content.ReadAsStringAsync()}");
     }
 
     /// <summary>
@@ -135,7 +135,7 @@ public sealed class ComplianceGatewayTests(BankOpsApiFactory factory)
 
         var release = await officer.PostAsync($"/compliance/cases/{caseId}/request-release", new
         {
-            notes = "Musteri belgeleri incelendi, islem ticari faaliyetle uyumlu bulundu."
+            notes = "Müşteri belgeleri incelendi, işlem ticari faaliyetle uyumlu bulundu."
         });
 
         release.GetProperty("status").GetString().Should().Be("PendingRelease");
@@ -145,14 +145,14 @@ public sealed class ComplianceGatewayTests(BankOpsApiFactory factory)
 
         // Talebi ACAN uzman kendi talebini onaylayamaz (gorevler ayriligi).
         var selfApproval = await officer.PostRawAsync(
-            $"/approvals/{approvalRequestId}/approve", new { comment = "kendim onayliyorum" });
+            $"/approvals/{approvalRequestId}/approve", new { comment = "kendim onaylıyorum" });
 
         selfApproval.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         (await BankOpsClient.ReadErrorCodeAsync(selfApproval)).Should().Be("approval.segregation_of_duties");
 
         // Ikinci uzman onaylar; kayit kapanir.
         await seniorOfficer.PostAsync(
-            $"/approvals/{approvalRequestId}/approve", new { comment = "Inceleme yeterli" });
+            $"/approvals/{approvalRequestId}/approve", new { comment = "İnceleme yeterli" });
 
         await Eventually.TrueAsync(
             async () =>
@@ -162,6 +162,6 @@ public sealed class ComplianceGatewayTests(BankOpsApiFactory factory)
                     .Any(row => row.GetProperty("caseId").GetGuid() == caseId
                                 && row.GetProperty("status").GetString() == "Cleared");
             },
-            "onaylanan serbest birakma kayda yansimadi");
+            "onaylanan serbest bırakma kayda yansımadı");
     }
 }

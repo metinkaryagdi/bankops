@@ -33,7 +33,7 @@ public sealed class AccountAggregateTests
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("ledger.insufficient_funds");
-        account.Balance.Should().Be(500m, "basarisiz komut durumu degistirmemelidir.");
+        account.Balance.Should().Be(500m, "başarısız komut durumu değiştirmemelidir.");
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class AccountAggregateTests
         held.IsSuccess.Should().BeTrue();
         account.Evolve(held.Value);
 
-        account.Balance.Should().Be(100_000m, "onay bekleyen transfer henuz gerceklesmedi.");
+        account.Balance.Should().Be(100_000m, "onay bekleyen transfer henüz gerçekleşmedi.");
         account.HeldAmount.Should().Be(60_000m);
         account.AvailableBalance.Should().Be(40_000m);
     }
@@ -103,7 +103,7 @@ public sealed class AccountAggregateTests
             transactionId, "req-7", approvalId, destination.Ref, 60_000m, "TRY", "Havale", TestAccounts.TellerId, Now).Value);
 
         var rejected = account.RejectHeldTransfer(
-            transactionId, approvalId, 60_000m, "Mudur reddetti", TestAccounts.TellerId, Now);
+            transactionId, approvalId, 60_000m, "Müdür reddetti", TestAccounts.TellerId, Now);
 
         rejected.IsSuccess.Should().BeTrue();
         account.Evolve(rejected.Value);
@@ -136,7 +136,7 @@ public sealed class AccountAggregateTests
         var cash = TestAccounts.BranchCash();
 
         account.Evolve(account.Freeze("AML", TestAccounts.TellerId, "Compliance", Now).Value);
-        account.Evolve(account.Unfreeze("Inceleme temiz cikti", TestAccounts.TellerId, Now).Value);
+        account.Evolve(account.Unfreeze("İnceleme temiz çıktı", TestAccounts.TellerId, Now).Value);
 
         account.Status.Should().Be(AccountStatus.Active);
         account.Deposit(Guid.NewGuid(), "r", 100m, "TRY", cash.Ref, "x", TestAccounts.TellerId, Now)
@@ -148,7 +148,7 @@ public sealed class AccountAggregateTests
     {
         var account = TestAccounts.Customer(openingBalance: 1m);
 
-        var result = account.Close("Musteri talebi", TestAccounts.TellerId, Now);
+        var result = account.Close("Müşteri talebi", TestAccounts.TellerId, Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("ledger.account.non_zero_balance");
@@ -210,12 +210,12 @@ public sealed class AccountAggregateTests
         var customer = TestAccounts.Customer();
 
         cash.Evolve(cash.PostGeneralLedgerLeg(
-            Guid.NewGuid(), "r1", PostingDirection.Debit, 1_000m, "TRY", "Yatirma", customer.Ref, TestAccounts.TellerId, Now).Value);
+            Guid.NewGuid(), "r1", PostingDirection.Debit, 1_000m, "TRY", "Yatırma", customer.Ref, TestAccounts.TellerId, Now).Value);
 
-        cash.Balance.Should().Be(1_000m, "kasa bir AKTIF hesaptir: borc kaydi bakiyeyi artirir.");
+        cash.Balance.Should().Be(1_000m, "kasa bir AKTIF hesaptır: borç kaydı bakiyeyi artırır.");
 
         cash.Evolve(cash.PostGeneralLedgerLeg(
-            Guid.NewGuid(), "r2", PostingDirection.Credit, 400m, "TRY", "Cekme", customer.Ref, TestAccounts.TellerId, Now).Value);
+            Guid.NewGuid(), "r2", PostingDirection.Credit, 400m, "TRY", "Çekme", customer.Ref, TestAccounts.TellerId, Now).Value);
 
         cash.Balance.Should().Be(600m);
     }
@@ -227,10 +227,10 @@ public sealed class AccountAggregateTests
         var cash = TestAccounts.BranchCash();
 
         account.Kind.NaturalBalanceDirection().Should().Be(PostingDirection.Credit,
-            "musteri mevduati banka acisindan bir YUKUMLULUKTUR.");
+            "müşteri mevduatı banka açısından bir YÜKÜMLÜLÜKTÜR.");
 
         account.Evolve(account.Withdraw(
-            Guid.NewGuid(), "r", 400m, "TRY", cash.Ref, "Cekme", TestAccounts.TellerId, Now).Value);
+            Guid.NewGuid(), "r", 400m, "TRY", cash.Ref, "Çekme", TestAccounts.TellerId, Now).Value);
 
         account.Balance.Should().Be(600m);
     }

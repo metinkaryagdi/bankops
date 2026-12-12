@@ -32,8 +32,8 @@ public sealed class AuditDbContext(DbContextOptions<AuditDbContext> options) : D
         if (illegal.Count > 0)
         {
             throw new InvalidOperationException(
-                "Audit kaydi degistirilemez veya silinemez (append-only). " +
-                $"Denenen islem sayisi: {illegal.Count}.");
+                "Audit kaydı değiştirilemez veya silinemez (append-only). " +
+                $"Denenen işlem sayısı: {illegal.Count}.");
         }
 
         return base.SaveChangesAsync(cancellationToken);

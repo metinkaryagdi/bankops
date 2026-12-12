@@ -72,7 +72,7 @@ public sealed class ApprovalSagaTests(BankOpsApiFactory factory)
             toAccountId = target,
             amount,
             currency = "TRY",
-            reference = "Yetersiz bakiyeli esik ustu transfer"
+            reference = "Yetersiz bakiyeli eşik üstü transfer"
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
@@ -85,10 +85,10 @@ public sealed class ApprovalSagaTests(BankOpsApiFactory factory)
 
         (await _outbox.ForEventTypeAsync(typeof(ApprovalRequestedIntegrationEvent)))
             .Should().NotContain(message => message.Payload.Contains(orphanId.ToString()),
-                "bloke kurulamadiginda onay talebi de yazilmamalidir.");
+                "bloke kurulamadığında onay talebi de yazılmamalıdır.");
 
         (await TransferScenario.IsPendingAsync(manager, orphanId))
-            .Should().BeFalse("oksuz bir onay talebi karar kuyruguna dusmemelidir.");
+            .Should().BeFalse("öksüz bir onay talebi karar kuyruğuna düşmemelidir.");
     }
 
     /// <summary>
@@ -105,18 +105,18 @@ public sealed class ApprovalSagaTests(BankOpsApiFactory factory)
 
         await teller.PostAsync(
             $"/approvals/{transfer.ApprovalRequestId}/withdraw",
-            new { comment = "Yanlis hesap sectim" });
+            new { comment = "Yanlış hesap seçtim" });
 
         await Eventually.TrueAsync(
             async () => await TransferScenario.HeldAmountAsync(teller, transfer.SourceAccountId)
                         == transfer.SourceHeldBefore,
-            "geri cekilen talebin blokesi serbest birakilmadi");
+            "geri çekilen talebin blokesi serbest bırakılmadı");
 
         (await TransferScenario.BalanceAsync(teller, transfer.SourceAccountId))
-            .Should().Be(transfer.SourceBalanceBefore, "geri cekme para hareketi URETMEZ.");
+            .Should().Be(transfer.SourceBalanceBefore, "geri çekme para hareketi ÜRETMEZ.");
 
         (await TransferScenario.IsPendingAsync(manager, transfer.ApprovalRequestId))
-            .Should().BeFalse("geri cekilen talep karar kuyrugunda kalmamalidir.");
+            .Should().BeFalse("geri çekilen talep karar kuyruğunda kalmamalıdır.");
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public sealed class ApprovalSagaTests(BankOpsApiFactory factory)
 
         var response = await manager.PostRawAsync(
             $"/approvals/{transfer.ApprovalRequestId}/withdraw",
-            new { comment = "ben dusureyim" });
+            new { comment = "ben düşüreyim" });
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         (await BankOpsClient.ReadErrorCodeAsync(response)).Should().Be("approval.withdraw_not_maker");
@@ -146,6 +146,6 @@ public sealed class ApprovalSagaTests(BankOpsApiFactory factory)
         await Eventually.TrueAsync(
             async () => await TransferScenario.HeldAmountAsync(teller, transfer.SourceAccountId)
                         == transfer.SourceHeldBefore,
-            "temizlik: bloke serbest birakilmadi");
+            "temizlik: bloke serbest bırakılmadı");
     }
 }

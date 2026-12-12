@@ -16,17 +16,17 @@ interface NavItem {
  * Yetkilendirmenin kendisi sunucuda policy'lerle yapilir; menuyu gizlemek guvenlik degildir.
  */
 const NAV_ITEMS: NavItem[] = [
-  { to: '/teller', label: 'Gise Islemleri', roles: ['Teller', 'BranchManager', 'Admin'] },
+  { to: '/teller', label: 'Gişe İşlemleri', roles: ['Teller', 'BranchManager', 'Admin'] },
   { to: '/accounts', label: 'Hesaplar', roles: ['Teller', 'LoanOfficer', 'BranchManager', 'ComplianceOfficer', 'BackOffice', 'Admin'] },
-  { to: '/loans', label: 'Kredi Basvurulari', roles: ['LoanOfficer', 'BranchManager', 'Admin'] },
-  { to: '/approvals', label: 'Onay Kuyrugu', roles: ['BranchManager', 'ComplianceOfficer', 'Admin'] },
+  { to: '/loans', label: 'Kredi Başvuruları', roles: ['LoanOfficer', 'BranchManager', 'Admin'] },
+  { to: '/approvals', label: 'Onay Kuyruğu', roles: ['BranchManager', 'ComplianceOfficer', 'Admin'] },
   { to: '/compliance', label: 'Uyum / AML', roles: ['ComplianceOfficer', 'Admin'] },
-  { to: '/operations', label: 'Gun Sonu', roles: ['BackOffice', 'Admin'] },
-  { to: '/outbox', label: 'Olay Kuyrugu', roles: ['BackOffice', 'Admin'] },
-  { to: '/audit', label: 'Denetim Izi', roles: ['Teller', 'LoanOfficer', 'BranchManager', 'ComplianceOfficer', 'BackOffice', 'Admin'] },
-  { to: '/admin', label: 'Yonetim', roles: ['Admin'] },
+  { to: '/operations', label: 'Gün Sonu', roles: ['BackOffice', 'Admin'] },
+  { to: '/outbox', label: 'Olay Kuyruğu', roles: ['BackOffice', 'Admin'] },
+  { to: '/audit', label: 'Denetim İzi', roles: ['Teller', 'LoanOfficer', 'BranchManager', 'ComplianceOfficer', 'BackOffice', 'Admin'] },
+  { to: '/admin', label: 'Yönetim', roles: ['Admin'] },
   // Sifre degistirme her role acik: kendi kimligini yonetmek bir yetki degil, bir haktir.
-  { to: '/profile', label: 'Hesabim', roles: ['Teller', 'LoanOfficer', 'BranchManager', 'ComplianceOfficer', 'BackOffice', 'Admin'] },
+  { to: '/profile', label: 'Hesabım', roles: ['Teller', 'LoanOfficer', 'BranchManager', 'ComplianceOfficer', 'BackOffice', 'Admin'] },
 ];
 
 export function Layout() {
@@ -43,7 +43,7 @@ export function Layout() {
       <aside className="sidebar">
         <div className="brand">
           <span className="brand__name">BankOps</span>
-          <span className="brand__tag">ic sistem</span>
+          <span className="brand__tag">iç sistem</span>
         </div>
 
         <nav className="nav">
@@ -67,7 +67,7 @@ export function Layout() {
             </div>
           </div>
           <button type="button" className="ghost small" onClick={logout}>
-            Cikis yap
+            Çıkış yap
           </button>
         </div>
       </aside>
@@ -107,7 +107,7 @@ function NotificationBell() {
       <div className="row">
         <span
           className={`dot ${connected ? 'dot--on' : 'dot--off'}`}
-          title={connected ? 'Gercek zamanli baglanti aktif' : 'Baglanti yok'}
+          title={connected ? 'Gerçek zamanlı bağlantı aktif' : 'Bağlantı yok'}
         />
         <button type="button" className="ghost small" onClick={() => setOpen((current) => !current)}>
           Bildirimler {unreadCount > 0 && <Badge tone="danger">{unreadCount}</Badge>}
@@ -119,7 +119,7 @@ function NotificationBell() {
           {unreadCount > 0 && (
             <div className="notifications__actions">
               <button type="button" className="ghost small" onClick={() => void markAllRead()}>
-                Tumunu okundu isaretle
+                Tümünü okundu işaretle
               </button>
             </div>
           )}
@@ -128,9 +128,9 @@ function NotificationBell() {
             <div className="notification">
               <div className="notification__body">
                 {loading
-                  ? 'Bildirimler yukleniyor...'
-                  : 'Henuz bildirim yok. Onay taleplerinde, supheli islemlerde ve gun sonu ' +
-                    'tamamlandiginda buraya bildirim duser.'}
+                  ? 'Bildirimler yükleniyor...'
+                  : 'Henüz bildirim yok. Onay taleplerinde, şüpheli işlemlerde ve gün sonu ' +
+                    'tamamlandığında buraya bildirim düşer.'}
               </div>
             </div>
           ) : (
@@ -141,7 +141,7 @@ function NotificationBell() {
                   `notification notification--${notification.severity}` +
                   (notification.readAtUtc ? ' notification--read' : '')
                 }
-                title={notification.readAtUtc ? 'Okundu' : 'Okundu isaretlemek icin tiklayin'}
+                title={notification.readAtUtc ? 'Okundu' : 'Okundu işaretlemek için tıklayın'}
                 onClick={() => {
                   if (!notification.readAtUtc) void markRead(notification.notificationId);
                 }}
@@ -161,7 +161,7 @@ function NotificationBell() {
                 disabled={loadingMore}
                 onClick={() => void loadMore()}
               >
-                {loadingMore ? 'Yukleniyor...' : 'Daha eskisini yukle'}
+                {loadingMore ? 'Yükleniyor...' : 'Daha eskisini yükle'}
               </button>
             </div>
           )}

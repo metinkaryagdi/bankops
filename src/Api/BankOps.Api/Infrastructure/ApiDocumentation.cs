@@ -12,13 +12,13 @@ internal static class ApiDocumentation
         {
             options.SwaggerDoc(DocumentName, new OpenApiInfo
             {
-                Title = "BankOps — Banka Operasyon Simulasyon Platformu",
+                Title = "BankOps — Banka Operasyon Simülasyon Platformu",
                 Version = "v1",
                 Description =
-                    "Modular monolith, DDD tabanli ic operasyon sistemi.\n\n" +
+                    "Modular monolith, DDD tabanlı iç operasyon sistemi.\n\n" +
                     "**Roller:** Teller, LoanOfficer, BranchManager, ComplianceOfficer, BackOffice, Admin.\n\n" +
-                    "**Demo giris:** `admin` / `BankOps!2025` (tum demo kullanicilar ayni sifreyi kullanir).\n\n" +
-                    "Para hareketi uclari idempotenttir: her istekte benzersiz bir `requestId` gonderin."
+                    "**Demo giriş:** `admin` / `BankOps!2025` (tüm demo kullanıcılar aynı şifreyi kullanır).\n\n" +
+                    "Para hareketi uçları idempotenttir: her istekte benzersiz bir `requestId` gönderin."
             });
 
             var jwtScheme = new OpenApiSecurityScheme
@@ -28,7 +28,7 @@ internal static class ApiDocumentation
                 Scheme = "bearer",
                 BearerFormat = "JWT",
                 In = ParameterLocation.Header,
-                Description = "`/api/v1/auth/login` ucundan alinan token'i girin (sadece token, 'Bearer' onekini yazmayin).",
+                Description = "`/api/v1/auth/login` ucundan alınan token'i girin (sadece token, 'Bearer' önekini yazmayın).",
                 Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
             };
 
@@ -53,7 +53,7 @@ internal sealed class ApiVersionParameterFilter : IOperationFilter
 
         if (versionParameter is null) return;
 
-        versionParameter.Description = "API surumu.";
+        versionParameter.Description = "API sürümü.";
         versionParameter.Required = true;
         versionParameter.Schema.Default = new Microsoft.OpenApi.Any.OpenApiString("1.0");
         versionParameter.Schema.Example = new Microsoft.OpenApi.Any.OpenApiString("1.0");

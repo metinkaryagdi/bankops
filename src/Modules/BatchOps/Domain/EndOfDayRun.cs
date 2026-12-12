@@ -54,7 +54,7 @@ public sealed class EndOfDayRun : AggregateRoot<Guid>
     public Result Complete(DateTimeOffset nowUtc)
     {
         if (Status != EndOfDayStatus.Running)
-            return Result.Failure(Error.Conflict("batch.eod.already_completed", "Bu calisma zaten sonuclanmis."));
+            return Result.Failure(Error.Conflict("batch.eod.already_completed", "Bu çalışma zaten sonuçlanmış."));
 
         var failed = _steps.Count(s => !s.Succeeded);
 

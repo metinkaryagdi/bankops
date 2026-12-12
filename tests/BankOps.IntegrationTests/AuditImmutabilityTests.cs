@@ -27,7 +27,7 @@ public sealed class AuditImmutabilityTests(BankOpsApiFactory factory)
             accountId,
             amount = 100m,
             currency = "TRY",
-            reference = "Audit degistirilemezlik testi"
+            reference = "Audit değiştirilemezlik testi"
         });
 
         await using var connection = new NpgsqlConnection(factory.ConnectionString);
@@ -36,7 +36,7 @@ public sealed class AuditImmutabilityTests(BankOpsApiFactory factory)
         var update = async () =>
         {
             await using var command = new NpgsqlCommand(
-                "update audit.audit_log set summary = 'MANIPULE EDILDI' where id = (select min(id) from audit.audit_log)",
+                "update audit.audit_log set summary = 'MANİPÜLE EDILDI' where id = (select min(id) from audit.audit_log)",
                 connection);
 
             await command.ExecuteNonQueryAsync();
@@ -83,6 +83,6 @@ public sealed class AuditImmutabilityTests(BankOpsApiFactory factory)
                 var log = await auditor.GetItemsAsync("/audit/log?take=1");
                 return log.EnumerateArray().First().GetProperty("id").GetInt64() > before;
             },
-            "yeni audit kaydi yazilamadi");
+            "yeni audit kaydı yazılamadı");
     }
 }

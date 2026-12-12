@@ -18,13 +18,13 @@ internal static class LedgerAuthorization
         if (currentUser.BranchId is null)
         {
             return Result.Failure(Error.Forbidden(
-                "ledger.branch.unassigned", "Kullaniciya sube atanmamis; hesap islemi yapilamaz."));
+                "ledger.branch.unassigned", "Kullanıcıya şube atanmamış; hesap işlemi yapılamaz."));
         }
 
         if (currentUser.BranchId != accountBranchId)
         {
             return Result.Failure(Error.Forbidden(
-                "ledger.branch.mismatch", "Bu hesap baska bir subeye ait; islem yetkiniz yok."));
+                "ledger.branch.mismatch", "Bu hesap başka bir şubeye ait; işlem yetkiniz yok."));
         }
 
         return Result.Success();

@@ -77,7 +77,7 @@ internal sealed class RedisFixedWindowRateLimiter(
         {
             // FAIL-OPEN karar notu yukarida.
             logger.LogWarning(ex,
-                "Redis hiz sinirlayicisina erisilemedi (bolum={PartitionKey}); istek FAIL-OPEN ile gecirildi.",
+                "Redis hız sınırlayıcısına erişilemedi (bölüm={PartitionKey}); istek FAIL-OPEN ile geçirildi.",
                 partitionKey);
             return RedisRateLimitLease.Acquired;
         }

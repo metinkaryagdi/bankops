@@ -79,7 +79,7 @@ internal sealed class DepositCommandHandler(
 
         var cashLeg = branchCash.PostGeneralLedgerLeg(
             transactionId, request.RequestId, PostingDirection.Debit, request.Amount, request.Currency,
-            $"Nakit yatirma karsi bacagi ({account.AccountNumber})", account.Ref, currentUser.UserId, now);
+            $"Nakit yatırma karşı bacağı ({account.AccountNumber})", account.Ref, currentUser.UserId, now);
         if (cashLeg.IsFailure) return Result.Failure<MovementResponse>(cashLeg.Error);
 
         // 3) Tek transaction: event'ler + inline projeksiyonlar + yevmiye + idempotency kaydi.
@@ -88,7 +88,7 @@ internal sealed class DepositCommandHandler(
         workspace.Append(branchCash, cashLeg.Value);
         workspace.RegisterProcessed(
             request.RequestId, nameof(DepositCommand), transactionId, account.Id,
-            $"{request.Amount:F2} {request.Currency} yatirildi");
+            $"{request.Amount:F2} {request.Currency} yatırıldı");
 
         // 4) Olay commit'ten ONCE kuyruklanir: outbox satiri da ayni transaction'a girer.
         //    Apply once cagrilir ki yayinlanan bakiye islem sonrasi degeri tasisin.
@@ -171,7 +171,7 @@ internal sealed class WithdrawCommandHandler(
 
         var cashLeg = branchCash.PostGeneralLedgerLeg(
             transactionId, request.RequestId, PostingDirection.Credit, request.Amount, request.Currency,
-            $"Nakit cekme karsi bacagi ({account.AccountNumber})", account.Ref, currentUser.UserId, now);
+            $"Nakit çekme karşı bacağı ({account.AccountNumber})", account.Ref, currentUser.UserId, now);
         if (cashLeg.IsFailure) return Result.Failure<MovementResponse>(cashLeg.Error);
 
         workspace.RecordJournal(journal.Value, MovementType.Withdrawal, account.BranchId, currentUser.UserId);
@@ -179,7 +179,7 @@ internal sealed class WithdrawCommandHandler(
         workspace.Append(branchCash, cashLeg.Value);
         workspace.RegisterProcessed(
             request.RequestId, nameof(WithdrawCommand), transactionId, account.Id,
-            $"{request.Amount:F2} {request.Currency} cekildi");
+            $"{request.Amount:F2} {request.Currency} çekildi");
 
         account.Apply(withdrawn.Value);
 

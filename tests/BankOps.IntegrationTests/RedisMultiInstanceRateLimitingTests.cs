@@ -100,14 +100,14 @@ public sealed class RedisMultiInstanceRateLimitingTests(BankOpsApiFactory factor
         for (var i = 0; i < 2; i++)
         {
             using var response = await clientA.GetAsync($"{BankOpsClient.ApiRoot}/ledger/accounts");
-            response.StatusCode.Should().Be(HttpStatusCode.OK, "host A'nin ilk iki istegi limitin altinda kalmali");
+            response.StatusCode.Should().Be(HttpStatusCode.OK, "host A'nin ilk iki isteği limitin altında kalmalı");
         }
 
         // Host B, AYNI kullanici: 1. istek toplami 3'e tasir (hala izinli, TAM sinirda).
         using (var thirdRequest = await clientB.GetAsync($"{BankOpsClient.ApiRoot}/ledger/accounts"))
         {
             thirdRequest.StatusCode.Should().Be(HttpStatusCode.OK,
-                "toplam 3. istek (host A: 2 + host B: 1) hala izin verilen sinirin ICINDE");
+                "toplam 3. istek (host A: 2 + host B: 1) hâlâ izin verilen sınırın İÇİNDE");
         }
 
         // Host B, 2. istegi: toplam sayac 4'e tasar — SADECE host A'nin harcadigi pay
@@ -116,8 +116,8 @@ public sealed class RedisMultiInstanceRateLimitingTests(BankOpsApiFactory factor
         using var fourthRequest = await clientB.GetAsync($"{BankOpsClient.ApiRoot}/ledger/accounts");
 
         fourthRequest.StatusCode.Should().Be(HttpStatusCode.TooManyRequests,
-            "host B'nin sayaci host A'dan bagimsiz olsaydi bu 4. istek (host B'nin kendi 2.si) serbest kalirdi — " +
-            "429 ancak IKI host AYNI Redis sayacini PAYLASIYORSA gelir");
+            "host B'nin sayacı host A'dan bağımsız olsaydı bu 4. istek (host B'nin kendi 2.si) serbest kalırdı — " +
+            "429 ancak İKİ host AYNI Redis sayacını PAYLAŞIYORSA gelir");
 
         var problem = await fourthRequest.Content.ReadFromJsonAsync<JsonElement>();
         problem.GetProperty("errorCode").GetString().Should().Be("api.rate_limit.exceeded");

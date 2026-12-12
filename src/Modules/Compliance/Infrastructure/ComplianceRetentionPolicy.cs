@@ -43,14 +43,14 @@ internal sealed class ComplianceRetentionPolicy(
         CancellationToken cancellationToken = default)
     {
         if (RetentionDays <= 0)
-            return RetentionOutcome.Skipped(Name, "Saklama suresi 0 veya negatif: temizlik kapali.");
+            return RetentionOutcome.Skipped(Name, "Saklama süresi 0 veya negatif: temizlik kapalı.");
 
         if (RetentionDays < MinimumRetentionDays)
         {
             return RetentionOutcome.Skipped(
                 Name,
-                $"ATLANDI: saklama suresi ({RetentionDays} gun) kural motorunun " +
-                $"gecmis penceresinden ({MinimumRetentionDays} gun) kisa. Temizlik AML kurallarini korlestirirdi.");
+                $"ATLANDI: saklama süresi ({RetentionDays} gün) kural motorunun " +
+                $"geçmiş penceresinden ({MinimumRetentionDays} gün) kısa. Temizlik AML kurallarını körleştirirdi.");
         }
 
         var cutoff = nowUtc.AddDays(-RetentionDays);
@@ -70,7 +70,7 @@ internal sealed class ComplianceRetentionPolicy(
         return new RetentionOutcome(
             Name,
             removed,
-            $"{removed} gozlem silindi ({RetentionDays} gunden eski). " +
-            $"Kural penceresi {MinimumRetentionDays} gun; acik dosyalarin islemleri KORUNDU.");
+            $"{removed} gözlem silindi ({RetentionDays} günden eski). " +
+            $"Kural penceresi {MinimumRetentionDays} gün; açık dosyaların işlemleri KORUNDU.");
     }
 }

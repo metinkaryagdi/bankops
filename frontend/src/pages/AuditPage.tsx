@@ -29,29 +29,29 @@ export function AuditPage() {
       case 'Admin':
       case 'ComplianceOfficer':
       case 'BackOffice':
-        return 'Tum kayitlari goruyorsunuz.';
+        return 'Tüm kayıtları görüyorsunuz.';
       case 'BranchManager':
-        return 'Yalnizca kendi subenizin kayitlarini goruyorsunuz.';
+        return 'Yalnızca kendi şubenizin kayıtlarını görüyorsunuz.';
       default:
-        return 'Yalnizca kendi aksiyonlarinizi goruyorsunuz.';
+        return 'Yalnızca kendi aksiyonlarınızı görüyorsunuz.';
     }
   })();
 
   return (
     <Card
       title="Denetim izi"
-      subtitle={`Append-only: kayitlar veritabani trigger'i ile degistirilemez/silinemez. ${scopeNote}`}
+      subtitle={`Append-only: kayıtlar veritabanı trigger'i ile değiştirilemez/silinemez. ${scopeNote}`}
       actions={
         <div className="row">
           <select value={module} onChange={(e) => setModule(e.target.value)}>
             {MODULES.map((m) => (
               <option key={m} value={m}>
-                {m === '' ? 'Tum moduller' : m}
+                {m === '' ? 'Tüm modüller' : m}
               </option>
             ))}
           </select>
           <input
-            placeholder="Korelasyon kimligi"
+            placeholder="Korelasyon kimliği"
             value={correlationId}
             onChange={(e) => setCorrelationId(e.target.value)}
             style={{ width: 220 }}
@@ -71,10 +71,10 @@ export function AuditPage() {
           <DataTable
             rows={log.items}
             rowKey={(row) => String(row.id)}
-            empty="Kayit bulunamadi."
+            empty="Kayıt bulunamadı."
             columns={[
               { header: 'Zaman', render: (row) => formatDateTime(row.occurredAtUtc) },
-              { header: 'Modul', render: (row) => <Badge tone="info">{row.module}</Badge> },
+              { header: 'Modül', render: (row) => <Badge tone="info">{row.module}</Badge> },
               {
                 header: 'Kategori',
                 render: (row) => (
@@ -82,8 +82,8 @@ export function AuditPage() {
                 ),
               },
               { header: 'Olay', render: (row) => <span className="mono">{row.eventType}</span> },
-              { header: 'Kullanici', render: (row) => `${row.userName ?? '—'}${row.role ? ` (${row.role})` : ''}` },
-              { header: 'Ozet', render: (row) => row.summary ?? '—' },
+              { header: 'Kullanıcı', render: (row) => `${row.userName ?? '—'}${row.role ? ` (${row.role})` : ''}` },
+              { header: 'Özet', render: (row) => row.summary ?? '—' },
               {
                 header: '',
                 render: (row) => (
@@ -112,9 +112,9 @@ export function AuditPage() {
                 disabled={log.loadingMore}
                 onClick={() => void log.loadMore()}
               >
-                {log.loadingMore ? 'Yukleniyor...' : 'Daha eskisini yukle'}
+                {log.loadingMore ? 'Yükleniyor...' : 'Daha eskisini yükle'}
               </button>
-              <span className="field__hint">{log.items.length} kayit gosteriliyor</span>
+              <span className="field__hint">{log.items.length} kayıt gösteriliyor</span>
             </div>
           )}
 

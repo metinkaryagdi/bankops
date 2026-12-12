@@ -13,7 +13,7 @@ public static class ModulePersistenceExtensions
     public static string GetBankOpsConnectionString(this IConfiguration configuration) =>
         configuration.GetConnectionString(ConnectionStringName)
         ?? throw new InvalidOperationException(
-            $"'{ConnectionStringName}' baglanti dizesi bulunamadi. appsettings.json > ConnectionStrings bolumune ekleyin.");
+            $"'{ConnectionStringName}' bağlantı dizesi bulunamadı. appsettings.json > ConnectionStrings bölümüne ekleyin.");
 
     /// <summary>
     /// Modul basina DbContext kaydi. Her modul KENDI schema'sinda kendi migration gecmisini tutar

@@ -103,7 +103,7 @@ internal sealed class GetLoanApplicationQueryHandler(LoanDbContext dbContext)
             .FirstOrDefaultAsync(x => x.Id == request.ApplicationId, cancellationToken);
 
         if (a is null)
-            return Result.Failure<LoanApplicationDetail>(Error.NotFound("loan.not_found", "Kredi basvurusu bulunamadi."));
+            return Result.Failure<LoanApplicationDetail>(Error.NotFound("loan.not_found", "Kredi başvurusu bulunamadı."));
 
         var reasons = string.IsNullOrWhiteSpace(a.ScoringReasonsJson)
             ? []

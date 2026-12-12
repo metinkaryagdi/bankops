@@ -70,20 +70,20 @@ internal sealed class ComplianceSeeder(
                 CaseNumber(businessDate, 1),
                 DemoSeedIds.Accounts.AcmeLtd, "TR2000000000002",
                 CriticalCaseTransactionId,
-                "AML.DAILY_LIMIT", "Gunluk cikis limiti asimi",
+                "AML.DAILY_LIMIT", "Günlük çıkış limiti aşımı",
                 RiskSeverity.Critical,
-                "Gun icinde 480.000 TRY cikis: gunluk limitin (250.000 TRY) yaklasik iki kati. " +
-                "Hesabin islem gecmisiyle uyumsuz.",
+                "Gün içinde 480.000 TRY çıkış: günlük limitin (250.000 TRY) yaklaşık iki katı. " +
+                "Hesabın işlem geçmişiyle uyumsuz.",
                 480_000m, "TRY", DemoSeedIds.Branches.Besiktas, now.AddHours(-6)),
 
             SuspiciousActivityCase.Open(
                 CaseNumber(businessDate, 2),
                 DemoSeedIds.Accounts.BurakSahin, "TR3000000000001",
                 HighCaseTransactionId,
-                "AML.STRUCTURING", "Esik alti bolme suphesi",
+                "AML.STRUCTURING", "Eşik altı bölme şüphesi",
                 RiskSeverity.High,
-                "24 saat icinde 10.000 TRY esiginin hemen altinda tekrarlayan cekimler " +
-                "(9.800 / 9.500 / 9.900). Bildirim esiginden kacinma gorunumu.",
+                "24 saat içinde 10.000 TRY eşiğinin hemen altında tekrarlayan çekimler " +
+                "(9.800 / 9.500 / 9.900). Bildirim eşiğinden kaçınma görünümü.",
                 9_800m, "TRY", DemoSeedIds.Branches.Cankaya, now.AddHours(-3)),
 
             SuspiciousActivityCase.Open(
@@ -92,14 +92,14 @@ internal sealed class ComplianceSeeder(
                 MediumCaseTransactionId,
                 "AML.ROUND_AMOUNT", "Yuvarlak tutar",
                 RiskSeverity.Medium,
-                "50.000 TRY yuvarlak tutarli yatirma. Tek basina supheli degildir; " +
-                "diger sinyallerle birlikte degerlendirilmek uzere kuyruga alindi.",
+                "50.000 TRY yuvarlak tutarlı yatırma. Tek başına şüpheli değildir; " +
+                "diğer sinyallerle birlikte değerlendirilmek üzere kuyruğa alındı.",
                 50_000m, "TRY", DemoSeedIds.Branches.Besiktas, now.AddHours(-1)));
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Compliance demo verisi olusturuldu: 3 acik suphe kaydi (Critical/High/Medium) + 3 gozlem.");
+            "Compliance demo verisi oluşturuldu: 3 açık şüphe kaydı (Critical/High/Medium) + 3 gözlem.");
     }
 
     /// <summary>Tarama motoruyla ayni numaralandirma bicimi: <c>SAR-yyyyMMdd-0001</c>.</summary>

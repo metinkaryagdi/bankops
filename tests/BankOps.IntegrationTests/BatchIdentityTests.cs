@@ -39,13 +39,13 @@ public sealed class BatchIdentityTests(BankOpsApiFactory factory)
                 // Gun sonu en az iki olay yayinlar: EndOfDayCompleted + ReconciliationCompleted.
                 return added.Count >= 2 ? added : null;
             },
-            "zamanlanmis gun sonundan audit kaydi olusmadi");
+            "zamanlanmış gün sonundan audit kaydı oluşmadı");
 
         fresh.Should().OnlyContain(entry => entry.UserName == SystemUser.SystemUserName,
-            "HttpContext yokken kimlik SystemUser davranisina dusmelidir.");
+            "HttpContext yokken kimlik SystemUser davranışına düşmelidir.");
 
         fresh.Select(entry => entry.CorrelationId).Distinct()
-            .Should().HaveCount(1, "tek bir job calismasi tek bir korelasyon kimligi tasimalidir.");
+            .Should().HaveCount(1, "tek bir job çalışması tek bir korelasyon kimliği taşımalıdır.");
 
         fresh.Should().OnlyContain(entry => !string.IsNullOrWhiteSpace(entry.CorrelationId));
     }

@@ -245,7 +245,7 @@ public static class RateLimitingExtensions
         {
             Status = StatusCodes.Status429TooManyRequests,
             Title = ErrorCode,
-            Detail = $"Cok fazla istek gonderildi. {seconds} saniye sonra tekrar deneyin.",
+            Detail = $"Çok fazla istek gönderildi. {seconds} saniye sonra tekrar deneyin.",
             Type = $"https://bankops.local/errors/{ErrorCode}",
             Instance = httpContext.Request.Path
         };
@@ -259,7 +259,7 @@ public static class RateLimitingExtensions
             .GetRequiredService<ILoggerFactory>()
             .CreateLogger("BankOps.RateLimiting")
             .LogWarning(
-                "Istek hizi sinirlandi. Yol={Path}, Kullanici={UserName}, Adres={Address}",
+                "İstek hızı sınırlandı. Yol={Path}, Kullanıcı={UserName}, Adres={Address}",
                 httpContext.Request.Path,
                 httpContext.User.Identity?.Name ?? "anonymous",
                 httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown");

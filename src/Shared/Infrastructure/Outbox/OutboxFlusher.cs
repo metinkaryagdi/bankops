@@ -34,7 +34,7 @@ internal sealed class OutboxFlusher(
         await dbContext.SaveChangesAsync(cancellationToken);
         writer.NotifyPersisted();
 
-        logger.LogDebug("{Count} outbox mesaji is transaction'i disinda yazildi.", messages.Count);
+        logger.LogDebug("{Count} outbox mesajı iş transaction'i dışında yazıldı.", messages.Count);
 
         return messages.Count;
     }
@@ -72,13 +72,13 @@ public sealed class OutboxFlushBehavior<TRequest, TResponse>(
         }
         catch
         {
-            Discard(request, "istek exception ile sonlandi");
+            Discard(request, "istek exception ile sonlandı");
             throw;
         }
 
         if (response is Result { IsFailure: true })
         {
-            Discard(request, "istek Result.Failure dondu");
+            Discard(request, "istek Result.Failure döndü");
             return response;
         }
 
@@ -90,7 +90,7 @@ public sealed class OutboxFlushBehavior<TRequest, TResponse>(
         {
             // Bosaltma basarisiz olsa bile is sonucu geri alinmaz: buraya yalnizca kendi
             // transaction'ina giremeyen (yani kritik olmayan) duyurular duser.
-            logger.LogError(ex, "Outbox bosaltilamadi: {Request}", typeof(TRequest).Name);
+            logger.LogError(ex, "Outbox boşaltılamadı: {Request}", typeof(TRequest).Name);
         }
 
         return response;
@@ -102,7 +102,7 @@ public sealed class OutboxFlushBehavior<TRequest, TResponse>(
         if (discarded == 0) return;
 
         logger.LogInformation(
-            "{Count} outbox mesaji yayinlanmadan atildi ({Request}): {Reason}",
+            "{Count} outbox mesajı yayınlanmadan atıldı ({Request}): {Reason}",
             discarded, typeof(TRequest).Name, reason);
     }
 }

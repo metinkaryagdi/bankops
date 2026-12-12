@@ -22,7 +22,7 @@ public sealed class ContractAndLayeringTests
             .GetResult();
 
         result.IsSuccessful.Should().BeTrue(
-            "Sozlesme katmani implementasyonu tanimaz; tersi olsaydi sozlesme bir bagimlilik dugumu olurdu.");
+            "Sözleşme katmanı implementasyonu tanımaz; tersi olsaydı sözleşme bir bağımlılık düğümü olurdu.");
     }
 
     [Fact]
@@ -34,8 +34,8 @@ public sealed class ContractAndLayeringTests
             .GetResult();
 
         result.IsSuccessful.Should().BeTrue(
-            "Sozlesmeler saf veri ve arayuz olmalidir ki bir modul ayri servise cikarildiginda " +
-            "istemci paketine oldugu gibi donusebilsin.");
+            "Sözleşmeler saf veri ve arayüz olmalıdır ki bir modül ayrı servise çıkarıldığında " +
+            "istemci paketine olduğu gibi dönüşebilsin.");
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class ContractAndLayeringTests
             .HaveDependencyOnAny("Microsoft.EntityFrameworkCore", "Marten", "Npgsql", "Microsoft.AspNetCore", "Quartz")
             .GetResult();
 
-        result.IsSuccessful.Should().BeTrue("Kernel tum modullerin ortak dilidir; altyapi secimine bulasamaz.");
+        result.IsSuccessful.Should().BeTrue("Kernel tüm modüllerin ortak dilidir; altyapı seçimine bulaşamaz.");
     }
 
     [Fact]
@@ -60,9 +60,9 @@ public sealed class ContractAndLayeringTests
             .ToList();
 
         offenders.Should().BeEmpty(
-            "Bir integration event modul icinde tanimlanirsa, onu dinleyen modul o modulu " +
-            "referans almak zorunda kalir ve sinir delinir. Tum integration event'ler " +
-            "BankOps.Shared.Contracts icinde yasar.");
+            "Bir integration event modül içinde tanımlanırsa, onu dinleyen modül o modülü " +
+            "referans almak zorunda kalır ve sınır delinir. Tüm integration event'ler " +
+            "BankOps.Shared.Contracts içinde yaşar.");
     }
 
     [Fact]
@@ -78,11 +78,11 @@ public sealed class ContractAndLayeringTests
             {
                 context.Namespace.Should().StartWith(
                     $"BankOps.Modules.{moduleName}.Infrastructure",
-                    $"'{context.Name}' persistence detayidir ve Infrastructure disina cikamaz.");
+                    $"'{context.Name}' persistence detayıdır ve Infrastructure dışına çıkamaz.");
             }
 
             contexts.Should().HaveCountLessThanOrEqualTo(1,
-                $"'{moduleName}' modulu tek bir persistence sinirina sahip olmalidir.");
+                $"'{moduleName}' modülü tek bir persistence sınırına sahip olmalıdır.");
         }
     }
 
@@ -99,10 +99,10 @@ public sealed class ContractAndLayeringTests
             {
                 controller.Namespace.Should().StartWith(
                     $"BankOps.Modules.{moduleName}.Api",
-                    $"'{controller.Name}' modulun disa acilan yuzeyidir, Api klasorunde durmalidir.");
+                    $"'{controller.Name}' modülün dışa açılan yüzeyidir, Api klasöründe durmalıdır.");
 
                 controller.IsSealed.Should().BeTrue(
-                    $"'{controller.Name}' miras alinmak icin tasarlanmadi.");
+                    $"'{controller.Name}' miras alınmak için tasarlanmadı.");
             }
         }
     }
@@ -116,7 +116,7 @@ public sealed class ContractAndLayeringTests
                            && type.BaseType.GetGenericTypeDefinition() == typeof(AggregateRoot<>))
             .ToList();
 
-        aggregateTypes.Should().NotBeEmpty("en az bir aggregate bulunmali, aksi halde test anlamsizdir.");
+        aggregateTypes.Should().NotBeEmpty("en az bir aggregate bulunmalı, aksi halde test anlamsızdır.");
 
         var offenders = aggregateTypes
             .SelectMany(type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
@@ -125,6 +125,6 @@ public sealed class ContractAndLayeringTests
             .ToList();
 
         offenders.Should().BeEmpty(
-            "Aggregate durumu yalnizca kendi metotlariyla degisir; public setter is kurallarini bypass eder.");
+            "Aggregate durumu yalnızca kendi metotlarıyla değişir; public setter iş kurallarını bypass eder.");
     }
 }
